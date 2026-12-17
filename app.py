@@ -17,7 +17,11 @@ for _k in ("SUPABASE_URL", "SUPABASE_ANON_KEY"):
     except Exception:
         pass
 
-st.set_page_config(page_title="AgriMind AI", page_icon="🌾", layout="centered")
+st.set_page_config(page_title="AgriMind AI", page_icon="logo.png", layout="centered")
+try:
+    st.logo("logo.png")
+except Exception:
+    pass
 st.title("🌾 AgriMind AI")
 st.write("**Pakistani wheat farmer ke liye asaan Urdu/English madad** — bemaari check, sawal jawab (voice bhi), mausam, khad, munafa aur crop calendar, sab aik jagah.")
 
