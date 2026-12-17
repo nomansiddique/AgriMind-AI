@@ -70,7 +70,7 @@ def get_weather(city: str) -> dict:
         "forecast_days": 3, "timezone": "Asia/Karachi"}, timeout=15).json()
     if "current" not in data:
         # Open-Meteo kabhi daily limit par error deta hai; backup source.
-        return _weather_fallback(city)
+        return _weather_fallback(city, place)
     cur, daily = data["current"], data["daily"]
     warnings = []
     if max(daily["precipitation_probability_max"]) >= 60:
@@ -89,29 +89,52 @@ def get_weather(city: str) -> dict:
                              daily["precipitation_probability_max"])),
             "warnings": warnings}
 
-def _weather_fallback(city: str) -> dict:
-    """Backup weather source (wttr.in, free, no API key)."""
-    d = requests.get(f"https://wttr.in/{city}", params={"format": "j1"},
-                     timeout=20, headers={"User-Agent": "curl"}).json()
-    cur = d["current_condition"][0]
-    area = d["nearest_area"][0]
-    days = [(day["date"], float(day["maxtempC"]), float(day["mintempC"]),
-             max(int(h["chanceofrain"]) for h in day["hourly"]))
-            for day in d["weather"][:3]]
+def _weather_fallback(city: str, place: dict) -> dict:
+    """Backup weather source: MET Norway (free, no API key).
+
+    Open-Meteo daily limit par error deta hai; ye source Google ke
+    temperature/humidity ke qareeb data deta hai.
+    """
+    from datetime import datetime, timedelta, timezone
+    d = requests.get(
+        "https://api.met.no/weatherapi/locationforecast/2.0/compact",
+        params={"lat": place["latitude"], "lon": place["longitude"]},
+        headers={"User-Agent": "AgriMindAI/1.0 github.com/nomansiddique/AgriMind-AI"},
+        timeout=20).json()
+    series = d["properties"]["timeseries"]
+    cur = series[0]["data"]["instant"]["details"]
+    pkt = timezone(timedelta(hours=5))
+    by_day = {}
+    for entry in series:
+        local = datetime.fromisoformat(
+            entry["time"].replace("Z", "+00:00")).astimezone(pkt)
+        day = by_day.setdefault(local.date().isoformat(),
+                                {"temps": [], "rain": 0.0})
+        day["temps"].append(entry["data"]["instant"]["details"]["air_temperature"])
+        nxt = entry["data"].get("next_6_hours", {}).get("details", {})
+        day["rain"] = max(day["rain"], nxt.get("precipitation_amount", 0.0))
+    days = []
+    for date in sorted(by_day)[:3]:
+        info = by_day[date]
+        chance = (5 if info["rain"] == 0 else 30 if info["rain"] < 1
+                  else 60 if info["rain"] < 5 else 85)
+        days.append((date, max(info["temps"]), min(info["temps"]), chance))
     warnings = []
     if max(day[3] for day in days) >= 60:
         warnings.append("🌧️ Agle 3 din mein barish ka zyada chance hai. Spray/fertilizer barish se pehle na karo.")
-    if int(cur["humidity"]) >= 75:
+    if cur["relative_humidity"] >= 75:
         warnings.append("💧 Hawa mein nami zyada hai. Wheat rust ka risk barh sakta hai, leaf check karo.")
     if max(day[1] for day in days) >= 38:
         warnings.append("☀️ Zyada garmi expected hai. Irrigation subah ya shaam ko karo.")
     if not warnings:
         warnings.append("✅ Agle 3 din ke liye koi bara weather warning nahi.")
-    return {"place": f'{area["areaName"][0]["value"]}, {area["region"][0]["value"]}',
-            "temp": float(cur["temp_C"]), "humidity": int(cur["humidity"]),
-            "rain_now": float(cur["precipMM"]), "wind": float(cur["windspeedKmph"]),
+    rain_now = series[0]["data"].get("next_1_hours", {}).get(
+        "details", {}).get("precipitation_amount", 0.0)
+    return {"place": f'{place["name"]}, {place.get("admin1", "Pakistan")}',
+            "temp": cur["air_temperature"],
+            "humidity": round(cur["relative_humidity"]),
+            "rain_now": rain_now, "wind": round(cur["wind_speed"] * 3.6, 1),
             "days": days, "warnings": warnings}
-
 
 # Each topic: (keywords in Roman Urdu/English + Urdu script,
 # Roman Urdu answer for reading, Urdu-script answer for voice/TTS).
