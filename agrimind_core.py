@@ -68,6 +68,9 @@ def get_weather(city: str) -> dict:
         "current": "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m",
         "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
         "forecast_days": 3, "timezone": "Asia/Karachi"}, timeout=15).json()
+    if "current" not in data:
+        # Open-Meteo kabhi daily limit par error deta hai; backup source.
+        return _weather_fallback(city)
     cur, daily = data["current"], data["daily"]
     warnings = []
     if max(daily["precipitation_probability_max"]) >= 60:
@@ -85,6 +88,29 @@ def get_weather(city: str) -> dict:
                              daily["temperature_2m_min"],
                              daily["precipitation_probability_max"])),
             "warnings": warnings}
+
+def _weather_fallback(city: str) -> dict:
+    """Backup weather source (wttr.in, free, no API key)."""
+    d = requests.get(f"https://wttr.in/{city}", params={"format": "j1"},
+                     timeout=20, headers={"User-Agent": "curl"}).json()
+    cur = d["current_condition"][0]
+    area = d["nearest_area"][0]
+    days = [(day["date"], float(day["maxtempC"]), float(day["mintempC"]),
+             max(int(h["chanceofrain"]) for h in day["hourly"]))
+            for day in d["weather"][:3]]
+    warnings = []
+    if max(day[3] for day in days) >= 60:
+        warnings.append("🌧️ Agle 3 din mein barish ka zyada chance hai. Spray/fertilizer barish se pehle na karo.")
+    if int(cur["humidity"]) >= 75:
+        warnings.append("💧 Hawa mein nami zyada hai. Wheat rust ka risk barh sakta hai, leaf check karo.")
+    if max(day[1] for day in days) >= 38:
+        warnings.append("☀️ Zyada garmi expected hai. Irrigation subah ya shaam ko karo.")
+    if not warnings:
+        warnings.append("✅ Agle 3 din ke liye koi bara weather warning nahi.")
+    return {"place": f'{area["areaName"][0]["value"]}, {area["region"][0]["value"]}',
+            "temp": float(cur["temp_C"]), "humidity": int(cur["humidity"]),
+            "rain_now": float(cur["precipMM"]), "wind": float(cur["windspeedKmph"]),
+            "days": days, "warnings": warnings}
 
 
 # Each topic: (keywords in Roman Urdu/English + Urdu script,
