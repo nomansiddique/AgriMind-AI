@@ -500,6 +500,7 @@ def _gemini_call(parts, system=""):
     body = {"contents": [{"parts": parts}]}
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
+    _errors = []
     for model in GEMINI_MODELS:
         try:
             r = requests.post(
@@ -512,10 +513,11 @@ def _gemini_call(parts, system=""):
                 globals()["GEMINI_LAST_ERROR"] = ""
                 return (r.json()["candidates"][0]["content"]["parts"][0]
                         ["text"].strip())
-            globals()["GEMINI_LAST_ERROR"] = (
-                f"{model}: HTTP {r.status_code} {r.text[:160]}")
+            _errors.append(f"{model}: HTTP {r.status_code}")
+            globals()["GEMINI_LAST_ERROR"] = " | ".join(_errors)
         except Exception as e:
-            globals()["GEMINI_LAST_ERROR"] = f"{model}: {e}"
+            _errors.append(f"{model}: {e}")
+            globals()["GEMINI_LAST_ERROR"] = " | ".join(_errors)
             continue
     return None
 
