@@ -482,3 +482,58 @@ def harvest_risk(city: str, harvest_date) -> dict:
     else:
         level, msg = "low", "No major harvest weather risk in the next 2 days."
     return {"level": level, "message": msg, "weather": w, "days_left": days_left}
+
+
+# ---------------- Gemini AI (optional, key from environment) ----------------
+import base64 as _b64
+
+GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+
+
+def _gemini_call(parts, system=""):
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if not key:
+        return None
+    body = {"contents": [{"parts": parts}]}
+    if system:
+        body["systemInstruction"] = {"parts": [{"text": system}]}
+    for model in GEMINI_MODELS:
+        try:
+            r = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{model}:generateContent",
+                headers={"x-goog-api-key": key,
+                         "Content-Type": "application/json"},
+                json=body, timeout=30)
+            if r.status_code == 200:
+                return (r.json()["candidates"][0]["content"]["parts"][0]
+                        ["text"].strip())
+        except Exception:
+            continue
+    return None
+
+
+def gemini_answer(question, language="English"):
+    """Real AI farming answer via Gemini; None if unavailable."""
+    system = ("You are Kisan Dost, a friendly agriculture assistant in the "
+              "AgriMind AI app. Answer farming questions simply and "
+              f"practically in {language}. Give clear steps, safe advice, "
+              "and tell the farmer to confirm chemical doses with a local "
+              "agriculture expert and the product label. Keep it under "
+              "180 words unless asked for detail.")
+    return _gemini_call([{"text": question}], system)
+
+
+def gemini_leaf_advice(image_bytes, mime="image/jpeg"):
+    """Gemini vision look at a leaf photo; None if unavailable.
+    This is an AI opinion, not a lab diagnosis."""
+    prompt = ("Look at this crop leaf photo. Say: 1) what crop it looks "
+              "like, 2) whether it looks healthy or diseased, and the most "
+              "likely disease if any, 3) visible symptoms, 4) simple "
+              "treatment steps, 5) prevention. Be honest about uncertainty "
+              "and tell the farmer to confirm with an agriculture expert "
+              "before spraying. Keep it under 200 words.")
+    parts = [{"text": prompt},
+             {"inline_data": {"mime_type": mime,
+                              "data": _b64.b64encode(image_bytes).decode()}}]
+    return _gemini_call(parts)

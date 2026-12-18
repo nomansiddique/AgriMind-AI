@@ -6,13 +6,14 @@ import streamlit as st
 from PIL import Image
 
 from agrimind_core import (CROP_GUIDES, DISEASE_ADVICE, MANDI_CITIES,
+                           gemini_answer, gemini_leaf_advice,
                            analyse_leaf_image, answer_audio_file,
                            chatbot_answer, crop_calendar, fertilizer_estimate,
                            get_mandi_rate, get_weather, harvest_risk,
                            profit_estimate, save_alert, save_feedback,
                            transcribe_audio)
 
-for _k in ("SUPABASE_URL", "SUPABASE_ANON_KEY"):
+for _k in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GEMINI_API_KEY"):
     try:
         if _k in st.secrets:
             os.environ[_k] = st.secrets[_k]
@@ -200,7 +201,8 @@ elif page == "🤖 AI Assistant":
             st.write(text)
     question = st.chat_input("Ask a farming question (English / Urdu)…") or clicked
     if question:
-        answer = chatbot_answer(question)
+        _lang_name = lang.split(" ")[-1].strip("()") if "(" in lang else lang
+        answer = gemini_answer(question, _lang_name) or chatbot_answer(question)
         st.session_state["chat"] += [("user", question), ("assistant", answer)]
         st.session_state["last_qa"] = (question, answer)
         st.rerun()
@@ -212,7 +214,7 @@ elif page == "🤖 AI Assistant":
                 f.write(audio.getvalue())
                 path = f.name
             heard = transcribe_audio(path)
-            answer = chatbot_answer(heard)
+            answer = gemini_answer(heard, "Urdu") or chatbot_answer(heard)
             st.write(f"**You asked:** {heard}")
             st.success(answer)
             out = os.path.join(tempfile.gettempdir(), "agrimind_answer.mp3")
@@ -290,6 +292,16 @@ elif page == "📷 Crop Disease Detection":
             st.write(advice["solution"])
             st.markdown("### 🛡️ Prevention")
             st.write(advice["prevention"])
+            _bytes = up.getvalue() if hasattr(up, "getvalue") else None
+            if _bytes:
+                with st.spinner("Kisan Dost AI is looking at your leaf…"):
+                    _ai = gemini_leaf_advice(_bytes)
+                if _ai:
+                    st.markdown("### 🤖 Kisan Dost AI opinion")
+                    st.info(_ai)
+                    st.caption("AI opinion from the photo — not a lab "
+                               "diagnosis. Confirm with an agriculture "
+                               "expert before spraying.")
             st.markdown("### ❓ Suggested questions")
             for q in advice["questions"]:
                 st.write(f"- {q}  →  ask in **AI Assistant**")
