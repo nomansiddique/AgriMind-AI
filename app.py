@@ -1,5 +1,7 @@
+import hashlib
 import os
 import tempfile
+import uuid
 from datetime import date, timedelta
 
 import streamlit as st
@@ -201,6 +203,8 @@ TR = {
  "voice_eleven": {"en":"🔊 Natural voice by ElevenLabs","ur":"🔊 قدرتی آواز — ElevenLabs","pa_pk":"🔊 قدرتی آواز — ElevenLabs","hi":"🔊 प्राकृतिक आवाज़ — ElevenLabs","pa":"🔊 ਕੁਦਰਤੀ ਆਵਾਜ਼ — ElevenLabs"},
  "voice_backup": {"en":"🔊 Voice by backup (ElevenLabs not set)","ur":"🔊 بیک اپ آواز (ElevenLabs نہیں لگا)","pa_pk":"🔊 بیک اپ آواز (ElevenLabs نہیں لگا)","hi":"🔊 बैकअप आवाज़ (ElevenLabs नहीं लगा)","pa":"🔊 ਬੈਕਅੱਪ ਆਵਾਜ਼ (ElevenLabs ਨਹੀਂ ਲੱਗਾ)"},
  "voice_fail": {"en":"Voice could not be processed","ur":"آواز پروسیس نہیں ہو سکی","pa_pk":"آواز پروسیس نہیں ہو سکی","hi":"आवाज़ प्रोसेस नहीं हो सकी","pa":"ਆਵਾਜ਼ ਪ੍ਰੋਸੈਸ ਨਹੀਂ ਹੋ ਸਕੀ"},
+ "voice_repeat": {"en":"This recording was already answered. Please record a new question.","ur":"اس ریکارڈنگ کا جواب پہلے دیا جا چکا ہے۔ براہ کرم نیا سوال ریکارڈ کریں۔","pa_pk":"ایس ریکارڈنگ دا جواب پہلاں دتا جا چکیا اے۔ نواں سوال ریکارڈ کرو۔","hi":"इस रिकॉर्डिंग का जवाब पहले दिया जा चुका है। कृपया नया प्रश्न रिकॉर्ड करें।","pa":"ਇਸ ਰਿਕਾਰਡਿੰਗ ਦਾ ਜਵਾਬ ਪਹਿਲਾਂ ਦਿੱਤਾ ਜਾ ਚੁੱਕਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਨਵਾਂ ਸਵਾਲ ਰਿਕਾਰਡ ਕਰੋ।"},
+ "voice_heard": {"en":"🎧 I heard you say:","ur":"🎧 میں نے سنا:","pa_pk":"🎧 میں سنیا:","hi":"🎧 मैंने सुना:","pa":"🎧 ਮੈਂ ਸੁਣਿਆ:"},
  "quick_replies": {"en":"Quick replies:","ur":"فوری جوابات:","pa_pk":"فوری جواب:","hi":"त्वरित जवाब:","pa":"ਤੁਰੰਤ ਜਵਾਬ:"},
  "qr1": {"en":"Tell me more","ur":"مزید بتائیں","pa_pk":"ہور دسو","hi":"और बताएं","pa":"ਹੋਰ ਦੱਸੋ"},
  "qr2": {"en":"Urea kab doon?","ur":"یوریا کب دوں؟","pa_pk":"یوریا کدوں دیواں؟","hi":"यूरिया कब दूं?","pa":"ਯੂਰੀਆ ਕਦੋਂ ਦੇਵਾਂ?"},
@@ -457,22 +461,34 @@ elif page == "🤖 AI Assistant":
     st.subheader(t("voice_heading"))
     audio = st.audio_input(t("record_q")) if hasattr(st, "audio_input") else None
     if audio is not None and st.button(t("send_voice")):
-        try:
-            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
-                f.write(audio.getvalue())
-                path = f.name
-            heard = transcribe_audio(path)
-            answer = gemini_answer(heard, "Urdu") or chatbot_answer(heard)
-            st.chat_message("user").write(heard)
-            st.chat_message("assistant").write(answer)
-            out = os.path.join(tempfile.gettempdir(), "agrimind_answer.mp3")
-            _src = speak_text_file(answer, out)
-            st.audio(out)
-            st.caption(t("voice_eleven") if _src == "elevenlabs"
-                       else t("voice_backup"))
-            st.session_state["last_qa"] = (heard, answer)
-        except Exception as e:
-            st.error(f"{t('voice_fail')}: {e}")
+        _audio_bytes = audio.getvalue()
+        _audio_hash = hashlib.sha256(_audio_bytes).hexdigest()
+        if _audio_hash == st.session_state.get("last_voice_hash"):
+            st.info(t("voice_repeat"))
+        else:
+            try:
+                with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+                    f.write(_audio_bytes)
+                    path = f.name
+                heard = transcribe_audio(path)
+                _lang_name = ("Punjabi (Shahmukhi script, as spoken in Pakistani Punjab)"
+                              if "Pakistan" in lang else
+                              lang.split(" ")[-1].strip("()") if "(" in lang else lang)
+                with st.spinner(t("thinking")):
+                    answer = gemini_answer(heard, _lang_name) or chatbot_answer(heard)
+                st.success(f"{t('voice_heard')} {heard}")
+                st.chat_message("user").write(heard)
+                st.chat_message("assistant").write(answer)
+                out = os.path.join(tempfile.gettempdir(),
+                                   f"agrimind_answer_{uuid.uuid4().hex}.mp3")
+                _src = speak_text_file(answer, out)
+                st.audio(out)
+                st.caption(t("voice_eleven") if _src == "elevenlabs"
+                           else t("voice_backup"))
+                st.session_state["last_voice_hash"] = _audio_hash
+                st.session_state["last_qa"] = (heard, answer)
+            except Exception as e:
+                st.error(f"{t('voice_fail')}: {e}")
     if st.session_state.get("chat"):
         st.caption(t("quick_replies"))
         _qr = st.columns(3)
