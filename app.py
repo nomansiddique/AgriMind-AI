@@ -154,9 +154,9 @@ if page == "🏠 Dashboard":
             (q2, "🤖 AI Assistant", "🤖 Ask AI Assistant"),
             (q3, "🌱 Crop Guide", "🌱 Explore Crop Guide"),
             (q4, "🔔 Harvest Alerts", "🔔 Harvest Alerts")]:
-        if _col.button(_txt, key=f"qa_{_page}", use_container_width=True):
-            st.session_state["page_radio"] = _page
-            st.rerun()
+        _col.button(_txt, key=f"qa_{_page}", use_container_width=True,
+                    on_click=lambda p=_page: st.session_state.update(
+                        page_radio=p))
     st.subheader("Farming Recommendations")
     st.write("- Scout wheat leaves weekly for rust, especially in cool, humid weather.")
     st.write("- Apply fertilizer by soil test where possible — it saves money and protects the crop.")
