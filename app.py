@@ -204,7 +204,8 @@ elif page == "🤖 AI Assistant":
     question = st.chat_input("Ask a farming question (English / Urdu)…") or clicked
     if question:
         _lang_name = lang.split(" ")[-1].strip("()") if "(" in lang else lang
-        _g = gemini_answer(question, _lang_name)
+        with st.spinner("🌱 Kisan Dost soch raha hai…"):
+            _g = gemini_answer(question, _lang_name)
         answer = _g or chatbot_answer(question)
         import agrimind_core as _core
         _err = getattr(_core, "GEMINI_LAST_ERROR", "")
@@ -455,6 +456,22 @@ div[data-testid="stPopover"] > button {
   background: #16A34A !important; color: #FFFFFF !important;
   font-size: 30px !important; box-shadow: 0 6px 20px rgba(20,83,45,.45);
   border: 3px solid #FFFFFF !important;
+  animation: kisanBounce 2.2s ease-in-out infinite;
+}
+div[data-testid="stPopover"] > button:hover {
+  animation: kisanWiggle .5s ease-in-out infinite;
+}
+@keyframes kisanBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-9px) scale(1.05); }
+}
+@keyframes kisanWiggle {
+  0%, 100% { transform: rotate(-6deg) scale(1.08); }
+  50% { transform: rotate(6deg) scale(1.08); }
+}
+.kisan-thinking {
+  display: inline-block; animation: kisanWiggle .45s ease-in-out infinite;
+  font-size: 26px;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -470,7 +487,8 @@ with st.popover("🌱", help="Kisan Dost se baat karo"):
     _fq = st.text_input("Apna sawal likho…", key="float_q")
     if st.button("Bhejo ➤", key="float_send") and _fq:
         _lang_name = lang.split(" ")[-1].strip("()") if "(" in lang else lang
-        _fa = gemini_answer(_fq, _lang_name) or chatbot_answer(_fq)
+        with st.spinner("🌱 Kisan Dost soch raha hai…"):
+            _fa = gemini_answer(_fq, _lang_name) or chatbot_answer(_fq)
         st.session_state["float_chat"] += [("user", _fq),
                                            ("assistant", _fa)]
         st.rerun()
