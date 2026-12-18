@@ -199,10 +199,16 @@ elif page == "🤖 AI Assistant":
     for role, text in st.session_state["chat"][-6:]:
         with st.chat_message(role):
             st.write(text)
+    if st.session_state.get("answer_source"):
+        st.caption(st.session_state["answer_source"])
     question = st.chat_input("Ask a farming question (English / Urdu)…") or clicked
     if question:
         _lang_name = lang.split(" ")[-1].strip("()") if "(" in lang else lang
-        answer = gemini_answer(question, _lang_name) or chatbot_answer(question)
+        _g = gemini_answer(question, _lang_name)
+        answer = _g or chatbot_answer(question)
+        st.session_state["answer_source"] = (
+            "🤖 Answered by Gemini AI" if _g else
+            "📚 Answered by built-in backup (Gemini unavailable)")
         st.session_state["chat"] += [("user", question), ("assistant", answer)]
         st.session_state["last_qa"] = (question, answer)
         st.rerun()
