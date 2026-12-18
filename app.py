@@ -16,7 +16,7 @@ from agrimind_core import (CROP_GUIDES, MANDI_CITIES, crop_guide,
                            get_mandi_rate, get_weather, harvest_risk,
                            irrigation_advice, spray_advice,
                            profit_estimate, save_alert, save_feedback,
-                           transcribe_audio)
+                           detect_language, transcribe_audio)
 
 for _k in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GEMINI_API_KEY",
            "ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID"):
@@ -471,9 +471,9 @@ elif page == "🤖 AI Assistant":
                     f.write(_audio_bytes)
                     path = f.name
                 heard = transcribe_audio(path)
-                _lang_name = ("Punjabi (Shahmukhi script, as spoken in Pakistani Punjab)"
-                              if "Pakistan" in lang else
-                              lang.split(" ")[-1].strip("()") if "(" in lang else lang)
+                # Answer in the language the farmer actually spoke,
+                # overriding the UI language selection.
+                _lang_name = detect_language(heard)
                 with st.spinner(t("thinking")):
                     answer = gemini_answer(heard, _lang_name) or chatbot_answer(heard)
                 st.success(f"{t('voice_heard')} {heard}")
@@ -481,7 +481,7 @@ elif page == "🤖 AI Assistant":
                 st.chat_message("assistant").write(answer)
                 out = os.path.join(tempfile.gettempdir(),
                                    f"agrimind_answer_{uuid.uuid4().hex}.mp3")
-                _src = speak_text_file(answer, out)
+                _src = speak_text_file(answer, out, language=_lang_name)
                 st.audio(out)
                 st.caption(t("voice_eleven") if _src == "elevenlabs"
                            else t("voice_backup"))

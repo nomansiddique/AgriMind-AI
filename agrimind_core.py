@@ -5,6 +5,7 @@ prototype for demo/testing with real wheat photos. It is NOT a trained
 medical/agricultural diagnosis model and must not be presented as one.
 """
 import os
+import re
 from datetime import date, timedelta
 
 from PIL import Image
@@ -357,9 +358,74 @@ def transcribe_audio(audio_path: str) -> str:
     raise ValueError("Awaz samajh nahi aayi, dobara bol kar dekho.")
 
 
+_ROMAN_URDU_WORDS = {
+    "mera", "meri", "mere", "mujhe", "mujy", "mujhay", "kya", "kia",
+    "hai", "hain", "kab", "kaise", "kese", "kesay", "karoon", "karu",
+    "karo", "karna", "chahiye", "chahye", "gandum", "fasal", "paani",
+    "pani", "khad", "beej", "zameen", "khet", "patte", "patton",
+    "beemari", "bimari", "spray", "kabhi", "kyun", "kyon", "kitna",
+    "kitni", "wala", "wali", "mein", "main", "nahi", "nahin", "bhi",
+    "aur", "kisan", "mausam", "barish", "sawal", "jawab", "batao",
+    "batain", "dijiye", "doon", "dun", "lagao", "lagana", "aaya",
+    "aayi", "gaya", "raha", "rahi", "hoon", "tha", "thi", "se",
+    "ka", "ki", "ke", "ko", "par", "per", "yeh", "ye", "woh", "wo",
+}
+
+
+def detect_language(text: str) -> str:
+    """Detect question language so the answer comes back in the same one.
+
+    Returns a language name suitable for the Gemini prompt:
+    Urdu script -> "Urdu", Devanagari -> "Hindi", Gurmukhi -> "Punjabi",
+    Latin text with Roman Urdu keywords -> "Roman Urdu ...", else English.
+    """
+    if not text:
+        return "English"
+    if re.search(r"[\u0A00-\u0A7F]", text):      # Gurmukhi
+        return "Punjabi"
+    if re.search(r"[\u0900-\u097F]", text):      # Devanagari
+        return "Hindi"
+    if re.search(r"[\u0600-\u06FF]", text):      # Urdu / Shahmukhi script
+        return "Urdu"
+    words = re.findall(r"[a-z]+", text.lower())
+    hits = sum(1 for w in words if w in _ROMAN_URDU_WORDS)
+    if hits >= 2 or (hits == 1 and len(words) <= 4):
+        return "Roman Urdu (Urdu written in English letters)"
+    return "English"
+
+
+def _gtts_lang(language: str) -> str:
+    """Map a detect_language() name to a gTTS language code."""
+    lang = (language or "").lower()
+    if "hindi" in lang:
+        return "hi"
+    if "punjabi" in lang:
+        return "pa"
+    if "urdu" in lang:
+        return "ur"
+    return "en"
+
+
+def clean_tts_text(text: str) -> str:
+    """Strip markdown/emojis/bullets so TTS speaks clear words only."""
+    if not text:
+        return ""
+    t = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)   # markdown links
+    t = re.sub(r"https?://\S+", "", t)                   # bare URLs
+    t = re.sub(r"[*_`#>~|]", "", t)                      # markdown symbols
+    t = re.sub(r"(?m)^\s*[-•·]\s+", "", t)               # bullet markers
+    t = re.sub(r"(?m)^\s*\d+[.)]\s+", "", t)             # numbered lists
+    # Emojis / pictographs / dingbats / variation selectors
+    t = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]", "", t)
+    t = t.replace("&", " and ")
+    t = re.sub(r"\s+", " ", t)
+    return t.strip()
+
+
 def elevenlabs_audio(text: str, out_path: str) -> bool:
     """Natural voice via ElevenLabs if key set; False -> use gTTS."""
     key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    text = clean_tts_text(text)
     if not key or not text:
         return False
     voice = os.environ.get("ELEVENLABS_VOICE_ID",
@@ -368,7 +434,12 @@ def elevenlabs_audio(text: str, out_path: str) -> bool:
         r = requests.post(
             f"https://api.elevenlabs.io/v1/text-to-speech/{voice}",
             headers={"xi-api-key": key, "Content-Type": "application/json"},
-            json={"text": text[:800], "model_id": "eleven_multilingual_v2"},
+            json={"text": text[:800],
+                  "model_id": "eleven_multilingual_v2",
+                  "voice_settings": {"stability": 0.5,
+                                     "similarity_boost": 0.75,
+                                     "style": 0,
+                                     "use_speaker_boost": True}},
             timeout=60)
         if r.status_code == 200 and len(r.content) > 1000:
             with open(out_path, "wb") as f:
@@ -380,12 +451,18 @@ def elevenlabs_audio(text: str, out_path: str) -> bool:
     return False
 
 
-def speak_text_file(text: str, out_path: str) -> str:
-    """Speak any text: ElevenLabs first, gTTS Urdu fallback."""
+def speak_text_file(text: str, out_path: str, language: str = None) -> str:
+    """Speak any text: ElevenLabs first, gTTS fallback in same language.
+
+    `language` is a detect_language() name; when omitted it is detected
+    from the text itself. gTTS code: Urdu/Roman Urdu -> ur, Hindi -> hi,
+    Punjabi -> pa, English -> en.
+    """
     if elevenlabs_audio(text, out_path):
         return "elevenlabs"
     from gtts import gTTS
-    gTTS(text=text[:500], lang="ur").save(out_path)
+    lang = _gtts_lang(language or detect_language(text))
+    gTTS(text=clean_tts_text(text)[:500], lang=lang).save(out_path)
     return "gtts"
 
 
