@@ -497,7 +497,9 @@ def _gemini_call(parts, system=""):
     if not key:
         globals()["GEMINI_LAST_ERROR"] = "API key not found in app secrets"
         return None
-    body = {"contents": [{"parts": parts}]}
+    body = {"contents": [{"parts": parts}],
+            "generationConfig": {"maxOutputTokens": 600,
+                                 "temperature": 0.4}}
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
     _errors = []
@@ -508,7 +510,7 @@ def _gemini_call(parts, system=""):
                 f"{model}:generateContent",
                 headers={"x-goog-api-key": key,
                          "Content-Type": "application/json"},
-                json=body, timeout=30)
+                json=body, timeout=90)
             if r.status_code == 200:
                 globals()["GEMINI_LAST_ERROR"] = ""
                 return (r.json()["candidates"][0]["content"]["parts"][0]
