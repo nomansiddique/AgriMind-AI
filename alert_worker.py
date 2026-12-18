@@ -51,15 +51,18 @@ def send_email(to_email, subject, body):
                                      "AgriMind AI <onboarding@resend.dev>"),
               "to": [to_email], "subject": subject, "text": body},
         timeout=20)
-    r.raise_for_status()
+    if r.status_code not in (200, 201):
+        raise RuntimeError(f"Resend send failed: HTTP {r.status_code} "
+                           f"body: {r.text[:300]}")
     print(f"Email sent to {to_email}")
 
 
 def main():
     alerts = fetch_alerts()
     print(f"{len(alerts)} registered alert(s)")
-    if os.environ.get("TEST_EMAIL") == "1" and alerts:
-        send_email(alerts[0]["email"], "✅ AgriMind AI alert test",
+    real = [a for a in alerts if not a["email"].endswith(".local")]
+    if os.environ.get("TEST_EMAIL") == "1" and real:
+        send_email(real[-1]["email"], "✅ AgriMind AI alert test",
                    "Assalam-o-Alaikum,\n\nThis is a test from AgriMind AI. "
                    "Your harvest email alerts are working. We will email you "
                    "when bad weather threatens your harvest.\n\n"
