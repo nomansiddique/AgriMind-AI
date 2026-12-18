@@ -213,7 +213,7 @@ elif page == "🤖 AI Assistant":
         _lang_name = ("Punjabi (Shahmukhi script, as spoken in Pakistani Punjab)"
                       if "Pakistan" in lang else
                       lang.split(" ")[-1].strip("()") if "(" in lang else lang)
-        with st.spinner("🌱 Kisan Dost soch raha hai…"):
+        with st.spinner("🌱 Kisan Dost is thinking…"):
             _g = gemini_answer(question, _lang_name)
         answer = _g or chatbot_answer(question)
         import agrimind_core as _core
@@ -489,21 +489,21 @@ div[data-testid="stPopover"] button p { color: transparent !important; }
 }
 </style>
 """, unsafe_allow_html=True)
-with st.popover("🌱", help="Kisan Dost se baat karo"):
+with st.popover("🌱", help="Chat with Kisan Dost"):
     st.image("kisan_dost.png", width=110)
-    st.markdown("**Assalam-o-Alaikum! Main Kisan Dost hoon 🌱**")
-    st.caption("Fasal, khad, pani, mausam ya bimari — jo poochna hai poochho.")
+    st.markdown("**Hello! I am Kisan Dost 🌱**")
+    st.caption("Ask me about crops, fertilizer, water, weather or disease.")
     if "float_chat" not in st.session_state:
         st.session_state["float_chat"] = []
     for _role, _text in st.session_state["float_chat"][-6:]:
         with st.chat_message(_role):
             st.write(_text)
-    _fq = st.text_input("Apna sawal likho…", key="float_q")
-    if st.button("Bhejo ➤", key="float_send") and _fq:
+    _fq = st.text_input("Type your question…", key="float_q")
+    if st.button("Send ➤", key="float_send") and _fq:
         _lang_name = ("Punjabi (Shahmukhi script, as spoken in Pakistani Punjab)"
                       if "Pakistan" in lang else
                       lang.split(" ")[-1].strip("()") if "(" in lang else lang)
-        with st.spinner("🌱 Kisan Dost soch raha hai…"):
+        with st.spinner("🌱 Kisan Dost is thinking…"):
             _fa = gemini_answer(_fq, _lang_name) or chatbot_answer(_fq)
         st.session_state["float_chat"] += [("user", _fq),
                                            ("assistant", _fa)]
