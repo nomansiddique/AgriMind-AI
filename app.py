@@ -122,6 +122,10 @@ LANG_LABELS = {
     "ਪੰਜਾਬੀ (Punjabi)": ["🏠 ਡੈਸ਼ਬੋਰਡ", "🤖 AI ਸਹਾਇਕ", "📷 ਫਸਲ ਦੀ ਬਿਮਾਰੀ",
                           "🌱 ਫਸਲ ਗਾਈਡ", "🌦️ ਮੌਸਮ", "🧪 ਖਾਦ ਗਾਈਡ",
                           "💰 ਮੰਡੀ ਅਤੇ ਮੁਨਾਫ਼ਾ", "📅 ਖੇਤੀ ਕੈਲੰਡਰ", "🔔 ਫਸਲ ਅਲਰਟ"],
+    "پنجابی (Punjabi - Pakistan)": ["🏠 ڈیش بورڈ", "🤖 اے آئی مددگار",
+                          "📷 فصل دی بیماری", "🌱 فصل گائیڈ", "🌦️ موسم",
+                          "🧪 کھاد گائیڈ", "💰 منڈی تے منافع",
+                          "📅 کھیتی کیلنڈر", "🔔 فصل الرٹ"],
     "हिन्दी (Hindi)": ["🏠 डैशबोर्ड", "🤖 AI सहायक", "📷 फसल रोग जांच",
                        "🌱 फसल गाइड", "🌦️ मौसम", "🧪 खाद गाइड",
                        "💰 मंडी और लाभ", "📅 खेती कैलेंडर", "🔔 फसल अलर्ट"],
@@ -130,6 +134,8 @@ HERO = {
     "English": ("Good day, Farmer! 🌱", "Your smart farming companion is ready to help."),
     "اردو (Urdu)": ("السلام علیکم، کسان بھائی! 🌱", "آپ کا ذہین زرعی ساتھی مدد کے لیے تیار ہے۔"),
     "ਪੰਜਾਬੀ (Punjabi)": ("ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਕਿਸਾਨ ਵੀਰ! 🌱", "ਤੁਹਾਡਾ ਸਮਾਰਟ ਖੇਤੀ ਸਾਥੀ ਮਦਦ ਲਈ ਤਿਆਰ ਹੈ।"),
+    "پنجابی (Punjabi - Pakistan)": ("السلام علیکم، کسان بھائی! 🌱",
+                          "تہاڈا سمارٹ کھیتی ساتھ مدد لئی تیار اے۔"),
     "हिन्दी (Hindi)": ("नमस्ते, किसान भाई! 🌱", "आपका स्मार्ट खेती साथी मदद के लिए तैयार है।"),
 }
 
@@ -203,7 +209,9 @@ elif page == "🤖 AI Assistant":
         st.caption(st.session_state["answer_source"])
     question = st.chat_input("Ask a farming question (English / Urdu)…") or clicked
     if question:
-        _lang_name = lang.split(" ")[-1].strip("()") if "(" in lang else lang
+        _lang_name = ("Punjabi (Shahmukhi script, as spoken in Pakistani Punjab)"
+                      if "Pakistan" in lang else
+                      lang.split(" ")[-1].strip("()") if "(" in lang else lang)
         with st.spinner("🌱 Kisan Dost soch raha hai…"):
             _g = gemini_answer(question, _lang_name)
         answer = _g or chatbot_answer(question)
@@ -489,7 +497,9 @@ with st.popover("🌱", help="Kisan Dost se baat karo"):
             st.write(_text)
     _fq = st.text_input("Apna sawal likho…", key="float_q")
     if st.button("Bhejo ➤", key="float_send") and _fq:
-        _lang_name = lang.split(" ")[-1].strip("()") if "(" in lang else lang
+        _lang_name = ("Punjabi (Shahmukhi script, as spoken in Pakistani Punjab)"
+                      if "Pakistan" in lang else
+                      lang.split(" ")[-1].strip("()") if "(" in lang else lang)
         with st.spinner("🌱 Kisan Dost soch raha hai…"):
             _fa = gemini_answer(_fq, _lang_name) or chatbot_answer(_fq)
         st.session_state["float_chat"] += [("user", _fq),
