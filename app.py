@@ -32,6 +32,10 @@ st.markdown("""
 section[data-testid="stSidebar"] { background: #14532D; }
 section[data-testid="stSidebar"] * { color: #FFFFFF !important; }
 h1, h2, h3 { color: #17251D; }
+div[data-testid="stMetric"] *, div[data-testid="stMetric"] label,
+div[data-testid="stMetricValue"], div[data-testid="stMetricLabel"] {
+  color: #17251D !important;
+}
 div[data-testid="stMetric"] {
   background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px;
   padding: 16px; box-shadow: 0 2px 10px rgba(20,83,45,.06);

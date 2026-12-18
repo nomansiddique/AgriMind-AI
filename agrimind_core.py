@@ -74,13 +74,13 @@ def get_weather(city: str) -> dict:
     cur, daily = data["current"], data["daily"]
     warnings = []
     if max(daily["precipitation_probability_max"]) >= 60:
-        warnings.append("🌧️ Agle 3 din mein barish ka zyada chance hai. Spray/fertilizer barish se pehle na karo.")
+        warnings.append("🌧️ High rain chance in the next 3 days. Avoid spraying/fertilizer before rain.")
     if cur["relative_humidity_2m"] >= 75:
-        warnings.append("💧 Hawa mein nami zyada hai. Wheat rust ka risk barh sakta hai, leaf check karo.")
+        warnings.append("💧 High humidity. Wheat rust risk may increase — check the leaves.")
     if max(daily["temperature_2m_max"]) >= 38:
-        warnings.append("☀️ Zyada garmi expected hai. Irrigation subah ya shaam ko karo.")
+        warnings.append("☀️ High heat expected. Irrigate in the morning or evening.")
     if not warnings:
-        warnings.append("✅ Agle 3 din ke liye koi bara weather warning nahi.")
+        warnings.append("✅ No major weather warning for the next 3 days.")
     return {"place": f'{place["name"]}, {place.get("admin1", "Pakistan")}',
             "temp": cur["temperature_2m"], "humidity": cur["relative_humidity_2m"],
             "rain_now": cur["precipitation"], "wind": cur["wind_speed_10m"],
@@ -121,13 +121,13 @@ def _weather_fallback(city: str, place: dict) -> dict:
         days.append((date, max(info["temps"]), min(info["temps"]), chance))
     warnings = []
     if max(day[3] for day in days) >= 60:
-        warnings.append("🌧️ Agle 3 din mein barish ka zyada chance hai. Spray/fertilizer barish se pehle na karo.")
+        warnings.append("🌧️ High rain chance in the next 3 days. Avoid spraying/fertilizer before rain.")
     if cur["relative_humidity"] >= 75:
-        warnings.append("💧 Hawa mein nami zyada hai. Wheat rust ka risk barh sakta hai, leaf check karo.")
+        warnings.append("💧 High humidity. Wheat rust risk may increase — check the leaves.")
     if max(day[1] for day in days) >= 38:
-        warnings.append("☀️ Zyada garmi expected hai. Irrigation subah ya shaam ko karo.")
+        warnings.append("☀️ High heat expected. Irrigate in the morning or evening.")
     if not warnings:
-        warnings.append("✅ Agle 3 din ke liye koi bara weather warning nahi.")
+        warnings.append("✅ No major weather warning for the next 3 days.")
     rain_now = series[0]["data"].get("next_1_hours", {}).get(
         "details", {}).get("precipitation_amount", 0.0)
     return {"place": f'{place["name"]}, {place.get("admin1", "Pakistan")}',
