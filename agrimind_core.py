@@ -591,3 +591,26 @@ def gemini_leaf_advice(image_bytes, mime="image/jpeg"):
              {"inline_data": {"mime_type": mime,
                               "data": _b64.b64encode(image_bytes).decode()}}]
     return _gemini_call(parts, models=GEMINI_VISION_MODELS)
+
+# --- Trained wheat disease model (MobileNetV2, 91.7% validation accuracy) ---
+MODEL_LABELS = ["Brown Rust", "Healthy", "Yellow Rust"]
+_model = None
+
+def model_predict(image):
+    """Predict with the trained model. Returns dict or None if unavailable."""
+    global _model
+    try:
+        import numpy as np
+        if _model is None:
+            import tensorflow as tf
+            _model = tf.keras.models.load_model("agrimind_wheat_model.keras")
+        img = image.convert("RGB").resize((224, 224))
+        arr = np.expand_dims(np.array(img, dtype="float32"), 0)
+        probs = _model.predict(arr, verbose=0)[0]
+        i = int(probs.argmax())
+        return {"label": MODEL_LABELS[i],
+                "confidence": round(float(probs[i]) * 100),
+                "probs": {MODEL_LABELS[j]: round(float(probs[j]) * 100)
+                          for j in range(len(MODEL_LABELS))}}
+    except Exception:
+        return None

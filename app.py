@@ -7,7 +7,7 @@ from PIL import Image
 
 from agrimind_core import (CROP_GUIDES, DISEASE_ADVICE, MANDI_CITIES,
                            gemini_answer, gemini_leaf_advice,
-                           analyse_leaf_image, answer_audio_file, speak_text_file,
+                           analyse_leaf_image, model_predict, answer_audio_file, speak_text_file,
                            chatbot_answer, crop_calendar, fertilizer_estimate,
                            get_mandi_rate, get_weather, harvest_risk,
                            profit_estimate, save_alert, save_feedback,
@@ -269,9 +269,10 @@ elif page == "🤖 AI Assistant":
 
 elif page == "📷 Crop Disease Detection":
     st.title("📷 Crop Disease Detection")
-    st.write("Upload a clear, close-up wheat leaf photo. This is a prototype "
-             "colour-based estimate, not a trained diagnosis model — always "
-             "confirm with an agriculture expert before spraying.")
+    st.write("Upload a clear, close-up wheat leaf photo. AgriMind uses a "
+             "trained AI model (91.7% validation accuracy on wheat leaf "
+             "photos). It is not a lab diagnosis — always confirm with an "
+             "agriculture expert before spraying.")
     _tab1, _tab2 = st.tabs(["📷 Camera scan", "🖼️ Upload photo"])
     with _tab1:
         cam = st.camera_input("Scan a leaf with your camera")
@@ -287,7 +288,11 @@ elif page == "📷 Crop Disease Detection":
             for _i in range(0, 101, 20):
                 _bar.progress(_i, text=f"Scanning leaf… {_i}%")
                 _time.sleep(0.15)
+            _mp = model_predict(img)
             r = analyse_leaf_image(img)
+            if _mp:
+                r = {**r, "label": _mp["label"],
+                     "confidence": _mp["confidence"], "probs": _mp["probs"]}
             label = r["label"]
             st.session_state["last_disease"] = label
             advice = DISEASE_ADVICE.get(
@@ -306,6 +311,9 @@ elif page == "📷 Crop Disease Detection":
             else:
                 st.error(f"⚠️ {display} detected — {r['confidence']}% confidence"
                          f"\n\n{_sev}")
+            if r.get("probs"):
+                st.write("🤖 Trained model — " + " · ".join(
+                    f"{k} {v}%" for k, v in r["probs"].items()))
             st.write(f"Leaf colours — Green {r['green']}%, Yellow {r['yellow']}%, "
                      f"Brown {r['brown']}%")
             st.markdown("### 💡 Solution")

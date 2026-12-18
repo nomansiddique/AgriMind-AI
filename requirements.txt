@@ -3,3 +3,5 @@ Pillow
 requests
 SpeechRecognition
 gTTS
+tensorflow-cpu
+numpy
