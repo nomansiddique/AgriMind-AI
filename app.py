@@ -54,7 +54,14 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
   content: "✕"; font-size: 20px; color: #FFFFFF; font-weight: 700;
   line-height: 1; padding: 4px 8px;
 }
+div[data-testid="stAlert"] {
+  background: #E8F5E9 !important; color: #17251D !important;
+}
 div[data-testid="stAlert"] * { color: #17251D !important; }
+div[data-testid="stMetricDelta"] {
+  background: #E8F5E9 !important; color: #14532D !important;
+}
+div[data-testid="stMetricDelta"] * { color: #14532D !important; }
 [data-testid="stChatMessage"] * { color: #17251D !important; }
 details, summary, [data-testid="stExpander"] * { color: #17251D !important; }
 section[data-testid="stSidebar"] details *,
