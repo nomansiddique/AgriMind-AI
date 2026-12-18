@@ -29,6 +29,16 @@ except Exception:
 st.markdown("""
 <style>
 .stApp { background: #F8FAF7; }
+.stApp, .stApp p, .stApp label, .stApp span, .stApp li,
+[data-testid="stMarkdownContainer"] * { color: #17251D !important; }
+.hero, .hero h1, .hero p { color: #FFFFFF !important; }
+.hero p { color: #D9F99D !important; }
+.stApp input, .stApp textarea, .stApp [data-baseweb="select"] * {
+  color: #17251D !important; background-color: #FFFFFF !important;
+}
+.stButton > button, .stButton > button * { color: #FFFFFF !important; }
+section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span { color: #FFFFFF !important; }
 section[data-testid="stSidebar"] { background: #14532D; }
 section[data-testid="stSidebar"] * { color: #FFFFFF !important; }
 section[data-testid="stSidebar"] input {
