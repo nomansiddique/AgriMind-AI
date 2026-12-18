@@ -137,6 +137,107 @@ def _weather_fallback(city: str, place: dict) -> dict:
             "rain_now": rain_now, "wind": round(cur["wind_speed"] * 3.6, 1),
             "days": days, "warnings": warnings}
 
+def _spray_from_weather(w: dict) -> dict:
+    """Spray window from weather only. Reasons are (key, params) pairs so
+    the UI can translate them; 'summary' is a plain-English version."""
+    rain_today = w["days"][0][3] if w["days"] else 0
+    rain_tomorrow = w["days"][1][3] if len(w["days"]) > 1 else 0
+    reasons, level = [], 0  # 0 good, 1 caution, 2 avoid
+    def add(lvl, key, **kw):
+        nonlocal level
+        level = max(level, lvl)
+        reasons.append((key, kw))
+    if w["rain_now"] > 0:
+        add(2, "spray_raining_now")
+    if rain_today >= 60:
+        add(2, "spray_rain_high", rain=rain_today)
+    elif rain_today >= 30:
+        add(1, "spray_rain_medium", rain=rain_today)
+    else:
+        add(0, "spray_rain_low", rain=rain_today)
+    if rain_tomorrow >= 60 and rain_today < 60:
+        add(1, "spray_rain_tomorrow", rain=rain_tomorrow)
+    if w["wind"] > 20:
+        add(2, "spray_wind_high", wind=w["wind"])
+    elif w["wind"] > 15:
+        add(1, "spray_wind_medium", wind=w["wind"])
+    elif w["wind"] < 3:
+        add(1, "spray_wind_calm", wind=w["wind"])
+    else:
+        add(0, "spray_wind_good", wind=w["wind"])
+    if w["temp"] >= 38:
+        add(2, "spray_heat_high", temp=w["temp"])
+    elif w["temp"] >= 35:
+        add(1, "spray_heat_medium", temp=w["temp"])
+    if w["humidity"] < 40:
+        add(1, "spray_humidity_low", humidity=w["humidity"])
+    elif w["humidity"] >= 85:
+        add(1, "spray_humidity_high", humidity=w["humidity"])
+    verdict = {0: "good", 1: "caution", 2: "avoid"}[level]
+    summary = {"good": "Good time to spray — calm wind and low rain chance. "
+                       "Morning or evening is best.",
+               "caution": "Spray with caution — check the reasons below; "
+                          "early morning is the safest window.",
+               "avoid": "Do not spray now — the spray may wash off or drift "
+                        "away. Wait for calmer, drier weather."}[verdict]
+    return {"place": w["place"], "verdict": verdict, "reasons": reasons,
+            "summary": summary, "weather": w}
+
+
+def spray_advice(city: str) -> dict:
+    """Is now a good time to spray in this city? Uses live weather:
+    rain chance today/tomorrow, wind, temperature and humidity."""
+    return _spray_from_weather(get_weather(city))
+
+
+def _irrigation_from_weather(w: dict) -> dict:
+    """Irrigation need from weather only (no soil-moisture sensor).
+    Reasons are (key, params) pairs for UI translation."""
+    rain_soon = max((d[3] for d in w["days"][:2]), default=0)
+    tmax = max((d[1] for d in w["days"]), default=w["temp"])
+    reasons = []
+    if w["rain_now"] > 0:
+        verdict = "wait"
+        reasons.append(("irr_raining_now", {}))
+    elif rain_soon >= 60:
+        verdict = "wait"
+        reasons.append(("irr_rain_coming", {"rain": rain_soon}))
+    elif tmax >= 38 and w["humidity"] < 55:
+        verdict = "needed"
+        reasons.append(("irr_heat_dry", {"tmax": tmax,
+                                         "humidity": w["humidity"]}))
+    elif rain_soon >= 30:
+        verdict = "check_soil"
+        reasons.append(("irr_rain_possible", {"rain": rain_soon}))
+    elif w["humidity"] >= 75:
+        verdict = "not_urgent"
+        reasons.append(("irr_humidity_high", {"humidity": w["humidity"]}))
+    else:
+        verdict = "check_soil"
+        reasons.append(("irr_normal", {"temp": w["temp"],
+                                       "humidity": w["humidity"]}))
+    if verdict == "needed":
+        reasons.append(("irr_morning_evening", {}))
+    reasons.append(("irr_check_soil_note", {}))
+    summary = {"needed": "Irrigation is likely needed soon — hot and dry "
+                         "weather. Water in the morning or evening.",
+               "wait": "Wait — rain is falling or likely soon. Irrigating "
+                       "now would waste water.",
+               "not_urgent": "Irrigation does not look urgent — the air is "
+                             "humid. Check soil moisture first.",
+               "check_soil": "Weather alone cannot decide — check the soil "
+                             "moisture and crop stage, then decide."}[verdict]
+    return {"place": w["place"], "verdict": verdict, "reasons": reasons,
+            "summary": summary, "weather": w}
+
+
+def irrigation_advice(city: str) -> dict:
+    """Does the crop likely need irrigation in this city? Uses live
+    weather: rain chance, heat and humidity. Always confirm with soil
+    moisture — AgriMind has no field sensor."""
+    return _irrigation_from_weather(get_weather(city))
+
+
 # Each topic: (keywords in Roman Urdu/English + Urdu script,
 # Roman Urdu answer for reading, Urdu-script answer for voice/TTS).
 ANSWERS = [

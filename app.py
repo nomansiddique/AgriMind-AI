@@ -11,6 +11,7 @@ from agrimind_core import (CROP_GUIDES, MANDI_CITIES, crop_guide,
                            analyse_leaf_image, model_predict, answer_audio_file, speak_text_file,
                            chatbot_answer, crop_calendar, fertilizer_estimate,
                            get_mandi_rate, get_weather, harvest_risk,
+                           irrigation_advice, spray_advice,
                            profit_estimate, save_alert, save_feedback,
                            transcribe_audio)
 
@@ -113,23 +114,24 @@ div[data-testid="stMetric"] {
 """, unsafe_allow_html=True)
 
 PAGES = ["🏠 Dashboard", "🤖 AI Assistant", "📷 Crop Disease Detection",
-         "🌱 Crop Guide", "🌦️ Weather Insights", "🧪 Fertilizer Guide",
+         "🌱 Crop Guide", "🌦️ Weather Insights", "💧 Spray & Irrigation",
+         "🧪 Fertilizer Guide",
          "💰 Market & Profit", "📅 Farming Calendar", "🔔 Harvest Alerts"]
 
 LANG_LABELS = {
     "English": PAGES,
     "اردو (Urdu)": ["🏠 ڈیش بورڈ", "🤖 اے آئی اسسٹنٹ", "📷 فصل کی بیماری",
-                    "🌱 فصل گائیڈ", "🌦️ موسم", "🧪 کھاد گائیڈ",
+                    "🌱 فصل گائیڈ", "🌦️ موسم", "💧 اسپرے اور آبپاشی", "🧪 کھاد گائیڈ",
                     "💰 منڈی اور منافع", "📅 فارمنگ کیلنڈر", "🔔 فصل الرٹ"],
     "ਪੰਜਾਬੀ (Punjabi)": ["🏠 ਡੈਸ਼ਬੋਰਡ", "🤖 AI ਸਹਾਇਕ", "📷 ਫਸਲ ਦੀ ਬਿਮਾਰੀ",
-                          "🌱 ਫਸਲ ਗਾਈਡ", "🌦️ ਮੌਸਮ", "🧪 ਖਾਦ ਗਾਈਡ",
+                          "🌱 ਫਸਲ ਗਾਈਡ", "🌦️ ਮੌਸਮ", "💧 ਛਿੜਕਾਅ ਅਤੇ ਸਿੰਚਾਈ", "🧪 ਖਾਦ ਗਾਈਡ",
                           "💰 ਮੰਡੀ ਅਤੇ ਮੁਨਾਫ਼ਾ", "📅 ਖੇਤੀ ਕੈਲੰਡਰ", "🔔 ਫਸਲ ਅਲਰਟ"],
     "پنجابی (Punjabi - Pakistan)": ["🏠 ڈیش بورڈ", "🤖 اے آئی مددگار",
-                          "📷 فصل دی بیماری", "🌱 فصل گائیڈ", "🌦️ موسم",
+                          "📷 فصل دی بیماری", "🌱 فصل گائیڈ", "🌦️ موسم", "💧 سپرے تے پانی",
                           "🧪 کھاد گائیڈ", "💰 منڈی تے منافع",
                           "📅 کھیتی کیلنڈر", "🔔 فصل الرٹ"],
     "हिन्दी (Hindi)": ["🏠 डैशबोर्ड", "🤖 AI सहायक", "📷 फसल रोग जांच",
-                       "🌱 फसल गाइड", "🌦️ मौसम", "🧪 खाद गाइड",
+                       "🌱 फसल गाइड", "🌦️ मौसम", "💧 छिड़काव और सिंचाई", "🧪 खाद गाइड",
                        "💰 मंडी और लाभ", "📅 खेती कैलेंडर", "🔔 फसल अलर्ट"],
 }
 HERO = {
@@ -279,6 +281,42 @@ TR = {
  "float_placeholder": {"en":"Type your question…","ur":"اپنا سوال لکھیں…","pa_pk":"اپنا سوال لکھو…","hi":"अपना प्रश्न लिखें…","pa":"ਆਪਣਾ ਸਵਾਲ ਲਿਖੋ…"},
  "send": {"en":"Send ➤","ur":"بھیجیں ➤","pa_pk":"بھیجو ➤","hi":"भेजें ➤","pa":"ਭੇਜੋ ➤"},
  "footer": {"en":"AgriMind AI · Grow Smarter. Farm Better. · Disease check is a prototype estimate — confirm with an agriculture expert before spraying.","ur":"ایگری مائنڈ اے آئی · سمجھداری سے اگائیں، بہتر کھیتی کریں۔ · بیماری کی جانچ تربیت یافتہ ماڈل کا اندازہ ہے — اسپرے سے پہلے زرعی ماہر سے تصدیق کریں۔","pa_pk":"ایگری مائنڈ اے آئی · سمجھداری نال اگاؤ، ودھیا کھیتی کرو۔ · بیماری دی جانچ تربیت یافتہ ماڈل دا اندازہ اے — سپرے توں پہلاں کھیتی ماہر توں تصدیق کرو۔","hi":"AgriMind AI · समझदारी से उगाएं, बेहतर खेती करें। · रोग जांच प्रशिक्षित मॉडल का अनुमान है — छिड़काव से पहले कृषि विशेषज्ञ से पुष्टि करें।","pa":"AgriMind AI · ਸਮਝਦਾਰੀ ਨਾਲ ਉਗਾਓ, ਬਿਹਤਰ ਖੇਤੀ ਕਰੋ। · ਬਿਮਾਰੀ ਜਾਂਚ ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ ਮਾਡਲ ਦਾ ਅਨੁਮਾਨ ਹੈ — ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+ "spray_irr_title": {"en":"💧 Spray & Irrigation Advisor","ur":"💧 اسپرے اور آبپاشی مشیر","pa_pk":"💧 سپرے تے پانی مشیر","hi":"💧 छिड़काव और सिंचाई सलाहकार","pa":"💧 ਛਿੜਕਾਅ ਅਤੇ ਸਿੰਚਾਈ ਸਲਾਹਕਾਰ"},
+ "spray_irr_intro": {"en":"Live weather decides the best spray window and whether irrigation can wait. This is weather guidance only — AgriMind has no soil sensor, so always check soil moisture and crop stage too.","ur":"لائیو موسم اسپرے کا بہترین وقت اور آبپاشی کا فیصلہ بتاتا ہے۔ یہ صرف موسم کی رہنمائی ہے — ایگری مائنڈ کے پاس مٹی کا سینسر نہیں، اس لیے مٹی کی نمی اور فصل کا مرحلہ بھی دیکھیں۔","pa_pk":"لائیو موسم سپرے دا ودھیا ویلا تے پانی دا فیصلہ دسدا اے۔ ایہہ صرف موسم دی رہنمائی اے — ایگری مائنڈ کول مٹی دا سینسر نہیں، اس لئی مٹی دی نمی تے فصل دا مرحلہ وی ویکھو۔","hi":"लाइव मौसम छिड़काव का सबसे अच्छा समय और सिंचाई का फैसला बताता है। यह केवल मौसम मार्गदर्शन है — AgriMind के पास मिट्टी सेंसर नहीं है, इसलिए मिट्टी की नमी और फसल की अवस्था भी देखें।","pa":"ਲਾਈਵ ਮੌਸਮ ਛਿੜਕਾਅ ਦਾ ਸਭ ਤੋਂ ਵਧੀਆ ਸਮਾਂ ਅਤੇ ਸਿੰਚਾਈ ਦਾ ਫੈਸਲਾ ਦੱਸਦਾ ਹੈ। ਇਹ ਸਿਰਫ਼ ਮੌਸਮ ਮਾਰਗਦਰਸ਼ਨ ਹੈ — AgriMind ਕੋਲ ਮਿੱਟੀ ਸੈਂਸਰ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਮਿੱਟੀ ਦੀ ਨਮੀ ਅਤੇ ਫਸਲ ਦੀ ਅਵਸਥਾ ਵੀ ਦੇਖੋ।"},
+ "spray_heading": {"en":"🧴 Spray window","ur":"🧴 اسپرے کا وقت","pa_pk":"🧴 سپرے دا ویلا","hi":"🧴 छिड़काव का समय","pa":"🧴 ਛਿੜਕਾਅ ਦਾ ਸਮਾਂ"},
+ "irr_heading": {"en":"💧 Irrigation","ur":"💧 آبپاشی","pa_pk":"💧 پانی","hi":"💧 सिंचाई","pa":"💧 ਸਿੰਚਾਈ"},
+ "check_spray": {"en":"Check spray window","ur":"اسپرے کا وقت دیکھیں","pa_pk":"سپرے دا ویلا ویکھو","hi":"छिड़काव का समय देखें","pa":"ਛਿੜਕਾਅ ਦਾ ਸਮਾਂ ਦੇਖੋ"},
+ "check_irrigation": {"en":"Check irrigation need","ur":"آبپاشی کی ضرورت دیکھیں","pa_pk":"پانی دی لوڑ ویکھو","hi":"सिंचाई की ज़रूरत देखें","pa":"ਸਿੰਚਾਈ ਦੀ ਲੋੜ ਦੇਖੋ"},
+ "spray_good": {"en":"✅ Good time to spray — morning or evening is best.","ur":"✅ اسپرے کا اچھا وقت ہے — صبح یا شام بہترین ہے۔","pa_pk":"✅ سپرے دا چنگا ویلا اے — سویرے یا شام ودھیا اے۔","hi":"✅ छिड़काव का अच्छा समय है — सुबह या शाम सबसे अच्छी है।","pa":"✅ ਛਿੜਕਾਅ ਦਾ ਚੰਗਾ ਸਮਾਂ ਹੈ — ਸਵੇਰ ਜਾਂ ਸ਼ਾਮ ਸਭ ਤੋਂ ਵਧੀਆ ਹੈ।"},
+ "spray_caution": {"en":"⚠️ Spray with caution — early morning is the safest window.","ur":"⚠️ احتیاط سے اسپرے کریں — صبح سویرے سب سے محفوظ وقت ہے۔","pa_pk":"⚠️ احتیاط نال سپرے کرو — سویرے سویرے سب توں محفوظ ویلا اے۔","hi":"⚠️ सावधानी से छिड़काव करें — सुबह जल्दी सबसे सुरक्षित समय है।","pa":"⚠️ ਸਾਵਧਾਨੀ ਨਾਲ ਛਿੜਕਾਅ ਕਰੋ — ਸਵੇਰੇ ਜਲਦੀ ਸਭ ਤੋਂ ਸੁਰੱਖਿਅਤ ਸਮਾਂ ਹੈ।"},
+ "spray_avoid": {"en":"🚫 Do not spray now — wait for calmer, drier weather.","ur":"🚫 ابھی اسپرے نہ کریں — پرسکون، خشک موسم کا انتظار کریں۔","pa_pk":"🚫 ہنے سپرے نہ کرو — پرسکون، خشک موسم دی اڈیک کرو۔","hi":"🚫 अभी छिड़काव न करें — शांत, सूखे मौसम का इंतज़ार करें।","pa":"🚫 ਹੁਣੇ ਛਿੜਕਾਅ ਨਾ ਕਰੋ — ਸ਼ਾਂਤ, ਸੁੱਕੇ ਮੌਸਮ ਦੀ ਉਡੀਕ ਕਰੋ।"},
+ "irr_needed": {"en":"💧 Irrigation likely needed soon — water in the morning or evening.","ur":"💧 آبپاشی جلد درکار لگتی ہے — صبح یا شام پانی دیں۔","pa_pk":"💧 پانی جلدی لوڑیندا لگدا اے — سویرے یا شام پانی دیو۔","hi":"💧 सिंचाई जल्द ज़रूरी लगती है — सुबह या शाम पानी दें।","pa":"💧 ਸਿੰਚਾਈ ਜਲਦੀ ਲੋੜੀਂਦੀ ਲੱਗਦੀ ਹੈ — ਸਵੇਰ ਜਾਂ ਸ਼ਾਮ ਪਾਣੀ ਦਿਓ।"},
+ "irr_wait": {"en":"🌧️ Wait — rain is falling or likely soon.","ur":"🌧️ انتظار کریں — بارش ہو رہی ہے یا جلد امکان ہے۔","pa_pk":"🌧️ اڈیک کرو — مینہ پے رہیا اے یا جلدی امکان اے۔","hi":"🌧️ इंतज़ार करें — बारिश हो रही है या जल्द संभावना है।","pa":"🌧️ ਉਡੀਕ ਕਰੋ — ਮੀਂਹ ਪੈ ਰਿਹਾ ਹੈ ਜਾਂ ਜਲਦੀ ਸੰਭਾਵਨਾ ਹੈ।"},
+ "irr_not_urgent": {"en":"✅ Irrigation does not look urgent — check soil moisture first.","ur":"✅ آبپاشی فوری نہیں لگتی — پہلے مٹی کی نمی دیکھیں۔","pa_pk":"✅ پانی فوری نہیں لگدا — پہلاں مٹی دی نمی ویکھو۔","hi":"✅ सिंचाई तत्काल नहीं लगती — पहले मिट्टी की नमी देखें।","pa":"✅ ਸਿੰਚਾਈ ਤੁਰੰਤ ਨਹੀਂ ਲੱਗਦੀ — ਪਹਿਲਾਂ ਮਿੱਟੀ ਦੀ ਨਮੀ ਦੇਖੋ।"},
+ "irr_check_soil_v": {"en":"🔎 Check the soil moisture and crop stage, then decide.","ur":"🔎 مٹی کی نمی اور فصل کا مرحلہ دیکھ کر فیصلہ کریں۔","pa_pk":"🔎 مٹی دی نمی تے فصل دا مرحلہ ویکھ کے فیصلہ کرو۔","hi":"🔎 मिट्टी की नमी और फसल की अवस्था देखकर फैसला करें।","pa":"🔎 ਮਿੱਟੀ ਦੀ ਨਮੀ ਅਤੇ ਫਸਲ ਦੀ ਅਵਸਥਾ ਦੇਖ ਕੇ ਫੈਸਲਾ ਕਰੋ।"},
+ "reasons_heading": {"en":"Why:","ur":"وجہ:","pa_pk":"وجہ:","hi":"कारण:","pa":"ਕਾਰਨ:"},
+ "spray_raining_now": {"en":"It is raining now — spray would wash off the leaves.","ur":"ابھی بارش ہو رہی ہے — اسپرے پتوں سے دھل جائے گا۔","pa_pk":"ہنے مینہ پے رہیا اے — سپرے پتیاں توں دھل جاوے گا۔","hi":"अभी बारिश हो रही है — छिड़काव पत्तों से धुल जाएगा।","pa":"ਹੁਣੇ ਮੀਂਹ ਪੈ ਰਿਹਾ ਹੈ — ਛਿੜਕਾਅ ਪੱਤਿਆਂ ਤੋਂ ਧੁਲ ਜਾਵੇਗਾ।"},
+ "spray_rain_high": {"en":"Rain chance today is {rain}% — spray may wash off before it works.","ur":"آج بارش کا امکان {rain}% ہے — اسپرے اثر سے پہلے دھل سکتا ہے۔","pa_pk":"اج مینہ دا امکان {rain}% اے — سپرے اثر توں پہلاں دھل سکدا اے۔","hi":"आज बारिश की संभावना {rain}% है — छिड़काव असर से पहले धुल सकता है।","pa":"ਅੱਜ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ {rain}% ਹੈ — ਛਿੜਕਾਅ ਅਸਰ ਤੋਂ ਪਹਿਲਾਂ ਧੁਲ ਸਕਦਾ ਹੈ।"},
+ "spray_rain_medium": {"en":"Rain chance today is {rain}% — spray early and let it dry before any rain.","ur":"آج بارش کا امکان {rain}% ہے — جلدی اسپرے کریں اور بارش سے پہلے خشک ہونے دیں۔","pa_pk":"اج مینہ دا امکان {rain}% اے — جلدی سپرے کرو تے مینہ توں پہلاں سکن دیو۔","hi":"आज बारिश की संभावना {rain}% है — जल्दी छिड़काव करें और बारिश से पहले सूखने दें।","pa":"ਅੱਜ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ {rain}% ਹੈ — ਜਲਦੀ ਛਿੜਕਾਅ ਕਰੋ ਅਤੇ ਮੀਂਹ ਤੋਂ ਪਹਿਲਾਂ ਸੁੱਕਣ ਦਿਓ।"},
+ "spray_rain_low": {"en":"Rain chance today is only {rain}% — spray will stay on the leaves.","ur":"آج بارش کا امکان صرف {rain}% ہے — اسپرے پتوں پر رہے گا۔","pa_pk":"اج مینہ دا امکان صرف {rain}% اے — سپرے پتیاں تے رہوے گا۔","hi":"आज बारिश की संभावना केवल {rain}% है — छिड़काव पत्तों पर रहेगा।","pa":"ਅੱਜ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ਸਿਰਫ਼ {rain}% ਹੈ — ਛਿੜਕਾਅ ਪੱਤਿਆਂ 'ਤੇ ਰਹੇਗਾ।"},
+ "spray_rain_tomorrow": {"en":"Rain chance tomorrow is {rain}% — finish spraying today if the crop needs it.","ur":"کل بارش کا امکان {rain}% ہے — ضرورت ہو تو اسپرے آج مکمل کریں۔","pa_pk":"کل مینہ دا امکان {rain}% اے — لوڑ ہووے تے سپرے اج مکمل کرو۔","hi":"कल बारिश की संभावना {rain}% है — ज़रूरत हो तो छिड़काव आज पूरा करें।","pa":"ਕੱਲ੍ਹ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ {rain}% ਹੈ — ਲੋੜ ਹੋਵੇ ਤਾਂ ਛਿੜਕਾਅ ਅੱਜ ਪੂਰਾ ਕਰੋ।"},
+ "spray_wind_high": {"en":"Wind is {wind} km/h — spray will drift away and may harm nearby crops.","ur":"ہوا {wind} کلومیٹر فی گھنٹہ ہے — اسپرے اڑ جائے گا اور قریبی فصل کو نقصان پہنچ سکتا ہے۔","pa_pk":"ہوا {wind} کلومیٹر فی گھنٹہ اے — سپرے اڈ جاوے گا تے نیڑے دی فصل نوں نقصان ہو سکدا اے۔","hi":"हवा {wind} किमी/घंटा है — छिड़काव उड़ जाएगा और पास की फसल को नुकसान हो सकता है।","pa":"ਹਵਾ {wind} ਕਿਮੀ/ਘੰਟਾ ਹੈ — ਛਿੜਕਾਅ ਉੱਡ ਜਾਵੇਗਾ ਅਤੇ ਨੇੜੇ ਦੀ ਫਸਲ ਨੂੰ ਨੁਕਸਾਨ ਹੋ ਸਕਦਾ ਹੈ।"},
+ "spray_wind_medium": {"en":"Wind is {wind} km/h — spray close to the crop and avoid drift.","ur":"ہوا {wind} کلومیٹر فی گھنٹہ ہے — فصل کے قریب اسپرے کریں اور اڑنے سے بچائیں۔","pa_pk":"ہوا {wind} کلومیٹر فی گھنٹہ اے — فصل دے نیڑے سپرے کرو تے اڈن توں بچاؤ۔","hi":"हवा {wind} किमी/घंटा है — फसल के पास छिड़काव करें और उड़ने से बचाएं।","pa":"ਹਵਾ {wind} ਕਿਮੀ/ਘੰਟਾ ਹੈ — ਫਸਲ ਦੇ ਨੇੜੇ ਛਿੜਕਾਅ ਕਰੋ ਅਤੇ ਉੱਡਣ ਤੋਂ ਬਚਾਓ।"},
+ "spray_wind_calm": {"en":"Wind is only {wind} km/h — very calm air can keep spray hanging; a light breeze is safer.","ur":"ہوا صرف {wind} کلومیٹر فی گھنٹہ ہے — بہت پرسکون ہوا میں اسپرے ٹھہر سکتا ہے؛ ہلکی ہوا محفوظ ہے۔","pa_pk":"ہوا صرف {wind} کلومیٹر فی گھنٹہ اے — بہت پرسکون ہوا وچ سپرے ٹھہر سکدا اے؛ ہلکی ہوا محفوظ اے۔","hi":"हवा केवल {wind} किमी/घंटा है — बहुत शांत हवा में छिड़काव ठहर सकता है; हल्की हवा सुरक्षित है।","pa":"ਹਵਾ ਸਿਰਫ਼ {wind} ਕਿਮੀ/ਘੰਟਾ ਹੈ — ਬਹੁਤ ਸ਼ਾਂਤ ਹਵਾ ਵਿੱਚ ਛਿੜਕਾਅ ਠਹਿਰ ਸਕਦਾ ਹੈ; ਹਲਕੀ ਹਵਾ ਸੁਰੱਖਿਅਤ ਹੈ।"},
+ "spray_wind_good": {"en":"Wind is {wind} km/h — good for even spray coverage.","ur":"ہوا {wind} کلومیٹر فی گھنٹہ ہے — یکساں اسپرے کے لیے اچھی ہے۔","pa_pk":"ہوا {wind} کلومیٹر فی گھنٹہ اے — یکساں سپرے لئی چنگی اے۔","hi":"हवा {wind} किमी/घंटा है — समान छिड़काव के लिए अच्छी है।","pa":"ਹਵਾ {wind} ਕਿਮੀ/ਘੰਟਾ ਹੈ — ਇਕਸਾਰ ਛਿੜਕਾਅ ਲਈ ਚੰਗੀ ਹੈ।"},
+ "spray_heat_high": {"en":"Temperature is {temp}°C — spray evaporates fast and can scorch leaves. Wait for morning/evening.","ur":"درجہ حرارت {temp}°C ہے — اسپرے جلدی اڑتا ہے اور پتے جھلس سکتے ہیں۔ صبح/شام کا انتظار کریں۔","pa_pk":"درجہ حرارت {temp}°C اے — سپرے جلدی اڈدا اے تے پتے جھلس سکدے نیں۔ سویرے/شام دی اڈیک کرو۔","hi":"तापमान {temp}°C है — छिड़काव जल्दी उड़ता है और पत्ते झुलस सकते हैं। सुबह/शाम का इंतज़ार करें।","pa":"ਤਾਪਮਾਨ {temp}°C ਹੈ — ਛਿੜਕਾਅ ਜਲਦੀ ਉੱਡਦਾ ਹੈ ਅਤੇ ਪੱਤੇ ਝੁਲਸ ਸਕਦੇ ਹਨ। ਸਵੇਰ/ਸ਼ਾਮ ਦੀ ਉਡੀਕ ਕਰੋ।"},
+ "spray_heat_medium": {"en":"Temperature is {temp}°C — spray in the morning or evening, not midday.","ur":"درجہ حرارت {temp}°C ہے — صبح یا شام اسپرے کریں، دوپہر کو نہیں۔","pa_pk":"درجہ حرارت {temp}°C اے — سویرے یا شام سپرے کرو، دوپہر نوں نہیں۔","hi":"तापमान {temp}°C है — सुबह या शाम छिड़काव करें, दोपहर को नहीं।","pa":"ਤਾਪਮਾਨ {temp}°C ਹੈ — ਸਵੇਰ ਜਾਂ ਸ਼ਾਮ ਛਿੜਕਾਅ ਕਰੋ, ਦੁਪਹਿਰ ਨੂੰ ਨਹੀਂ।"},
+ "spray_humidity_low": {"en":"Humidity is {humidity}% — dry air makes spray droplets evaporate quickly.","ur":"نمی {humidity}% ہے — خشک ہوا اسپرے کے قطروں کو جلدی اڑا دیتی ہے۔","pa_pk":"نمی {humidity}% اے — خشک ہوا سپرے دے قطریاں نوں جلدی اڈا دیندی اے۔","hi":"नमी {humidity}% है — सूखी हवा छिड़काव की बूंदों को जल्दी उड़ा देती है।","pa":"ਨਮੀ {humidity}% ਹੈ — ਸੁੱਕੀ ਹਵਾ ਛਿੜਕਾਅ ਦੀਆਂ ਬੂੰਦਾਂ ਨੂੰ ਜਲਦੀ ਉਡਾ ਦਿੰਦੀ ਹੈ।"},
+ "spray_humidity_high": {"en":"Humidity is {humidity}% — leaves may stay wet; disease risk rises, check leaves closely.","ur":"نمی {humidity}% ہے — پتے گیلے رہ سکتے ہیں؛ بیماری کا خطرہ بڑھتا ہے، پتے غور سے دیکھیں۔","pa_pk":"نمی {humidity}% اے — پتے گیلے رہ سکدے نیں؛ بیماری دا خطرہ ودھدا اے، پتے غور نال ویکھو۔","hi":"नमी {humidity}% है — पत्ते गीले रह सकते हैं; रोग का खतरा बढ़ता है, पत्ते ध्यान से देखें।","pa":"ਨਮੀ {humidity}% ਹੈ — ਪੱਤੇ ਗਿੱਲੇ ਰਹਿ ਸਕਦੇ ਹਨ; ਬਿਮਾਰੀ ਦਾ ਖਤਰਾ ਵਧਦਾ ਹੈ, ਪੱਤੇ ਧਿਆਨ ਨਾਲ ਦੇਖੋ।"},
+ "irr_raining_now": {"en":"It is raining now — no need to irrigate.","ur":"ابھی بارش ہو رہی ہے — آبپاشی کی ضرورت نہیں۔","pa_pk":"ہنے مینہ پے رہیا اے — پانی دی لوڑ نہیں۔","hi":"अभी बारिश हो रही है — सिंचाई की ज़रूरत नहीं।","pa":"ਹੁਣੇ ਮੀਂਹ ਪੈ ਰਿਹਾ ਹੈ — ਸਿੰਚਾਈ ਦੀ ਲੋੜ ਨਹੀਂ।"},
+ "irr_rain_coming": {"en":"Rain chance in the next 2 days is {rain}% — wait and save water.","ur":"اگلے 2 دن بارش کا امکان {rain}% ہے — انتظار کریں اور پانی بچائیں۔","pa_pk":"اگلے 2 دن مینہ دا امکان {rain}% اے — اڈیک کرو تے پانی بچاؤ۔","hi":"अगले 2 दिन बारिश की संभावना {rain}% है — इंतज़ार करें और पानी बचाएं।","pa":"ਅਗਲੇ 2 ਦਿਨ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ {rain}% ਹੈ — ਉਡੀਕ ਕਰੋ ਅਤੇ ਪਾਣੀ ਬਚਾਓ।"},
+ "irr_heat_dry": {"en":"Hot and dry: max {tmax}°C, humidity {humidity}% — crop loses water fast.","ur":"گرم اور خشک: زیادہ سے زیادہ {tmax}°C، نمی {humidity}% — فصل کا پانی جلدی ختم ہوتا ہے۔","pa_pk":"گرم تے خشک: ودھ توں ودھ {tmax}°C، نمی {humidity}% — فصل دا پانی جلدی مکدا اے۔","hi":"गर्म और सूखा: अधिकतम {tmax}°C, नमी {humidity}% — फसल का पानी जल्दी खत्म होता है।","pa":"ਗਰਮ ਅਤੇ ਸੁੱਕਾ: ਵੱਧ ਤੋਂ ਵੱਧ {tmax}°C, ਨਮੀ {humidity}% — ਫਸਲ ਦਾ ਪਾਣੀ ਜਲਦੀ ਖਤਮ ਹੁੰਦਾ ਹੈ।"},
+ "irr_rain_possible": {"en":"Rain chance in the next 2 days is {rain}% — if soil is still moist, wait a day.","ur":"اگلے 2 دن بارش کا امکان {rain}% ہے — مٹی میں نمی ہو تو ایک دن انتظار کریں۔","pa_pk":"اگلے 2 دن مینہ دا امکان {rain}% اے — مٹی وچ نمی ہووے تے اک دن اڈیک کرو۔","hi":"अगले 2 दिन बारिश की संभावना {rain}% है — मिट्टी में नमी हो तो एक दिन इंतज़ार करें।","pa":"ਅਗਲੇ 2 ਦਿਨ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ {rain}% ਹੈ — ਮਿੱਟੀ ਵਿੱਚ ਨਮੀ ਹੋਵੇ ਤਾਂ ਇੱਕ ਦਿਨ ਉਡੀਕ ਕਰੋ।"},
+ "irr_humidity_high": {"en":"Humidity is {humidity}% — crop loses less water in humid air.","ur":"نمی {humidity}% ہے — مرطوب ہوا میں فصل کا پانی کم ختم ہوتا ہے۔","pa_pk":"نمی {humidity}% اے — مرطوب ہوا وچ فصل دا پانی گھٹ مکدا اے۔","hi":"नमी {humidity}% है — आर्द्र हवा में फसल का पानी कम खत्म होता है।","pa":"ਨਮੀ {humidity}% ਹੈ — ਨਮੀ ਵਾਲੀ ਹਵਾ ਵਿੱਚ ਫਸਲ ਦਾ ਪਾਣੀ ਘੱਟ ਖਤਮ ਹੁੰਦਾ ਹੈ।"},
+ "irr_normal": {"en":"Temperature {temp}°C, humidity {humidity}% — no strong weather signal either way.","ur":"درجہ حرارت {temp}°C، نمی {humidity}% — موسم کا کوئی مضبوط اشارہ نہیں۔","pa_pk":"درجہ حرارت {temp}°C، نمی {humidity}% — موسم دا کوئی مضبوط اشارہ نہیں۔","hi":"तापमान {temp}°C, नमी {humidity}% — मौसम का कोई मजबूत संकेत नहीं।","pa":"ਤਾਪਮਾਨ {temp}°C, ਨਮੀ {humidity}% — ਮੌਸਮ ਦਾ ਕੋਈ ਮਜ਼ਬੂਤ ਸੰਕੇਤ ਨਹੀਂ।"},
+ "irr_morning_evening": {"en":"Irrigate in the morning or evening to reduce evaporation loss.","ur":"بخارات کا نقصان کم کرنے کے لیے صبح یا شام آبپاشی کریں۔","pa_pk":"بخارات دا نقصان گھٹ کرن لئی سویرے یا شام پانی دیو۔","hi":"वाष्पीकरण नुकसान कम करने के लिए सुबह या शाम सिंचाई करें।","pa":"ਵਾਸ਼ਪੀਕਰਨ ਨੁਕਸਾਨ ਘੱਟ ਕਰਨ ਲਈ ਸਵੇਰ ਜਾਂ ਸ਼ਾਮ ਸਿੰਚਾਈ ਕਰੋ।"},
+ "irr_check_soil_note": {"en":"Always confirm with soil moisture (dig 4-6 inches) and crop stage before irrigating.","ur":"آبپاشی سے پہلے ہمیشہ مٹی کی نمی (4-6 انچ کھود کر) اور فصل کا مرحلہ دیکھیں۔","pa_pk":"پانی توں پہلاں ہمیشہ مٹی دی نمی (4-6 انچ کھود کے) تے فصل دا مرحلہ ویکھو۔","hi":"सिंचाई से पहले हमेशा मिट्टी की नमी (4-6 इंच खोदकर) और फसल की अवस्था देखें।","pa":"ਸਿੰਚਾਈ ਤੋਂ ਪਹਿਲਾਂ ਹਮੇਸ਼ਾ ਮਿੱਟੀ ਦੀ ਨਮੀ (4-6 ਇੰਚ ਖੋਦ ਕੇ) ਅਤੇ ਫਸਲ ਦੀ ਅਵਸਥਾ ਦੇਖੋ।"},
+ "advisor_disclaimer": {"en":"Weather-based guidance only. Follow the chemical label dose and confirm with an agriculture expert before spraying.","ur":"یہ صرف موسم پر مبنی رہنمائی ہے۔ اسپرے سے پہلے لیبل کی خوراک دیکھیں اور زرعی ماہر سے تصدیق کریں۔","pa_pk":"ایہہ صرف موسم تے مبنی رہنمائی اے۔ سپرے توں پہلاں لیبل دی خوراک ویکھو تے کھیتی ماہر توں تصدیق کرو۔","hi":"यह केवल मौसम-आधारित मार्गदर्शन है। छिड़काव से पहले लेबल की मात्रा देखें और कृषि विशेषज्ञ से पुष्टि करें।","pa":"ਇਹ ਸਿਰਫ਼ ਮੌਸਮ-ਅਧਾਰਤ ਮਾਰਗਦਰਸ਼ਨ ਹੈ। ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਲੇਬਲ ਦੀ ਮਾਤਰਾ ਦੇਖੋ ਅਤੇ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
 }
 _LANG_CODE = {"English": "en", "اردو (Urdu)": "ur",
               "پنجابی (Punjabi - Pakistan)": "pa_pk",
@@ -523,6 +561,42 @@ elif page == "🌦️ Weather Insights":
                 st.write(f"**{d}** — " + t("day_line", tmax=tmax, tmin=tmin, rain=rain))
         except Exception as e:
             st.error(f"{t('weather_fail')}: {e}")
+
+elif page == "💧 Spray & Irrigation":
+    st.title(t("spray_irr_title"))
+    st.write(t("spray_irr_intro"))
+    adv_city = st.text_input(t("your_city"), value=city, key="adv_city")
+    col_spray, col_irr = st.columns(2)
+    with col_spray:
+        st.subheader(t("spray_heading"))
+        if st.button(t("check_spray")):
+            try:
+                r = spray_advice(adv_city)
+                st.caption(r["place"])
+                _msg = t("spray_" + r["verdict"])
+                (st.success if r["verdict"] == "good" else
+                 st.warning if r["verdict"] == "caution" else st.error)(_msg)
+                st.write(f"**{t('reasons_heading')}**")
+                for _key, _kw in r["reasons"]:
+                    st.write(f"- {t(_key, **_kw)}")
+            except Exception as e:
+                st.error(f"{t('weather_fail')}: {e}")
+    with col_irr:
+        st.subheader(t("irr_heading"))
+        if st.button(t("check_irrigation")):
+            try:
+                r = irrigation_advice(adv_city)
+                st.caption(r["place"])
+                _msg = t("irr_" + r["verdict"]) if r["verdict"] != "check_soil" \
+                    else t("irr_check_soil_v")
+                (st.success if r["verdict"] in ("needed", "not_urgent") else
+                 st.warning if r["verdict"] == "wait" else st.info)(_msg)
+                st.write(f"**{t('reasons_heading')}**")
+                for _key, _kw in r["reasons"]:
+                    st.write(f"- {t(_key, **_kw)}")
+            except Exception as e:
+                st.error(f"{t('weather_fail')}: {e}")
+    st.caption(t("advisor_disclaimer"))
 
 elif page == "🧪 Fertilizer Guide":
     st.title(t("fertilizer_title"))
