@@ -53,6 +53,12 @@ def send_email(to_email, subject, body):
 def main():
     alerts = fetch_alerts()
     print(f"{len(alerts)} registered alert(s)")
+    if os.environ.get("TEST_EMAIL") == "1" and alerts:
+        send_email(alerts[0]["email"], "✅ AgriMind AI alert test",
+                   "Assalam-o-Alaikum,\n\nThis is a test from AgriMind AI. "
+                   "Your harvest email alerts are working. We will email you "
+                   "when bad weather threatens your harvest.\n\n"
+                   "— AgriMind AI · Grow Smarter. Farm Better.")
     for a in alerts:
         harvest = date.fromisoformat(a["harvest_date"])
         if harvest < date.today():
