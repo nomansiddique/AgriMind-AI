@@ -3,6 +3,7 @@ import tempfile
 from datetime import date, timedelta
 
 import streamlit as st
+import streamlit.components.v1 as components
 from PIL import Image
 
 from agrimind_core import (CROP_GUIDES, MANDI_CITIES, crop_guide,
@@ -44,20 +45,39 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label {
 section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
   background: rgba(163,230,53,.25);
 }
-[data-testid="stSidebarCollapsedControl"] svg,
-[data-testid="stExpandSidebarButton"] svg,
-[data-testid="stSidebarCollapseButton"] svg,
-[data-testid="stCollapseSidebarButton"] svg { display: none !important; }
+/* Hide Streamlit's default » « arrow icons completely; only ☰ / ✕ show */
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stCollapseSidebarButton"],
+[data-testid="collapsedControl"] { font-size: 0 !important; }
+[data-testid="stSidebarCollapsedControl"] *,
+[data-testid="stExpandSidebarButton"] *,
+[data-testid="stSidebarCollapseButton"] *,
+[data-testid="stCollapseSidebarButton"] *,
+[data-testid="collapsedControl"] * {
+  display: none !important; visibility: hidden !important;
+}
 [data-testid="stSidebarCollapsedControl"]::after,
-[data-testid="stExpandSidebarButton"]::after {
+[data-testid="stExpandSidebarButton"]::after,
+[data-testid="collapsedControl"]::after {
   content: "☰"; font-size: 24px; color: #14532D; font-weight: 700;
-  line-height: 1; padding: 4px 8px;
+  line-height: 1; padding: 4px 8px; visibility: visible;
 }
 [data-testid="stSidebarCollapseButton"]::after,
 [data-testid="stCollapseSidebarButton"]::after {
   content: "✕"; font-size: 20px; color: #FFFFFF; font-weight: 700;
-  line-height: 1; padding: 4px 8px;
+  line-height: 1; padding: 4px 8px; visibility: visible;
 }
+/* Language dropdown must stay readable and open above the sidebar */
+section[data-testid="stSidebar"] [data-baseweb="select"] {
+  background: #FFFFFF !important; border-radius: 10px;
+}
+section[data-testid="stSidebar"] [data-baseweb="select"] * {
+  color: #17251D !important;
+}
+div[data-baseweb="popover"] { z-index: 1000001 !important; }
+div[data-baseweb="popover"] [role="option"] { color: #17251D !important; }
 div[data-testid="stAlert"] {
   background: #E8F5E9 !important; color: #17251D !important;
 }
@@ -345,6 +365,29 @@ with st.sidebar:
     city = st.text_input(t("your_city"), value=st.session_state.get("city", "Lahore"))
     st.session_state["city"] = city
     st.caption(t("sidebar_caption"))
+
+# Auto-close sidebar on mobile after choosing a section (best-effort:
+# Streamlit has no official API, so click its collapse button via JS)
+_prev_page = st.session_state.get("_prev_page")
+st.session_state["_prev_page"] = page
+if _prev_page is not None and _prev_page != page:
+    components.html("""
+<script>
+try {
+  const doc = window.parent.document;
+  if (window.parent.innerWidth < 992) {
+    setTimeout(() => {
+      const btn = doc.querySelector(
+        '[data-testid="stSidebarCollapseButton"] button, ' +
+        '[data-testid="stCollapseSidebarButton"] button, ' +
+        '[data-testid="stSidebarCollapseButton"], ' +
+        '[data-testid="stCollapseSidebarButton"]');
+      if (btn) btn.click();
+    }, 350);
+  }
+} catch (e) {}
+</script>
+""", height=0)
 
 if page == "🏠 Dashboard":
     _h, _s = HERO[lang]
