@@ -41,12 +41,18 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
   background: rgba(163,230,53,.25);
 }
 [data-testid="stSidebarCollapsedControl"] svg,
-[data-testid="stSidebarCollapseButton"] svg { display: none !important; }
-[data-testid="stSidebarCollapsedControl"]::after {
-  content: "☰"; font-size: 22px; color: #14532D; font-weight: 700;
+[data-testid="stExpandSidebarButton"] svg,
+[data-testid="stSidebarCollapseButton"] svg,
+[data-testid="stCollapseSidebarButton"] svg { display: none !important; }
+[data-testid="stSidebarCollapsedControl"]::after,
+[data-testid="stExpandSidebarButton"]::after {
+  content: "☰"; font-size: 24px; color: #14532D; font-weight: 700;
+  line-height: 1; padding: 4px 8px;
 }
-[data-testid="stSidebarCollapseButton"]::after {
+[data-testid="stSidebarCollapseButton"]::after,
+[data-testid="stCollapseSidebarButton"]::after {
   content: "✕"; font-size: 20px; color: #FFFFFF; font-weight: 700;
+  line-height: 1; padding: 4px 8px;
 }
 div[data-testid="stAlert"] * { color: #17251D !important; }
 [data-testid="stChatMessage"] * { color: #17251D !important; }
@@ -55,7 +61,9 @@ section[data-testid="stSidebar"] details *,
 section[data-testid="stSidebar"] summary * { color: #FFFFFF !important; }
 .stApp, .stApp p, .stApp label, .stApp span, .stApp li,
 [data-testid="stMarkdownContainer"] * { color: #17251D !important; }
-.hero, .hero h1, .hero p { color: #FFFFFF !important; }
+.stApp .hero, .stApp .hero h1, .stApp [data-testid="stMarkdownContainer"] .hero h1 {
+  color: #FFFFFF !important;
+}
 .hero p { color: #D9F99D !important; }
 .stApp input, .stApp textarea, .stApp [data-baseweb="select"] * {
   color: #17251D !important; background-color: #FFFFFF !important;
