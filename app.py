@@ -443,6 +443,38 @@ elif page == "🔔 Harvest Alerts":
         except Exception as e:
             st.error(f"Could not check: {e}")
 
+# --- Floating Kisan Dost cartoon chat (bottom-right corner) ---
+st.markdown("""
+<style>
+div[data-testid="stPopover"] {
+  position: fixed !important; right: 18px; bottom: 86px; z-index: 9999;
+  width: auto !important;
+}
+div[data-testid="stPopover"] > button {
+  width: 68px !important; height: 68px !important; border-radius: 50% !important;
+  background: #16A34A !important; color: #FFFFFF !important;
+  font-size: 30px !important; box-shadow: 0 6px 20px rgba(20,83,45,.45);
+  border: 3px solid #FFFFFF !important;
+}
+</style>
+""", unsafe_allow_html=True)
+with st.popover("🌱", help="Kisan Dost se baat karo"):
+    st.image("kisan_dost.png", width=110)
+    st.markdown("**Assalam-o-Alaikum! Main Kisan Dost hoon 🌱**")
+    st.caption("Fasal, khad, pani, mausam ya bimari — jo poochna hai poochho.")
+    if "float_chat" not in st.session_state:
+        st.session_state["float_chat"] = []
+    for _role, _text in st.session_state["float_chat"][-6:]:
+        with st.chat_message(_role):
+            st.write(_text)
+    _fq = st.text_input("Apna sawal likho…", key="float_q")
+    if st.button("Bhejo ➤", key="float_send") and _fq:
+        _lang_name = lang.split(" ")[-1].strip("()") if "(" in lang else lang
+        _fa = gemini_answer(_fq, _lang_name) or chatbot_answer(_fq)
+        st.session_state["float_chat"] += [("user", _fq),
+                                           ("assistant", _fa)]
+        st.rerun()
+
 st.divider()
 st.caption("AgriMind AI · Grow Smarter. Farm Better. · Disease check is a "
            "prototype estimate — confirm with an agriculture expert before spraying.")
