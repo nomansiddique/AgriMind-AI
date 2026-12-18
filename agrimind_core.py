@@ -493,8 +493,9 @@ GEMINI_MODELS = ["gemini-2.5-flash", "gemini-flash-latest",
 
 
 def _gemini_call(parts, system=""):
-    key = os.environ.get("GEMINI_API_KEY", "")
+    key = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
     if not key:
+        globals()["GEMINI_LAST_ERROR"] = "API key not found in app secrets"
         return None
     body = {"contents": [{"parts": parts}]}
     if system:
@@ -508,9 +509,13 @@ def _gemini_call(parts, system=""):
                          "Content-Type": "application/json"},
                 json=body, timeout=30)
             if r.status_code == 200:
+                globals()["GEMINI_LAST_ERROR"] = ""
                 return (r.json()["candidates"][0]["content"]["parts"][0]
                         ["text"].strip())
-        except Exception:
+            globals()["GEMINI_LAST_ERROR"] = (
+                f"{model}: HTTP {r.status_code} {r.text[:160]}")
+        except Exception as e:
+            globals()["GEMINI_LAST_ERROR"] = f"{model}: {e}"
             continue
     return None
 

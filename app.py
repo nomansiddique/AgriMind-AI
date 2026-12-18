@@ -206,9 +206,11 @@ elif page == "🤖 AI Assistant":
         _lang_name = lang.split(" ")[-1].strip("()") if "(" in lang else lang
         _g = gemini_answer(question, _lang_name)
         answer = _g or chatbot_answer(question)
+        import agrimind_core as _core
+        _err = getattr(_core, "GEMINI_LAST_ERROR", "")
         st.session_state["answer_source"] = (
             "🤖 Answered by Gemini AI" if _g else
-            "📚 Answered by built-in backup (Gemini unavailable)")
+            f"📚 Built-in backup — Gemini error: {_err}")
         st.session_state["chat"] += [("user", question), ("assistant", answer)]
         st.session_state["last_qa"] = (question, answer)
         st.rerun()
