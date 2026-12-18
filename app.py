@@ -224,7 +224,7 @@ elif page == "🤖 AI Assistant":
         st.session_state["chat"] += [("user", question), ("assistant", answer)]
         st.session_state["last_qa"] = (question, answer)
         st.rerun()
-    st.subheader("🎙️ Ask by voice (Urdu)")
+    st.subheader("🎙️ Ask by voice — Urdu / English / Punjabi / Hindi")
     audio = st.audio_input("Record your question") if hasattr(st, "audio_input") else None
     if audio is not None and st.button("Send voice question"):
         try:
@@ -233,8 +233,8 @@ elif page == "🤖 AI Assistant":
                 path = f.name
             heard = transcribe_audio(path)
             answer = gemini_answer(heard, "Urdu") or chatbot_answer(heard)
-            st.write(f"**You asked:** {heard}")
-            st.success(answer)
+            st.chat_message("user").write(heard)
+            st.chat_message("assistant").write(answer)
             out = os.path.join(tempfile.gettempdir(), "agrimind_answer.mp3")
             _src = speak_text_file(answer, out)
             st.audio(out)

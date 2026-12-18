@@ -247,11 +247,13 @@ def transcribe_audio(audio_path: str) -> str:
     recognizer = sr.Recognizer()
     with sr.AudioFile(audio_path) as source:
         audio = recognizer.record(source)
-    try:
-        return recognizer.recognize_google(audio, language="ur-PK")
-    except sr.UnknownValueError:
-        # Fall back to English/Roman recognition.
-        return recognizer.recognize_google(audio, language="en-US")
+    # Try Urdu, English, Hindi, Punjabi - farmer may speak any.
+    for _lang in ("ur-PK", "en-US", "hi-IN", "pa-IN"):
+        try:
+            return recognizer.recognize_google(audio, language=_lang)
+        except sr.UnknownValueError:
+            continue
+    raise ValueError("Awaz samajh nahi aayi, dobara bol kar dekho.")
 
 
 def elevenlabs_audio(text: str, out_path: str) -> bool:
