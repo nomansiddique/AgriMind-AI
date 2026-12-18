@@ -7,13 +7,14 @@ from PIL import Image
 
 from agrimind_core import (CROP_GUIDES, DISEASE_ADVICE, MANDI_CITIES,
                            gemini_answer, gemini_leaf_advice,
-                           analyse_leaf_image, answer_audio_file,
+                           analyse_leaf_image, answer_audio_file, speak_text_file,
                            chatbot_answer, crop_calendar, fertilizer_estimate,
                            get_mandi_rate, get_weather, harvest_risk,
                            profit_estimate, save_alert, save_feedback,
                            transcribe_audio)
 
-for _k in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GEMINI_API_KEY"):
+for _k in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GEMINI_API_KEY",
+           "ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID"):
     try:
         if _k in st.secrets:
             os.environ[_k] = st.secrets[_k]
@@ -235,8 +236,10 @@ elif page == "🤖 AI Assistant":
             st.write(f"**You asked:** {heard}")
             st.success(answer)
             out = os.path.join(tempfile.gettempdir(), "agrimind_answer.mp3")
-            answer_audio_file(heard, out)
+            _src = speak_text_file(answer, out)
             st.audio(out)
+            st.caption("🔊 Natural voice by ElevenLabs" if _src == "elevenlabs"
+                       else "🔊 Voice by backup (ElevenLabs not set)")
             st.session_state["last_qa"] = (heard, answer)
         except Exception as e:
             st.error(f"Voice could not be processed: {e}")

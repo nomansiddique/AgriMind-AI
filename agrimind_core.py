@@ -254,6 +254,38 @@ def transcribe_audio(audio_path: str) -> str:
         return recognizer.recognize_google(audio, language="en-US")
 
 
+def elevenlabs_audio(text: str, out_path: str) -> bool:
+    """Natural voice via ElevenLabs if key set; False -> use gTTS."""
+    key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    if not key or not text:
+        return False
+    voice = os.environ.get("ELEVENLABS_VOICE_ID",
+                           "JBFqnCBsd6RMkjVDRZzb")  # George, warm male
+    try:
+        r = requests.post(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{voice}",
+            headers={"xi-api-key": key, "Content-Type": "application/json"},
+            json={"text": text[:800], "model_id": "eleven_multilingual_v2"},
+            timeout=60)
+        if r.status_code == 200 and len(r.content) > 1000:
+            with open(out_path, "wb") as f:
+                f.write(r.content)
+            return True
+        globals()["ELEVENLABS_LAST_ERROR"] = f"HTTP {r.status_code}"
+    except Exception as e:
+        globals()["ELEVENLABS_LAST_ERROR"] = str(e)
+    return False
+
+
+def speak_text_file(text: str, out_path: str) -> str:
+    """Speak any text: ElevenLabs first, gTTS Urdu fallback."""
+    if elevenlabs_audio(text, out_path):
+        return "elevenlabs"
+    from gtts import gTTS
+    gTTS(text=text[:500], lang="ur").save(out_path)
+    return "gtts"
+
+
 def answer_audio_file(question: str, out_path: str) -> str:
     """Speak the Urdu answer for a question into an MP3 file (needs internet)."""
     from gtts import gTTS
