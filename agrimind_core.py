@@ -493,6 +493,8 @@ GEMINI_MODELS = ["gemini-3.8-flash", "gemini-flash-latest",
 
 
 def _gemini_call(parts, system=""):
+    """Call Gemini; return text or None. Key from environment only."""
+    import time as _time
     key = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
     if not key:
         globals()["GEMINI_LAST_ERROR"] = "API key not found in app secrets"
@@ -504,23 +506,27 @@ def _gemini_call(parts, system=""):
         body["systemInstruction"] = {"parts": [{"text": system}]}
     _errors = []
     for model in GEMINI_MODELS:
-        try:
-            r = requests.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/"
-                f"{model}:generateContent",
-                headers={"x-goog-api-key": key,
-                         "Content-Type": "application/json"},
-                json=body, timeout=90)
-            if r.status_code == 200:
-                globals()["GEMINI_LAST_ERROR"] = ""
-                return (r.json()["candidates"][0]["content"]["parts"][0]
-                        ["text"].strip())
-            _errors.append(f"{model}: HTTP {r.status_code}")
-            globals()["GEMINI_LAST_ERROR"] = " | ".join(_errors)
-        except Exception as e:
-            _errors.append(f"{model}: {e}")
-            globals()["GEMINI_LAST_ERROR"] = " | ".join(_errors)
-            continue
+        for _try in range(3):
+            try:
+                r = requests.post(
+                    "https://generativelanguage.googleapis.com/v1beta/"
+                    f"models/{model}:generateContent",
+                    headers={"x-goog-api-key": key,
+                             "Content-Type": "application/json"},
+                    json=body, timeout=90)
+                if r.status_code == 200:
+                    globals()["GEMINI_LAST_ERROR"] = ""
+                    return (r.json()["candidates"][0]["content"]["parts"][0]
+                            ["text"].strip())
+                if r.status_code in (429, 500, 503) and _try < 2:
+                    _time.sleep(4 * (_try + 1))
+                    continue
+                _errors.append(f"{model}: HTTP {r.status_code}")
+                break
+            except Exception as e:
+                _errors.append(f"{model}: {e}")
+                break
+    globals()["GEMINI_LAST_ERROR"] = " | ".join(_errors)
     return None
 
 

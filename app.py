@@ -451,7 +451,7 @@ div[data-testid="stPopover"] {
   position: fixed !important; right: 18px; bottom: 86px; z-index: 9999;
   width: auto !important;
 }
-div[data-testid="stPopover"] > button {
+div[data-testid="stPopover"] button {
   width: 68px !important; height: 68px !important; border-radius: 50% !important;
   background: #FFFFFF url("https://raw.githubusercontent.com/nomansiddique/AgriMind-AI/main/kisan_dost.png") center/cover no-repeat !important;
   color: transparent !important;
@@ -459,7 +459,7 @@ div[data-testid="stPopover"] > button {
   border: 3px solid #FFFFFF !important;
   animation: kisanBounce 2.2s ease-in-out infinite;
 }
-div[data-testid="stPopover"] > button:hover {
+div[data-testid="stPopover"] button:hover {
   animation: kisanWiggle .5s ease-in-out infinite;
 }
 @keyframes kisanBounce {
@@ -470,6 +470,8 @@ div[data-testid="stPopover"] > button:hover {
   0%, 100% { transform: rotate(-6deg) scale(1.08); }
   50% { transform: rotate(6deg) scale(1.08); }
 }
+div[data-testid="stPopover"] button svg { display: none !important; }
+div[data-testid="stPopover"] button p { color: transparent !important; }
 .kisan-thinking {
   display: inline-block; animation: kisanWiggle .45s ease-in-out infinite;
   font-size: 26px;
