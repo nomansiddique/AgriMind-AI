@@ -25,3 +25,20 @@ create policy "anon can insert feedback"
 grant usage on schema public to anon;
 grant insert on public.feedback to anon;
 grant usage, select on sequence public.feedback_id_seq to anon;
+
+-- Harvest weather alerts: farmers register email + city + harvest date.
+create table if not exists public.alerts (
+  id bigint generated always as identity primary key,
+  email text not null,
+  city text not null,
+  crop text not null default 'Wheat',
+  harvest_date date not null,
+  created_at timestamptz not null default now()
+);
+alter table public.alerts enable row level security;
+drop policy if exists "anon can insert alerts" on public.alerts;
+create policy "anon can insert alerts"
+  on public.alerts for insert to anon with check (true);
+grant usage on schema public to anon;
+grant insert on public.alerts to anon;
+grant usage, select on sequence public.alerts_id_seq to anon;

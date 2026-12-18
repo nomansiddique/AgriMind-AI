@@ -343,3 +343,142 @@ def save_feedback(tool: str, input_text: str, result: str, correct: bool,
                 "SUPABASE_ANON_KEY) check karo.")
     return ("Shukriya! Feedback save ho gaya (abhi local file mein hai; "
             "Supabase connect honay par wahan jaye ga). ✅")
+
+
+# ---------------- Crop guides (general guidance, verify locally) ----------------
+CROP_GUIDES = {
+    "Wheat": {
+        "season": "Rabi (sow late Oct-Nov in Punjab)",
+        "land_prep": "Plough 2-3 times, level the field, make bunds. Apply well-rotted farmyard manure if available.",
+        "seed": "50 kg/acre certified seed; treat seed against smut before sowing.",
+        "sowing": "Drill in rows 9 inches apart, depth 1.5-2 inches.",
+        "first_water": "First irrigation 20-25 days after sowing (crown root stage) with first urea dose.",
+        "fertilizer": "DAP 1 bag/acre at sowing; urea about 2 bags/acre in two splits (adjust by soil test).",
+        "care": "Check leaves weekly for yellow/brown rust from February; spray only after expert confirmation.",
+        "harvest": "Harvest when grain is hard and straw is golden, usually April. Avoid delay if rain is forecast.",
+    },
+    "Rice": {
+        "season": "Kharif (nursery May-Jun, transplant Jun-Jul)",
+        "land_prep": "Puddle the field 2-3 times and level carefully so water stands evenly.",
+        "seed": "Nursery seed about 8-10 kg/acre (fine varieties); use treated, healthy seed.",
+        "sowing": "Transplant 25-30 day seedlings, 2 plants per hill, 9x9 inch spacing.",
+        "first_water": "Keep 2-3 inches standing water after transplanting; do not let the field dry in the first month.",
+        "fertilizer": "DAP at puddling; urea in 3 splits; potash improves grain quality (soil test based).",
+        "care": "Watch for stem borer and bacterial leaf blight; keep bunds strong.",
+        "harvest": "Drain water 10-15 days before harvest; harvest when 80% grains are golden.",
+    },
+    "Maize": {
+        "season": "Spring (Feb) and Autumn (Jul-Aug)",
+        "land_prep": "Deep plough once, then 2 cultivations; make ridges 2.5 ft apart.",
+        "seed": "Hybrid seed 8-10 kg/acre.",
+        "sowing": "Sow on ridges, plant to plant 8-9 inches, depth 1.5 inches.",
+        "first_water": "First irrigation about 15-20 days after sowing; maize is very sensitive to water stress at flowering.",
+        "fertilizer": "DAP 1.5-2 bags/acre at sowing; urea in 2-3 splits up to tasseling.",
+        "care": "Check leaf whorl for fall armyworm (holes + frass); confirm before spraying.",
+        "harvest": "Harvest when husk dries and grain has a black layer at the base.",
+    },
+    "Cotton": {
+        "season": "Kharif (sow Apr-May)",
+        "land_prep": "Deep plough, level, make ridges 2.5 ft apart.",
+        "seed": "Bt cotton seed about 6-8 kg/acre (delinted).",
+        "sowing": "Sow on ridges, plant to plant 9-12 inches after thinning.",
+        "first_water": "First irrigation 30-40 days after sowing, then every 12-15 days as needed.",
+        "fertilizer": "DAP 1 bag/acre at sowing; urea in splits at flowering and boll formation.",
+        "care": "Scout twice a week for whitefly, jassid and pink bollworm; use IPM, avoid calendar spraying.",
+        "harvest": "Pick fully opened bolls in dry weather, in 3-4 pickings; keep seed cotton clean and dry.",
+    },
+    "Tomato": {
+        "season": "Nursery Aug-Sep and Jan-Feb (region dependent)",
+        "land_prep": "Raised beds with well-rotted manure; good drainage is essential.",
+        "seed": "Nursery seed about 100-150 g/acre for hybrids.",
+        "sowing": "Transplant 4-5 week seedlings, row spacing 2.5 ft, plant spacing 1.5 ft; stake plants.",
+        "first_water": "Water immediately after transplanting, then keep soil evenly moist, not flooded.",
+        "fertilizer": "Balanced NPK with calcium; excess nitrogen causes soft fruit and disease.",
+        "care": "Watch for early blight and fruit borer; remove infected leaves; mulch helps.",
+        "harvest": "Pick at breaker stage for market, fully red for home use.",
+    },
+    "Potato": {
+        "season": "Autumn (Oct) and Spring (Jan) in Punjab",
+        "land_prep": "Fine, loose soil; ridges 2.25 ft apart; add well-rotted manure.",
+        "seed": "Certified seed tubers 800-1000 kg/acre, 35-55 mm size.",
+        "sowing": "Plant tubers 8-9 inches apart on ridges, cover with soil.",
+        "first_water": "First irrigation soon after planting; keep ridges moist, never waterlogged.",
+        "fertilizer": "DAP + potash at planting; urea in splits at earthing up.",
+        "care": "Earth up at 30-40 days; watch for late blight in foggy weather.",
+        "harvest": "Stop irrigation 10 days before digging; cure tubers in shade before storage.",
+    },
+    "Onion": {
+        "season": "Nursery Oct-Nov, transplant Dec-Jan (Punjab)",
+        "land_prep": "Fine level beds with manure; onion needs a smooth, weed-free bed.",
+        "seed": "Nursery seed about 3-4 kg/acre.",
+        "sowing": "Transplant 6-8 week seedlings, 4-6 inches apart in rows.",
+        "first_water": "Water immediately after transplanting, then every 7-10 days.",
+        "fertilizer": "DAP at bed preparation; urea in small splits; sulphur improves bulb quality.",
+        "care": "Keep weed-free; watch for thrips and purple blotch.",
+        "harvest": "Harvest when tops fall over; cure bulbs in shade with tops for 7-10 days.",
+    },
+}
+
+DISEASE_ADVICE = {
+    "Healthy": {
+        "solution": "No disease signs detected. Keep monitoring weekly, especially in humid weather.",
+        "prevention": "Balanced fertilizer, clean seed, and avoid excess irrigation late in the season.",
+        "questions": ["How often should I check my crop for rust?",
+                      "What fertilizer schedule keeps wheat healthy?",
+                      "When should I give the next irrigation?"],
+    },
+    "Yellow Rust": {
+        "solution": "Yellow stripes on leaves suggest yellow (stripe) rust. Confirm with a local agriculture expert, then spray a recommended fungicide (e.g. triazole group) at label dose. Do not delay if stripes are spreading.",
+        "prevention": "Grow rust-resistant varieties, avoid excess nitrogen, and scout from February in cool humid weather.",
+        "questions": ["Which fungicide is used for yellow rust?",
+                      "How fast does yellow rust spread?",
+                      "Should I spray the whole field or only patches?"],
+    },
+    "Brown Rust": {
+        "solution": "Brown/orange pustules suggest brown (leaf) rust. Confirm with a local agriculture expert, then spray a recommended fungicide at label dose if pustules are increasing on upper leaves.",
+        "prevention": "Resistant varieties, balanced fertilizer, and early scouting in warm humid weather.",
+        "questions": ["What is the difference between yellow and brown rust?",
+                      "When is spraying worth the cost?",
+                      "How do I protect next season's crop?"],
+    },
+}
+
+
+def save_alert(email: str, city: str, harvest_date: str, crop: str = "Wheat") -> str:
+    """Register a harvest weather alert in Supabase (insert-only)."""
+    import os
+    url = os.environ.get("SUPABASE_URL", "https://ngynvdkfppdactbeojox.supabase.co").rstrip("/")
+    key = os.environ.get("SUPABASE_ANON_KEY", "sb_publishable_dDWK5vDPU-n3mQELS0psrw_0BUbovqq")
+    headers = {"apikey": key, "Content-Type": "application/json",
+               "Prefer": "return=minimal"}
+    if not key.startswith("sb_publishable_"):
+        headers["Authorization"] = f"Bearer {key}"
+    record = {"email": email.strip(), "city": city.strip(),
+              "crop": crop, "harvest_date": harvest_date}
+    try:
+        r = requests.post(f"{url}/rest/v1/alerts", json=record,
+                          headers=headers, timeout=15)
+        if r.status_code in (200, 201, 204):
+            return "✅ Alert registered. We will email you if bad weather threatens your harvest."
+        return (f"⚠️ Could not register (error {r.status_code}). "
+                "The alerts table may not be set up yet.")
+    except Exception as e:
+        return f"⚠️ Could not register: {e}"
+
+
+def harvest_risk(city: str, harvest_date) -> dict:
+    """Decide harvest weather risk from the 3-day forecast."""
+    from datetime import date as _date
+    w = get_weather(city)
+    days_left = (harvest_date - _date.today()).days
+    rain_chance = max(d[3] for d in w["days"][:2])
+    near = 0 <= days_left <= 15
+    if near and rain_chance >= 60:
+        level, msg = "high", (f"⚠️ Rain chance {rain_chance}% in the next 2 days and harvest is "
+                              f"{days_left} days away. Consider harvesting early if the crop is ripe.")
+    elif near and rain_chance >= 30:
+        level, msg = "medium", (f"Rain chance {rain_chance}% in the next 2 days. Keep an eye on the "
+                                "forecast and be ready to harvest.")
+    else:
+        level, msg = "low", "No major harvest weather risk in the next 2 days."
+    return {"level": level, "message": msg, "weather": w, "days_left": days_left}

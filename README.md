@@ -2,7 +2,7 @@
 
 **Live app:** https://agrimind-ai-pk.streamlit.app
 
-An easy Urdu/English web app for Pakistani wheat farmers — 7 tools in one place:
+An intelligent agriculture assistant for farmers everywhere — English interface, Urdu voice support, premium dashboard:
 
 1. **Bemaari Check (Disease Check)** — a prototype colour-based estimate from a wheat leaf photo: Healthy / Yellow Rust / Brown Rust
 2. **Sawal Jawab (Q&A)** — an Urdu/English farming chatbot (rust, fertilizer, irrigation, seed, pests, profit) with **voice**: ask a question in Urdu by speaking and listen to the answer
@@ -10,7 +10,9 @@ An easy Urdu/English web app for Pakistani wheat farmers — 7 tools in one plac
 4. **Khad (Fertilizer)** — DAP/Urea estimate based on acres and soil condition
 5. **Munafa (Profit)** — revenue, total cost, profit and break-even yield calculator with a **live mandi (market) rate**, shown with its source and date
 6. **Crop Calendar** — a full schedule from the sowing date: irrigation, urea, rust checks, harvest, and the next upcoming task
-7. **Feedback** — Correct/Incorrect feedback on Disease Check and Q&A is saved to a Supabase database so the app can improve from real data
+7. **Crop Guide** — full step-by-step procedure for wheat, rice, maize, cotton, tomato, potato and onion: land preparation, seed quantity, sowing, first irrigation, fertilizer, care and harvest
+8. **Harvest Alerts** — register email + city + harvest date; get warned before bad weather threatens a ripe crop
+9. **Feedback** — Correct/Incorrect feedback on Disease Check and Q&A is saved to a Supabase database so the app can improve from real data
 
 ## Run locally / Colab
 ```
