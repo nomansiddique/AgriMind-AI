@@ -5,7 +5,8 @@ from datetime import date, timedelta
 import streamlit as st
 from PIL import Image
 
-from agrimind_core import (CROP_GUIDES, DISEASE_ADVICE, MANDI_CITIES,
+from agrimind_core import (CROP_GUIDES, MANDI_CITIES, crop_guide,
+                           disease_advice,
                            gemini_answer, gemini_leaf_advice,
                            analyse_leaf_image, model_predict, answer_audio_file, speak_text_file,
                            chatbot_answer, crop_calendar, fertilizer_estimate,
@@ -215,7 +216,7 @@ TR = {
  "suggested_questions_h": {"en":"### ❓ Suggested questions","ur":"### ❓ تجویز کردہ سوالات","pa_pk":"### ❓ تجویز کیتے سوال","hi":"### ❓ सुझाए गए प्रश्न","pa":"### ❓ ਸੁਝਾਏ ਸਵਾਲ"},
  "ask_in_ai": {"en":"ask in **AI Assistant**","ur":"**اے آئی اسسٹنٹ** میں پوچھیں","pa_pk":"**اے آئی مددگار** وچ پچھو","hi":"**AI सहायक** में पूछें","pa":"**AI ਸਹਾਇਕ** ਵਿੱਚ ਪੁੱਛੋ"},
  "result_correct": {"en":"Was this result correct?","ur":"کیا یہ نتیجہ درست تھا؟","pa_pk":"کی ایہہ نتیجہ ٹھیک سی؟","hi":"क्या यह परिणाम सही था?","pa":"ਕੀ ਇਹ ਨਤੀਜਾ ਸਹੀ ਸੀ?"},
- "what_actual": {"en":t("what_actual"),"ur":"اصل میں یہ کیا تھا؟","pa_pk":"اصل وچ ایہہ کی سی؟","hi":"असल में यह क्या था?","pa":"ਅਸਲ ਵਿੱਚ ਇਹ ਕੀ ਸੀ?"},
+ "what_actual": {"en":"What was it actually?","ur":"اصل میں یہ کیا تھا؟","pa_pk":"اصل وچ ایہہ کی سی؟","hi":"असल में यह क्या था?","pa":"ਅਸਲ ਵਿੱਚ ਇਹ ਕੀ ਸੀ?"},
  "crop_guide_title": {"en":"🌱 Crop Guide — Full Procedure","ur":"🌱 فصل گائیڈ — مکمل طریقہ","pa_pk":"🌱 فصل گائیڈ — پورا طریقہ","hi":"🌱 फसल गाइड — पूरी प्रक्रिया","pa":"🌱 ਫਸਲ ਗਾਈਡ — ਪੂਰੀ ਪ੍ਰਕਿਰਿਆ"},
  "crop_guide_intro": {"en":"Complete step-by-step procedure for starting a crop. General guidance for Pakistan conditions — confirm doses with your local agriculture department and soil test.","ur":"فصل شروع کرنے کا مکمل مرحلہ وار طریقہ۔ پاکستان کے حالات کے لیے عمومی رہنمائی — خوراک مقامی زرعی محکمے اور مٹی ٹیسٹ سے تصدیق کریں۔","pa_pk":"فصل شروع کرن دا پورا مرحلہ وار طریقہ۔ پاکستان دے حالات لئی عمومی رہنمائی — خوراک مقامی کھیتی محکمے تے مٹی ٹیسٹ توں تصدیق کرو۔","hi":"फसल शुरू करने की पूरी चरण-दर-चरण प्रक्रिया। पाकिस्तान की स्थितियों के लिए सामान्य मार्गदर्शन — मात्रा स्थानीय कृषि विभाग और मिट्टी जांच से पुष्टि करें।","pa":"ਫਸਲ ਸ਼ੁਰੂ ਕਰਨ ਦੀ ਪੂਰੀ ਕਦਮ-ਦਰ-ਕਦਮ ਪ੍ਰਕਿਰਿਆ। ਪਾਕਿਸਤਾਨ ਦੀਆਂ ਹਾਲਤਾਂ ਲਈ ਆਮ ਮਾਰਗਦਰਸ਼ਨ — ਮਾਤਰਾ ਸਥਾਨਕ ਖੇਤੀ ਵਿਭਾਗ ਅਤੇ ਮਿੱਟੀ ਜਾਂਚ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
  "select_crop": {"en":"Select crop","ur":"فصل منتخب کریں","pa_pk":"فصل چنو","hi":"फसल चुनें","pa":"ਫਸਲ ਚੁਣੋ"},
@@ -283,8 +284,12 @@ _LANG_CODE = {"English": "en", "اردو (Urdu)": "ur",
               "پنجابی (Punjabi - Pakistan)": "pa_pk",
               "हिन्दी (Hindi)": "hi", "ਪੰਜਾਬੀ (Punjabi)": "pa"}
 
+def lang_code():
+    return _LANG_CODE.get(st.session_state.get("lang", "English"), "en")
+
+
 def t(key, **kw):
-    code = _LANG_CODE.get(st.session_state.get("lang", "English"), "en")
+    code = lang_code()
     text = TR.get(key, {}).get(code) or TR.get(key, {}).get("en", key)
     return text.format(**kw) if kw else text
 
@@ -433,9 +438,10 @@ elif page == "📷 Crop Disease Detection":
                      "confidence": _mp["confidence"], "probs": _mp["probs"]}
             label = r["label"]
             st.session_state["last_disease"] = label
-            advice = DISEASE_ADVICE.get(
+            advice = disease_advice(
                 "Yellow Rust" if "Yellow" in label else
-                "Brown Rust" if "Brown" in label else "Healthy")
+                "Brown Rust" if "Brown" in label else "Healthy",
+                lang_code())
             display = (t("possible_yellow") if "Yellow" in label else
                        t("possible_brown") if "Brown" in label else
                        t("looks_healthy") if "Healthy" in label else label)
@@ -476,7 +482,7 @@ elif page == "📷 Crop Disease Detection":
         correct_label = ""
         if fb.startswith("Incorrect"):
             correct_label = st.selectbox(
-                "What was it actually?",
+                t("what_actual"),
                 ["Healthy", "Yellow Rust", "Brown Rust", "Another disease"])
         if st.button(t("send_feedback"), key="dz_fb_btn"):
             st.success(save_feedback("bemaari_check", "leaf photo",
@@ -487,7 +493,7 @@ elif page == "🌱 Crop Guide":
     st.title(t("crop_guide_title"))
     st.write(t("crop_guide_intro"))
     crop = st.selectbox(t("select_crop"), list(CROP_GUIDES))
-    g = CROP_GUIDES[crop]
+    g = crop_guide(crop, lang_code())
     steps = [(t("step_season"), g["season"]),
              (t("step_land"), g["land_prep"]),
              (t("step_seed"), g["seed"]),
