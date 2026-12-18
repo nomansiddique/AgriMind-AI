@@ -4,6 +4,7 @@ Prototype note: the disease check below is a transparent colour-based
 prototype for demo/testing with real wheat photos. It is NOT a trained
 medical/agricultural diagnosis model and must not be presented as one.
 """
+import os
 from datetime import date, timedelta
 
 from PIL import Image
