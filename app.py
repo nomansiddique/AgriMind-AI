@@ -453,7 +453,8 @@ div[data-testid="stPopover"] {
 }
 div[data-testid="stPopover"] > button {
   width: 68px !important; height: 68px !important; border-radius: 50% !important;
-  background: #16A34A !important; color: #FFFFFF !important;
+  background: #FFFFFF url("https://raw.githubusercontent.com/nomansiddique/AgriMind-AI/main/kisan_dost.png") center/cover no-repeat !important;
+  color: transparent !important;
   font-size: 30px !important; box-shadow: 0 6px 20px rgba(20,83,45,.45);
   border: 3px solid #FFFFFF !important;
   animation: kisanBounce 2.2s ease-in-out infinite;
