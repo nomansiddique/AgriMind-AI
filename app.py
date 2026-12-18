@@ -212,7 +212,7 @@ TR = {
  "incorrect": {"en":"Incorrect ❌","ur":"غلط ❌","pa_pk":"غلط ❌","hi":"गलत ❌","pa":"ਗਲਤ ❌"},
  "send_feedback": {"en":"Send feedback","ur":"رائے بھیجیں","pa_pk":"رائے بھیجو","hi":"प्रतिक्रिया भेजें","pa":"ਰਾਏ ਭੇਜੋ"},
  "disease_title": {"en":"📷 Crop Disease Detection","ur":"📷 فصل کی بیماری کی جانچ","pa_pk":"📷 فصل دی بیماری دی جانچ","hi":"📷 फसल रोग जांच","pa":"📷 ਫਸਲ ਦੀ ਬਿਮਾਰੀ ਜਾਂਚ"},
- "disease_intro": {"en":"Upload a clear, close-up wheat leaf photo. AgriMind uses a trained AI model (91.7% validation accuracy on wheat leaf photos). It is not a lab diagnosis — always confirm with an agriculture expert before spraying.","ur":"گندم کے پتے کی صاف، قریبی تصویر اپ لوڈ کریں۔ ایگری مائنڈ تربیت یافتہ اے آئی ماڈل استعمال کرتا ہے (91.7% درستگی)۔ یہ لیب تشخیص نہیں — اسپرے سے پہلے زرعی ماہر سے تصدیق کریں۔","pa_pk":"کنک دے پتے دی صاف، نیڑے دی تصویر اپ لوڈ کرو۔ ایگری مائنڈ تربیت یافتہ اے آئی ماڈل ورتدا اے (91.7% درستگی)۔ ایہہ لیب تشخیص نہیں — سپرے توں پہلاں کھیتی ماہر توں تصدیق کرو۔","hi":"गेहूं के पत्ते की साफ, नज़दीकी तस्वीर अपलोड करें। AgriMind प्रशिक्षित AI मॉडल उपयोग करता है (91.7% सटीकता)। यह लैब निदान नहीं है — छिड़काव से पहले कृषि विशेषज्ञ से पुष्टि करें।","pa":"ਕਣਕ ਦੇ ਪੱਤੇ ਦੀ ਸਾਫ਼, ਨੇੜੇ ਦੀ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ। AgriMind ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ AI ਮਾਡਲ ਵਰਤਦਾ ਹੈ (91.7% ਸ਼ੁੱਧਤਾ)। ਇਹ ਲੈਬ ਨਿਦਾਨ ਨਹੀਂ ਹੈ — ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+ "disease_intro": {"en":"Upload a clear, close-up wheat photo. AgriMind uses a trained AI model that checks 5 conditions: Healthy, Yellow Rust, Brown Rust, Septoria and Loose Smut. It is not a lab diagnosis — always confirm with an agriculture expert before spraying.","ur":"گندم کی صاف، قریبی تصویر اپ لوڈ کریں۔ ایگری مائنڈ تربیت یافتہ اے آئی ماڈل استعمال کرتا ہے جو 5 حالتیں جانچتا ہے: صحت مند، پیلی زنگ، بھوری زنگ، سیپٹوریا اور کانگیاری۔ یہ لیب تشخیص نہیں — اسپرے سے پہلے زرعی ماہر سے تصدیق کریں۔","pa_pk":"کنک دی صاف، نیڑے دی تصویر اپ لوڈ کرو۔ ایگری مائنڈ تربیت یافتہ اے آئی ماڈل ورتدا اے جیہڑا 5 حالتاں جانچدا اے: صحت مند، پیلی زنگ، بھوری زنگ، سیپٹوریا تے کانگیاری۔ ایہہ لیب تشخیص نہیں — سپرے توں پہلاں کھیتی ماہر توں تصدیق کرو۔","hi":"गेहूं की साफ, नज़दीकी तस्वीर अपलोड करें। AgriMind प्रशिक्षित AI मॉडल उपयोग करता है जो 5 स्थितियां जांचता है: स्वस्थ, पीला रतुआ, भूरा रतुआ, सेप्टोरिया और लूज़ स्मट। यह लैब निदान नहीं है — छिड़काव से पहले कृषि विशेषज्ञ से पुष्टि करें।","pa":"ਕਣਕ ਦੀ ਸਾਫ਼, ਨੇੜੇ ਦੀ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ। AgriMind ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ AI ਮਾਡਲ ਵਰਤਦਾ ਹੈ ਜੋ 5 ਹਾਲਤਾਂ ਜਾਂਚਦਾ ਹੈ: ਸਿਹਤਮੰਦ, ਪੀਲੀ ਕੁੰਗੀ, ਭੂਰੀ ਕੁੰਗੀ, ਸੈਪਟੋਰੀਆ ਅਤੇ ਲੂਜ਼ ਸਮਟ। ਇਹ ਲੈਬ ਨਿਦਾਨ ਨਹੀਂ ਹੈ — ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
  "upload_tab": {"en":"🖼️ Upload photo","ur":"🖼️ تصویر اپ لوڈ کریں","pa_pk":"🖼️ تصویر اپ لوڈ کرو","hi":"🖼️ तस्वीर अपलोड करें","pa":"🖼️ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ"},
  "camera_tab": {"en":"📷 Camera scan","ur":"📷 کیمرہ اسکین","pa_pk":"📷 کیمرہ سکین","hi":"📷 कैमरा स्कैन","pa":"📷 ਕੈਮਰਾ ਸਕੈਨ"},
  "choose_photo": {"en":"Choose a leaf photo","ur":"پتے کی تصویر منتخب کریں","pa_pk":"پتے دی تصویر چنو","hi":"पत्ते की तस्वीर चुनें","pa":"ਪੱਤੇ ਦੀ ਤਸਵੀਰ ਚੁਣੋ"},
@@ -222,6 +222,8 @@ TR = {
  "scanning": {"en":"Scanning leaf…","ur":"پتا اسکین ہو رہا ہے…","pa_pk":"پتہ سکین ہو رہیا اے…","hi":"पत्ता स्कैन हो रहा है…","pa":"ਪੱਤਾ ਸਕੈਨ ਹੋ ਰਿਹਾ ਹੈ…"},
  "possible_yellow": {"en":"Possible Yellow Rust","ur":"ممکنہ پیلی زنگ (یلو رسٹ)","pa_pk":"ممکنہ پیلی زنگ (یلو رسٹ)","hi":"संभावित पीला रतुआ","pa":"ਸੰਭਾਵਿਤ ਪੀਲੀ ਕੁੰਗੀ"},
  "possible_brown": {"en":"Possible Brown Rust","ur":"ممکنہ بھوری زنگ (براؤن رسٹ)","pa_pk":"ممکنہ بھوری زنگ (براؤن رسٹ)","hi":"संभावित भूरा रतुआ","pa":"ਸੰਭਾਵਿਤ ਭੂਰੀ ਕੁੰਗੀ"},
+ "possible_septoria": {"en":"Possible Septoria","ur":"ممکنہ سیپٹوریا","pa_pk":"ممکنہ سیپٹوریا","hi":"संभावित सेप्टोरिया","pa":"ਸੰਭਾਵਿਤ ਸੈਪਟੋਰੀਆ"},
+ "possible_smut": {"en":"Possible Loose Smut","ur":"ممکنہ کانگیاری (لوز سمٹ)","pa_pk":"ممکنہ کانگیاری (لوز سمٹ)","hi":"संभावित लूज़ स्मट","pa":"ਸੰਭਾਵਿਤ ਲੂਜ਼ ਸਮਟ"},
  "looks_healthy": {"en":"Looks Healthy","ur":"صحت مند لگ رہا ہے","pa_pk":"صحت مند لگ رہیا اے","hi":"स्वस्थ लग रहा है","pa":"ਸਿਹਤਮੰਦ ਲੱਗ ਰਿਹਾ ਹੈ"},
  "confidence": {"en":"confidence","ur":"اعتماد","pa_pk":"اعتماد","hi":"विश्वास","pa":"ਭਰੋਸਾ"},
  "detected": {"en":"detected","ur":"پائی گئی","pa_pk":"لبھی","hi":"पाया गया","pa":"ਮਿਲਿਆ"},
@@ -520,11 +522,15 @@ elif page == "📷 Crop Disease Detection":
             label = r["label"]
             st.session_state["last_disease"] = label
             advice = disease_advice(
+                label if label in ("Healthy", "Yellow Rust", "Brown Rust",
+                                   "Septoria", "Loose Smut") else
                 "Yellow Rust" if "Yellow" in label else
                 "Brown Rust" if "Brown" in label else "Healthy",
                 lang_code())
             display = (t("possible_yellow") if "Yellow" in label else
                        t("possible_brown") if "Brown" in label else
+                       t("possible_septoria") if "Septoria" in label else
+                       t("possible_smut") if "Smut" in label else
                        t("looks_healthy") if "Healthy" in label else label)
             _healthy = "Healthy" in label
             _sev = (t("sev_severe")
@@ -564,7 +570,8 @@ elif page == "📷 Crop Disease Detection":
         if fb.startswith("Incorrect"):
             correct_label = st.selectbox(
                 t("what_actual"),
-                ["Healthy", "Yellow Rust", "Brown Rust", "Another disease"])
+                ["Healthy", "Yellow Rust", "Brown Rust", "Septoria",
+                 "Loose Smut", "Another disease"])
         if st.button(t("send_feedback"), key="dz_fb_btn"):
             st.success(save_feedback("bemaari_check", "leaf photo",
                                      st.session_state["last_disease"],

@@ -577,6 +577,20 @@ DISEASE_ADVICE = {
                       "When is spraying worth the cost?",
                       "How do I protect next season's crop?"],
     },
+    "Septoria": {
+        "solution": "Brown blotches with tiny black dots suggest Septoria leaf blotch. Confirm with a local agriculture expert, then spray a recommended fungicide at label dose, especially if blotches reach the flag leaf. Remove heavily infected leaves where practical.",
+        "prevention": "Clean certified seed, crop rotation, avoid dense sowing and excess nitrogen, and scout lower leaves in wet weather.",
+        "questions": ["How does Septoria spread in wet weather?",
+                      "Which fungicide is used for Septoria?",
+                      "Should I remove infected leaves?"],
+    },
+    "Loose Smut": {
+        "solution": "Black powdery heads suggest loose smut. Spraying now will not cure infected heads. Confirm with a local agriculture expert, remove and destroy smutted heads before they burst, and do not keep seed from this crop.",
+        "prevention": "Use certified seed treated with a recommended systemic seed-treatment fungicide before sowing, and avoid seed from smut-infected fields.",
+        "questions": ["Why does spray not cure loose smut?",
+                      "Which seed treatment prevents loose smut?",
+                      "Can I keep seed from this crop?"],
+    },
 }
 
 
@@ -752,6 +766,20 @@ DISEASE_ADVICE_I18N = {
                           "اسپرے کب خرچ کے قابل ہوتا ہے؟",
                           "اگلے موسم کی فصل کی حفاظت کیسے کروں؟"],
         },
+        "Septoria": {
+            "solution": "بھورے دھبے جن پر چھوٹے کالے نقطے ہوں، سیپٹوریا پتہ دھبہ بیماری کی نشانی ہو سکتے ہیں۔ مقامی زرعی ماہر سے تصدیق کریں، پھر تجویز کردہ پھپھوند کش دوا لیبل کی خوراک کے مطابق اسپرے کریں، خاص طور پر اگر دھبے اوپر والے (فلیگ) پتے تک پہنچ جائیں۔ جہاں ممکن ہو شدید متاثرہ پتے اتار دیں۔",
+            "prevention": "صاف تصدیق شدہ بیج، فصل کی تبدیلی، گھنی بوائی اور زیادہ نائٹروجن سے پرہیز، اور بارش والے موسم میں نیچے کے پتوں کی نگرانی کریں۔",
+            "questions": ["سیپٹوریا بارش والے موسم میں کیسے پھیلتی ہے؟",
+                          "سیپٹوریا کے لیے کون سی پھپھوند کش دوا استعمال ہوتی ہے؟",
+                          "کیا متاثرہ پتے اتار دوں؟"],
+        },
+        "Loose Smut": {
+            "solution": "کالے سفوف والے سٹے کانگیاری (لوز سمٹ) کی نشانی ہو سکتے ہیں۔ اب اسپرے سے متاثرہ سٹے ٹھیک نہیں ہوں گے۔ مقامی زرعی ماہر سے تصدیق کریں، کالے سٹے پھٹنے سے پہلے کاٹ کر تلف کریں، اور اس فصل کا بیج نہ رکھیں۔",
+            "prevention": "تصدیق شدہ بیج استعمال کریں اور بوائی سے پہلے تجویز کردہ نظامی (سسٹمک) بیج علاج والی پھپھوند کش دوا لگائیں؛ کانگیاری والی فصل کا بیج نہ لیں۔",
+            "questions": ["اسپرے سے کانگیاری کیوں ٹھیک نہیں ہوتی؟",
+                          "کانگیاری سے بچاؤ کے لیے کون سا بیج علاج ہے؟",
+                          "کیا اس فصل کا بیج رکھ سکتا ہوں؟"],
+        },
     },
     "pa_pk": {
         "Healthy": {
@@ -774,6 +802,20 @@ DISEASE_ADVICE_I18N = {
             "questions": ["پیلی تے بھوری زنگ وچ کی فرق اے؟",
                           "سپرے کدوں خرچ دے قابل ہوندا اے؟",
                           "اگلے موسم دی فصل دی حفاظت کویں کراں؟"],
+        },
+        "Septoria": {
+            "solution": "بھورے دھبے جناں تے نکیاں کالیاں نقطیاں ہون، سیپٹوریا پتا دھبہ بیماری دی نشانی ہو سکدے نیں۔ مقامی کھیتی ماہر توں تصدیق کرو، فیر تجویز کیتی پھپھوند کش دوائی لیبل دی خوراک مطابق سپرے کرو، خاص کر جے دھبے اتلے (فلیگ) پتے تک اپڑ جان۔ جتھے ہو سکے ودھ متاثرہ پتے لاہ دیو۔",
+            "prevention": "صاف پکا (تصدیق شدہ) بیج، فصل دی تبدیلی، سنگھنی بجائی تے ودھ نائٹروجن توں پرہیز، تے مینہ والے موسم وچ ہیٹھلے پتیاں دی نگرانی کرو۔",
+            "questions": ["سیپٹوریا مینہ والے موسم وچ کویں پھیلدی اے؟",
+                          "سیپٹوریا لئی کیہڑی پھپھوند کش دوائی ورتی جاندی اے؟",
+                          "کی متاثرہ پتے لاہ دیواں؟"],
+        },
+        "Loose Smut": {
+            "solution": "کالے سفوف والے سٹے کانگیاری (لوز سمٹ) دی نشانی ہو سکدے نیں۔ ہن سپرے نال متاثرہ سٹے ٹھیک نہیں ہون گے۔ مقامی کھیتی ماہر توں تصدیق کرو، کالے سٹے پھٹن توں پہلاں وڈھ کے تلف کرو، تے ایس فصل دا بیج نہ رکھو۔",
+            "prevention": "پکا (تصدیق شدہ) بیج ورتو تے بجائی توں پہلاں تجویز کیتی نظامی (سسٹمک) بیج علاج والی پھپھوند کش دوائی لاؤ؛ کانگیاری والی فصل دا بیج نہ لوو۔",
+            "questions": ["سپرے نال کانگیاری کیوں ٹھیک نہیں ہوندی؟",
+                          "کانگیاری توں بچاؤ لئی کیہڑا بیج علاج اے؟",
+                          "کی ایس فصل دا بیج رکھ سکدا آں؟"],
         },
     },
 }
@@ -924,8 +966,8 @@ def gemini_leaf_advice(image_bytes, mime="image/jpeg"):
                               "data": _b64.b64encode(image_bytes).decode()}}]
     return _gemini_call(parts, models=GEMINI_VISION_MODELS)
 
-# --- Trained wheat disease model (MobileNetV2, 91.7% validation accuracy) ---
-MODEL_LABELS = ["Brown Rust", "Healthy", "Yellow Rust"]
+# --- Trained wheat disease model V2 (MobileNetV2, 5 classes) ---
+MODEL_LABELS = ["Brown Rust", "Healthy", "Loose Smut", "Septoria", "Yellow Rust"]
 _model = None
 
 def model_predict(image):
