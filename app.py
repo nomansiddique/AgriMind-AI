@@ -273,11 +273,11 @@ elif page == "📷 Crop Disease Detection":
              "trained AI model (91.7% validation accuracy on wheat leaf "
              "photos). It is not a lab diagnosis — always confirm with an "
              "agriculture expert before spraying.")
-    _tab1, _tab2 = st.tabs(["📷 Camera scan", "🖼️ Upload photo"])
+    _tab1, _tab2 = st.tabs(["🖼️ Upload photo", "📷 Camera scan"])
     with _tab1:
-        cam = st.camera_input("Scan a leaf with your camera")
-    with _tab2:
         up = st.file_uploader("Choose a leaf photo", type=["jpg", "jpeg", "png"])
+    with _tab2:
+        cam = st.camera_input("Scan a leaf with your camera")
     up = cam or up
     if up is not None:
         img = Image.open(up)

@@ -48,7 +48,7 @@ def send_email(to_email, subject, body):
         headers={"Authorization": f"Bearer {os.environ['RESEND_API_KEY']}",
                  "Content-Type": "application/json"},
         json={"from": os.environ.get("ALERT_FROM_EMAIL",
-                                     "AgriMind AI <onboarding@resend.dev>"),
+                                     "AgriMind AI <alerts@agrimindai.me>"),
               "to": [to_email], "subject": subject, "text": body},
         timeout=20)
     if r.status_code not in (200, 201):

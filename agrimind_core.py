@@ -567,15 +567,27 @@ def _gemini_call(parts, system="", models=None):
     return None
 
 
+_GEMINI_ANSWER_CACHE = {}
+
+
 def gemini_answer(question, language="English"):
-    """Real AI farming answer via Gemini; None if unavailable."""
+    """Real AI farming answer via Gemini; None if unavailable.
+
+    Successful answers are cached in memory for the session so repeated
+    questions do not spend free-tier quota again."""
+    _cache_key = (" ".join(str(question).lower().split()), language)
+    if _cache_key in _GEMINI_ANSWER_CACHE:
+        return _GEMINI_ANSWER_CACHE[_cache_key]
     system = ("You are Kisan Dost, a friendly agriculture assistant in the "
               "AgriMind AI app. Answer farming questions simply and "
               f"practically in {language}. Give clear steps, safe advice, "
               "and tell the farmer to confirm chemical doses with a local "
               "agriculture expert and the product label. Keep it under "
               "180 words unless asked for detail.")
-    return _gemini_call([{"text": question}], system, GEMINI_CHAT_MODELS)
+    _answer = _gemini_call([{"text": question}], system, GEMINI_CHAT_MODELS)
+    if _answer:
+        _GEMINI_ANSWER_CACHE[_cache_key] = _answer
+    return _answer
 
 
 def gemini_leaf_advice(image_bytes, mime="image/jpeg"):
