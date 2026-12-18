@@ -28,7 +28,31 @@ except Exception:
 
 st.markdown("""
 <style>
-.stApp { background: #F8FAF7; }
+:root { color-scheme: light !important; }
+html, body, .stApp { background: #F8FAF7 !important; color-scheme: light; }
+header[data-testid="stHeader"] { background: #F8FAF7 !important; }
+section[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {
+  display: none !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] label {
+  padding: 8px 12px; border-radius: 10px; margin: 2px 0; cursor: pointer;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+  background: rgba(163,230,53,.25);
+}
+[data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="stSidebarCollapseButton"] svg { display: none !important; }
+[data-testid="stSidebarCollapsedControl"]::after {
+  content: "☰"; font-size: 22px; color: #14532D; font-weight: 700;
+}
+[data-testid="stSidebarCollapseButton"]::after {
+  content: "✕"; font-size: 20px; color: #FFFFFF; font-weight: 700;
+}
+div[data-testid="stAlert"] * { color: #17251D !important; }
+[data-testid="stChatMessage"] * { color: #17251D !important; }
+details, summary, [data-testid="stExpander"] * { color: #17251D !important; }
+section[data-testid="stSidebar"] details *,
+section[data-testid="stSidebar"] summary * { color: #FFFFFF !important; }
 .stApp, .stApp p, .stApp label, .stApp span, .stApp li,
 [data-testid="stMarkdownContainer"] * { color: #17251D !important; }
 .hero, .hero h1, .hero p { color: #FFFFFF !important; }
@@ -74,11 +98,34 @@ PAGES = ["🏠 Dashboard", "🤖 AI Assistant", "📷 Crop Disease Detection",
          "🌱 Crop Guide", "🌦️ Weather Insights", "🧪 Fertilizer Guide",
          "💰 Market & Profit", "📅 Farming Calendar", "🔔 Harvest Alerts"]
 
+LANG_LABELS = {
+    "English": PAGES,
+    "اردو (Urdu)": ["🏠 ڈیش بورڈ", "🤖 اے آئی اسسٹنٹ", "📷 فصل کی بیماری",
+                    "🌱 فصل گائیڈ", "🌦️ موسم", "🧪 کھاد گائیڈ",
+                    "💰 منڈی اور منافع", "📅 فارمنگ کیلنڈر", "🔔 فصل الرٹ"],
+    "ਪੰਜਾਬੀ (Punjabi)": ["🏠 ਡੈਸ਼ਬੋਰਡ", "🤖 AI ਸਹਾਇਕ", "📷 ਫਸਲ ਦੀ ਬਿਮਾਰੀ",
+                          "🌱 ਫਸਲ ਗਾਈਡ", "🌦️ ਮੌਸਮ", "🧪 ਖਾਦ ਗਾਈਡ",
+                          "💰 ਮੰਡੀ ਅਤੇ ਮੁਨਾਫ਼ਾ", "📅 ਖੇਤੀ ਕੈਲੰਡਰ", "🔔 ਫਸਲ ਅਲਰਟ"],
+    "हिन्दी (Hindi)": ["🏠 डैशबोर्ड", "🤖 AI सहायक", "📷 फसल रोग जांच",
+                       "🌱 फसल गाइड", "🌦️ मौसम", "🧪 खाद गाइड",
+                       "💰 मंडी और लाभ", "📅 खेती कैलेंडर", "🔔 फसल अलर्ट"],
+}
+HERO = {
+    "English": ("Good day, Farmer! 🌱", "Your smart farming companion is ready to help."),
+    "اردو (Urdu)": ("السلام علیکم، کسان بھائی! 🌱", "آپ کا ذہین زرعی ساتھی مدد کے لیے تیار ہے۔"),
+    "ਪੰਜਾਬੀ (Punjabi)": ("ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਕਿਸਾਨ ਵੀਰ! 🌱", "ਤੁਹਾਡਾ ਸਮਾਰਟ ਖੇਤੀ ਸਾਥੀ ਮਦਦ ਲਈ ਤਿਆਰ ਹੈ।"),
+    "हिन्दी (Hindi)": ("नमस्ते, किसान भाई! 🌱", "आपका स्मार्ट खेती साथी मदद के लिए तैयार है।"),
+}
+
 with st.sidebar:
     st.image("logo.png", width=90)
     st.markdown("## AgriMind AI")
     st.caption("Grow Smarter. Farm Better.")
-    page = st.radio("Menu", PAGES, label_visibility="collapsed")
+    lang = st.selectbox("🌐 Language / زبان", list(LANG_LABELS),
+                        key="lang")
+    labels = dict(zip(PAGES, LANG_LABELS[lang]))
+    page = st.radio("Menu", PAGES, label_visibility="collapsed",
+                    format_func=lambda p: labels[p], key="page_radio")
     st.divider()
     city = st.text_input("📍 Your city", value=st.session_state.get("city", "Lahore"))
     st.session_state["city"] = city
@@ -86,8 +133,8 @@ with st.sidebar:
                "farmers make smarter farming decisions.")
 
 if page == "🏠 Dashboard":
-    st.markdown('<div class="hero"><h1>Good day, Farmer! 🌱</h1>'
-                '<p>Your smart farming companion is ready to help.</p></div>',
+    _h, _s = HERO[lang]
+    st.markdown(f'<div class="hero"><h1>{_h}</h1><p>{_s}</p></div>',
                 unsafe_allow_html=True)
     try:
         w = get_weather(city)
@@ -102,10 +149,14 @@ if page == "🏠 Dashboard":
         st.warning(f"Weather could not be loaded: {e}")
     st.subheader("Quick Actions")
     q1, q2, q3, q4 = st.columns(4)
-    q1.info("📷 **Scan a Crop**\n\nUse Crop Disease Detection in the menu.")
-    q2.info("🤖 **Ask AI Assistant**\n\nFarming questions in English or Urdu, with voice.")
-    q3.info("🌱 **Explore Crop Guide**\n\nFull procedure for wheat, rice, maize and more.")
-    q4.info("🔔 **Harvest Alerts**\n\nGet an email before bad weather threatens your ripe crop.")
+    for _col, _page, _txt in [
+            (q1, "📷 Crop Disease Detection", "📷 Scan a Crop"),
+            (q2, "🤖 AI Assistant", "🤖 Ask AI Assistant"),
+            (q3, "🌱 Crop Guide", "🌱 Explore Crop Guide"),
+            (q4, "🔔 Harvest Alerts", "🔔 Harvest Alerts")]:
+        if _col.button(_txt, key=f"qa_{_page}", use_container_width=True):
+            st.session_state["page_radio"] = _page
+            st.rerun()
     st.subheader("Farming Recommendations")
     st.write("- Scout wheat leaves weekly for rust, especially in cool, humid weather.")
     st.write("- Apply fertilizer by soil test where possible — it saves money and protects the crop.")
@@ -113,7 +164,8 @@ if page == "🏠 Dashboard":
 
 elif page == "🤖 AI Assistant":
     st.title("🤖 AI Assistant")
-    st.write("**Hello! I'm AgriMind AI 🌱** Your intelligent farming companion. "
+    st.write("**Hello! I'm Kisan Dost 🌱** — your AgriMind farming companion. "
+             "Ask me about wheat, fertilizer, water, weather or disease. "
              "How can I help you today?")
     if "chat" not in st.session_state:
         st.session_state["chat"] = []
@@ -154,7 +206,23 @@ elif page == "🤖 AI Assistant":
             st.session_state["last_qa"] = (heard, answer)
         except Exception as e:
             st.error(f"Voice could not be processed: {e}")
+    if st.session_state.get("chat"):
+        st.caption("Quick replies:")
+        _qr = st.columns(3)
+        for _c, _q in zip(_qr, ["Tell me more", "Urea kab doon?",
+                                "Mausam kaisa rahega?"]):
+            if _c.button(_q, key=f"qr_{_q}"):
+                _a = chatbot_answer(_q)
+                st.session_state["chat"] += [("user", _q), ("assistant", _a)]
+                st.session_state["last_qa"] = (_q, _a)
+                st.rerun()
     if "last_qa" in st.session_state:
+        _q, _a = st.session_state["last_qa"]
+        if "Main abhi wheat" in _a:
+            st.info("I don't know this yet. Save your question and an "
+                    "agriculture expert can review it.")
+            if st.button("📩 Send to expert", key="expert_btn"):
+                st.success(save_feedback("expert_question", _q, _a, False))
         st.caption("Was the last answer correct?")
         fb = st.radio("Feedback", ["Correct ✅", "Incorrect ❌"], horizontal=True,
                       key="qa_fb", label_visibility="collapsed")
@@ -167,11 +235,21 @@ elif page == "📷 Crop Disease Detection":
     st.write("Upload a clear, close-up wheat leaf photo. This is a prototype "
              "colour-based estimate, not a trained diagnosis model — always "
              "confirm with an agriculture expert before spraying.")
-    up = st.file_uploader("Choose a leaf photo", type=["jpg", "jpeg", "png"])
+    _tab1, _tab2 = st.tabs(["📷 Camera scan", "🖼️ Upload photo"])
+    with _tab1:
+        cam = st.camera_input("Scan a leaf with your camera")
+    with _tab2:
+        up = st.file_uploader("Choose a leaf photo", type=["jpg", "jpeg", "png"])
+    up = cam or up
     if up is not None:
         img = Image.open(up)
         st.image(img, caption="Your leaf photo", width=360)
         if st.button("🔍 Analyze Image"):
+            import time as _time
+            _bar = st.progress(0, text="Scanning leaf…")
+            for _i in range(0, 101, 20):
+                _bar.progress(_i, text=f"Scanning leaf… {_i}%")
+                _time.sleep(0.15)
             r = analyse_leaf_image(img)
             label = r["label"]
             st.session_state["last_disease"] = label
@@ -181,7 +259,16 @@ elif page == "📷 Crop Disease Detection":
             display = ("Possible Yellow Rust" if "Yellow" in label else
                        "Possible Brown Rust" if "Brown" in label else
                        "Looks Healthy" if "Healthy" in label else label)
-            st.subheader(f"Result: {display} ({r['confidence']}% confidence)")
+            _sev = ("Severe — act soon, confirm with an expert today."
+                    if r["confidence"] >= 70 and "Healthy" not in display else
+                    "Moderate — monitor closely and confirm with an expert."
+                    if "Healthy" not in display else
+                    "No disease signs in this photo. Keep scouting weekly.")
+            if "Healthy" in display:
+                st.success(f"✅ {display} — {r['confidence']}% confidence\n\n{_sev}")
+            else:
+                st.error(f"⚠️ {display} detected — {r['confidence']}% confidence"
+                         f"\n\n{_sev}")
             st.write(f"Leaf colours — Green {r['green']}%, Yellow {r['yellow']}%, "
                      f"Brown {r['brown']}%")
             st.markdown("### 💡 Solution")
