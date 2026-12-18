@@ -520,11 +520,14 @@ def harvest_risk(city: str, harvest_date) -> dict:
 # ---------------- Gemini AI (optional, key from environment) ----------------
 import base64 as _b64
 
-GEMINI_MODELS = ["gemini-3.8-flash", "gemini-flash-latest",
-                 "gemini-3.8-flash-lite", "gemini-2.5-flash"]
+GEMINI_CHAT_MODELS = ["gemini-3.8-flash-lite", "gemini-2.5-flash-lite",
+                      "gemini-3.8-flash", "gemini-flash-latest"]
+GEMINI_VISION_MODELS = ["gemini-3.8-flash", "gemini-flash-latest",
+                        "gemini-3.8-flash-lite"]
+GEMINI_MODELS = GEMINI_CHAT_MODELS
 
 
-def _gemini_call(parts, system=""):
+def _gemini_call(parts, system="", models=None):
     """Call Gemini; return text or None. Key from environment only."""
     import time as _time
     key = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
@@ -537,7 +540,7 @@ def _gemini_call(parts, system=""):
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
     _errors = []
-    for model in GEMINI_MODELS:
+    for model in (models or GEMINI_CHAT_MODELS):
         for _try in range(3):
             try:
                 r = requests.post(
@@ -570,7 +573,7 @@ def gemini_answer(question, language="English"):
               "and tell the farmer to confirm chemical doses with a local "
               "agriculture expert and the product label. Keep it under "
               "180 words unless asked for detail.")
-    return _gemini_call([{"text": question}], system)
+    return _gemini_call([{"text": question}], system, GEMINI_CHAT_MODELS)
 
 
 def gemini_leaf_advice(image_bytes, mime="image/jpeg"):
@@ -585,4 +588,4 @@ def gemini_leaf_advice(image_bytes, mime="image/jpeg"):
     parts = [{"text": prompt},
              {"inline_data": {"mime_type": mime,
                               "data": _b64.b64encode(image_bytes).decode()}}]
-    return _gemini_call(parts)
+    return _gemini_call(parts, models=GEMINI_VISION_MODELS)
