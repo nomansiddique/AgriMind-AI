@@ -140,20 +140,168 @@ HERO = {
     "हिन्दी (Hindi)": ("नमस्ते, किसान भाई! 🌱", "आपका स्मार्ट खेती साथी मदद के लिए तैयार है।"),
 }
 
+# --- UI translations (English default; crop-guide/disease-advice bodies,
+# weather warnings and calendar task text come from agrimind_core) ---
+TR = {
+ "tagline": {"en":"Grow Smarter. Farm Better.","ur":"سمجھداری سے اگائیں، بہتر کھیتی کریں۔","pa_pk":"سمجھداری نال اگاؤ، ودھیا کھیتی کرو۔","hi":"समझदारी से उगाएं, बेहतर खेती करें।","pa":"ਸਮਝਦਾਰੀ ਨਾਲ ਉਗਾਓ, ਬਿਹਤਰ ਖੇਤੀ ਕਰੋ।"},
+ "your_city": {"en":"📍 Your city","ur":"📍 آپ کا شہر","pa_pk":"📍 تہاڈا شہر","hi":"📍 आपका शहर","pa":"📍 ਤੁਹਾਡਾ ਸ਼ਹਿਰ"},
+ "sidebar_caption": {"en":"Your intelligent AI-powered agriculture companion, helping farmers make smarter farming decisions.","ur":"آپ کا ذہین اے آئی زرعی ساتھی، کسانوں کو بہتر فیصلوں میں مدد دیتا ہے۔","pa_pk":"تہاڈا ذہین اے آئی کھیتی ساتھی، کساناں نوں ودھیا فیصلے کرن وچ مدد دیندا اے۔","hi":"आपका स्मार्ट AI खेती साथी, किसानों को बेहतर फैसलों में मदद करता है।","pa":"ਤੁਹਾਡਾ ਸਮਾਰਟ AI ਖੇਤੀ ਸਾਥੀ, ਕਿਸਾਨਾਂ ਨੂੰ ਬਿਹਤਰ ਫੈਸਲਿਆਂ ਵਿੱਚ ਮਦਦ ਕਰਦਾ ਹੈ।"},
+ "temperature": {"en":"🌡️ Temperature","ur":"🌡️ درجہ حرارت","pa_pk":"🌡️ درجہ حرارت","hi":"🌡️ तापमान","pa":"🌡️ ਤਾਪਮਾਨ"},
+ "humidity": {"en":"💧 Humidity","ur":"💧 نمی","pa_pk":"💧 نمی","hi":"💧 नमी","pa":"💧 ਨਮੀ"},
+ "rain_chance": {"en":"🌧️ Rain chance (today)","ur":"🌧️ بارش کا امکان (آج)","pa_pk":"🌧️ مینہ دا امکان (اج)","hi":"🌧️ बारिश की संभावना (आज)","pa":"🌧️ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ (ਅੱਜ)"},
+ "wind": {"en":"🌬️ Wind","ur":"🌬️ ہوا","pa_pk":"🌬️ ہوا","hi":"🌬️ हवा","pa":"🌬️ ਹਵਾ"},
+ "weather_fail": {"en":"Weather could not be loaded","ur":"موسم لوڈ نہیں ہو سکا","pa_pk":"موسم لوڈ نہیں ہو سکیا","hi":"मौसम लोड नहीं हो सका","pa":"ਮੌਸਮ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ"},
+ "quick_actions": {"en":"Quick Actions","ur":"فوری اقدامات","pa_pk":"فوری کم","hi":"त्वरित कार्य","pa":"ਤੁਰੰਤ ਕੰਮ"},
+ "scan_crop": {"en":"📷 Scan a Crop","ur":"📷 فصل اسکین کریں","pa_pk":"📷 فصل سکین کرو","hi":"📷 फसल स्कैन करें","pa":"📷 ਫਸਲ ਸਕੈਨ ਕਰੋ"},
+ "ask_ai": {"en":"🤖 Ask AI Assistant","ur":"🤖 اے آئی اسسٹنٹ سے پوچھیں","pa_pk":"🤖 اے آئی مددگار نوں پچھو","hi":"🤖 AI सहायक से पूछें","pa":"🤖 AI ਸਹਾਇਕ ਨੂੰ ਪੁੱਛੋ"},
+ "explore_guide": {"en":"🌱 Explore Crop Guide","ur":"🌱 فصل گائیڈ دیکھیں","pa_pk":"🌱 فصل گائیڈ ویکھو","hi":"🌱 फसल गाइड देखें","pa":"🌱 ਫਸਲ ਗਾਈਡ ਦੇਖੋ"},
+ "harvest_alerts": {"en":"🔔 Harvest Alerts","ur":"🔔 فصل الرٹ","pa_pk":"🔔 فصل الرٹ","hi":"🔔 फसल अलर्ट","pa":"🔔 ਫਸਲ ਅਲਰਟ"},
+ "recommendations": {"en":"Farming Recommendations","ur":"زرعی مشورے","pa_pk":"کھیتی دے مشورے","hi":"खेती की सलाह","pa":"ਖੇਤੀ ਦੀ ਸਲਾਹ"},
+ "rec1": {"en":"- Scout wheat leaves weekly for rust, especially in cool, humid weather.","ur":"- ہر ہفتے گندم کے پتوں پر زنگ دیکھیں، خاص طور پر ٹھنڈے اور مرطوب موسم میں۔","pa_pk":"- ہر ہفتے کنک دے پتیاں تے زنگ ویکھو، خاص کر ٹھنڈے تے نم موسم وچ۔","hi":"- हर हफ्ते गेहूं के पत्तों पर रतुआ देखें, खासकर ठंडे और नम मौसम में।","pa":"- ਹਰ ਹਫ਼ਤੇ ਕਣਕ ਦੇ ਪੱਤਿਆਂ 'ਤੇ ਕੁੰਗੀ ਦੇਖੋ, ਖਾਸ ਕਰਕੇ ਠੰਡੇ ਅਤੇ ਨਮ ਮੌਸਮ ਵਿੱਚ।"},
+ "rec2": {"en":"- Apply fertilizer by soil test where possible — it saves money and protects the crop.","ur":"- ممکن ہو تو مٹی کے ٹیسٹ کے مطابق کھاد ڈالیں — پیسہ بچتا ہے اور فصل محفوظ رہتی ہے۔","pa_pk":"- ہو سکے تے مٹی دے ٹیسٹ مطابق کھاد پاؤ — پیسہ بچدا اے تے فصل محفوظ رہندی اے۔","hi":"- हो सके तो मिट्टी जांच के अनुसार खाद डालें — पैसा बचता है और फसल सुरक्षित रहती है।","pa":"- ਹੋ ਸਕੇ ਤਾਂ ਮਿੱਟੀ ਜਾਂਚ ਅਨੁਸਾਰ ਖਾਦ ਪਾਓ — ਪੈਸਾ ਬਚਦਾ ਹੈ ਅਤੇ ਫਸਲ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੀ ਹੈ।"},
+ "rec3": {"en":"- Register a harvest alert so bad weather never surprises a ripe crop.","ur":"- فصل الرٹ رجسٹر کریں تاکہ خراب موسم پکی فصل کو نقصان نہ پہنچائے۔","pa_pk":"- فصل الرٹ رجسٹر کرو تاں جو خراب موسم پکی فصل نوں نقصان نہ پہنچائے۔","hi":"- फसल अलर्ट दर्ज करें ताकि खराब मौसम पकी फसल को नुकसान न पहुंचाए।","pa":"- ਫਸਲ ਅਲਰਟ ਦਰਜ ਕਰੋ ਤਾਂ ਜੋ ਖਰਾਬ ਮੌਸਮ ਪੱਕੀ ਫਸਲ ਨੂੰ ਨੁਕਸਾਨ ਨਾ ਪਹੁੰਚਾਏ।"},
+ "ai_title": {"en":"🤖 AI Assistant","ur":"🤖 اے آئی اسسٹنٹ","pa_pk":"🤖 اے آئی مددگار","hi":"🤖 AI सहायक","pa":"🤖 AI ਸਹਾਇਕ"},
+ "ai_greeting": {"en":"**Hello! I'm Kisan Dost 🌱** — your AgriMind farming companion. Ask me about wheat, fertilizer, water, weather or disease. How can I help you today?","ur":"**السلام علیکم! میں کسان دوست ہوں 🌱** — آپ کا ایگری مائنڈ ساتھی۔ گندم، کھاد، پانی، موسم یا بیماری کے بارے میں پوچھیں۔ آج میں آپ کی کیا مدد کر سکتا ہوں؟","pa_pk":"**السلام علیکم! میں کسان دوست آں 🌱** — تہاڈا ایگری مائنڈ ساتھی۔ کنک، کھاد، پانی، موسم یا بیماری بارے پچھو۔ اج میں تہاڈی کی مدد کر سکدا آں؟","hi":"**नमस्ते! मैं किसान दोस्त हूं 🌱** — आपका AgriMind साथी। गेहूं, खाद, पानी, मौसम या रोग के बारे में पूछें। आज मैं आपकी क्या मदद कर सकता हूं?","pa":"**ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਕਿਸਾਨ ਦੋਸਤ ਹਾਂ 🌱** — ਤੁਹਾਡਾ AgriMind ਸਾਥੀ। ਕਣਕ, ਖਾਦ, ਪਾਣੀ, ਮੌਸਮ ਜਾਂ ਬਿਮਾਰੀ ਬਾਰੇ ਪੁੱਛੋ। ਅੱਜ ਮੈਂ ਤੁਹਾਡੀ ਕੀ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?"},
+ "suggested_q": {"en":"Suggested questions:","ur":"تجویز کردہ سوالات:","pa_pk":"تجویز کیتے سوال:","hi":"सुझाए गए प्रश्न:","pa":"ਸੁਝਾਏ ਸਵਾਲ:"},
+ "sug1": {"en":"Why are my wheat leaves turning yellow?","ur":"میرے گندم کے پتے پیلے کیوں ہو رہے ہیں؟","pa_pk":"میری کنک دے پتے پیلے کیوں ہو رہے نیں؟","hi":"मेरी गेहूं के पत्ते पीले क्यों हो रहे हैं?","pa":"ਮੇਰੀ ਕਣਕ ਦੇ ਪੱਤੇ ਪੀਲੇ ਕਿਉਂ ਹੋ ਰਹੇ ਹਨ?"},
+ "sug2": {"en":"What fertilizer should I use?","ur":"مجھے کون سی کھاد استعمال کرنی چاہیے؟","pa_pk":"مینوں کیہڑی کھاد ورتنی چاہیدی اے؟","hi":"मुझे कौन सी खाद इस्तेमाल करनी चाहिए?","pa":"ਮੈਨੂੰ ਕਿਹੜੀ ਖਾਦ ਵਰਤਣੀ ਚਾਹੀਦੀ ਹੈ?"},
+ "sug3": {"en":"How can I improve wheat production?","ur":"گندم کی پیداوار کیسے بڑھاؤں؟","pa_pk":"کنک دی پیداوار کویں ودھاواں؟","hi":"गेहूं का उत्पादन कैसे बढ़ाऊं?","pa":"ਕਣਕ ਦਾ ਉਤਪਾਦਨ ਕਿਵੇਂ ਵਧਾਵਾਂ?"},
+ "sug4": {"en":"How can I identify plant diseases?","ur":"پودوں کی بیماریاں کیسے پہچانوں؟","pa_pk":"بوٹیاں دیاں بیماریاں کویں پچھاناں؟","hi":"पौधों के रोग कैसे पहचानूं?","pa":"ਪੌਦਿਆਂ ਦੀਆਂ ਬਿਮਾਰੀਆਂ ਕਿਵੇਂ ਪਛਾਣਾਂ?"},
+ "sug5": {"en":"When should I irrigate my crop?","ur":"فصل کو پانی کب دوں؟","pa_pk":"فصل نوں پانی کدوں دیواں؟","hi":"फसल को पानी कब दूं?","pa":"ਫਸਲ ਨੂੰ ਪਾਣੀ ਕਦੋਂ ਦੇਵਾਂ?"},
+ "chat_placeholder": {"en":"Ask a farming question (English / Urdu)…","ur":"زرعی سوال پوچھیں…","pa_pk":"کھیتی دا سوال پچھو…","hi":"खेती का प्रश्न पूछें…","pa":"ਖੇਤੀ ਦਾ ਸਵਾਲ ਪੁੱਛੋ…"},
+ "thinking": {"en":"🌱 Kisan Dost is thinking…","ur":"🌱 کسان دوست سوچ رہا ہے…","pa_pk":"🌱 کسان دوست سوچ رہیا اے…","hi":"🌱 किसान दोस्त सोच रहा है…","pa":"🌱 ਕਿਸਾਨ ਦੋਸਤ ਸੋਚ ਰਿਹਾ ਹੈ…"},
+ "answered_gemini": {"en":"🤖 Answered by Gemini AI","ur":"🤖 جواب جیمنی اے آئی نے دیا","pa_pk":"🤖 جواب جیمنی اے آئی نے دتا","hi":"🤖 जवाब Gemini AI ने दिया","pa":"🤖 ਜਵਾਬ Gemini AI ਨੇ ਦਿੱਤਾ"},
+ "backup": {"en":"📚 Built-in backup — Gemini error: ","ur":"📚 بلٹ اِن بیک اپ — جیمنی خرابی: ","pa_pk":"📚 بلٹ اِن بیک اپ — جیمنی خرابی: ","hi":"📚 बिल्ट-इन बैकअप — Gemini त्रुटि: ","pa":"📚 ਬਿਲਟ-ਇਨ ਬੈਕਅੱਪ — Gemini ਗਲਤੀ: "},
+ "voice_heading": {"en":"🎙️ Ask by voice — Urdu / English / Punjabi / Hindi","ur":"🎙️ آواز سے پوچھیں — اردو / انگریزی / پنجابی / ہندی","pa_pk":"🎙️ آواز نال پچھو — اردو / انگریزی / پنجابی / ہندی","hi":"🎙️ आवाज़ से पूछें — उर्दू / अंग्रेज़ी / पंजाबी / हिंदी","pa":"🎙️ ਆਵਾਜ਼ ਨਾਲ ਪੁੱਛੋ — ਉਰਦੂ / ਅੰਗਰੇਜ਼ੀ / ਪੰਜਾਬੀ / ਹਿੰਦੀ"},
+ "record_q": {"en":"Record your question","ur":"اپنا سوال ریکارڈ کریں","pa_pk":"اپنا سوال ریکارڈ کرو","hi":"अपना प्रश्न रिकॉर्ड करें","pa":"ਆਪਣਾ ਸਵਾਲ ਰਿਕਾਰਡ ਕਰੋ"},
+ "send_voice": {"en":"Send voice question","ur":"آواز والا سوال بھیجیں","pa_pk":"آواز والا سوال بھیجو","hi":"आवाज़ वाला प्रश्न भेजें","pa":"ਆਵਾਜ਼ ਵਾਲਾ ਸਵਾਲ ਭੇਜੋ"},
+ "voice_eleven": {"en":"🔊 Natural voice by ElevenLabs","ur":"🔊 قدرتی آواز — ElevenLabs","pa_pk":"🔊 قدرتی آواز — ElevenLabs","hi":"🔊 प्राकृतिक आवाज़ — ElevenLabs","pa":"🔊 ਕੁਦਰਤੀ ਆਵਾਜ਼ — ElevenLabs"},
+ "voice_backup": {"en":"🔊 Voice by backup (ElevenLabs not set)","ur":"🔊 بیک اپ آواز (ElevenLabs نہیں لگا)","pa_pk":"🔊 بیک اپ آواز (ElevenLabs نہیں لگا)","hi":"🔊 बैकअप आवाज़ (ElevenLabs नहीं लगा)","pa":"🔊 ਬੈਕਅੱਪ ਆਵਾਜ਼ (ElevenLabs ਨਹੀਂ ਲੱਗਾ)"},
+ "voice_fail": {"en":"Voice could not be processed","ur":"آواز پروسیس نہیں ہو سکی","pa_pk":"آواز پروسیس نہیں ہو سکی","hi":"आवाज़ प्रोसेस नहीं हो सकी","pa":"ਆਵਾਜ਼ ਪ੍ਰੋਸੈਸ ਨਹੀਂ ਹੋ ਸਕੀ"},
+ "quick_replies": {"en":"Quick replies:","ur":"فوری جوابات:","pa_pk":"فوری جواب:","hi":"त्वरित जवाब:","pa":"ਤੁਰੰਤ ਜਵਾਬ:"},
+ "qr1": {"en":"Tell me more","ur":"مزید بتائیں","pa_pk":"ہور دسو","hi":"और बताएं","pa":"ਹੋਰ ਦੱਸੋ"},
+ "qr2": {"en":"Urea kab doon?","ur":"یوریا کب دوں؟","pa_pk":"یوریا کدوں دیواں؟","hi":"यूरिया कब दूं?","pa":"ਯੂਰੀਆ ਕਦੋਂ ਦੇਵਾਂ?"},
+ "qr3": {"en":"Mausam kaisa rahega?","ur":"موسم کیسا رہے گا؟","pa_pk":"موسم کیہو جیہا رہے گا؟","hi":"मौसम कैसा रहेगा?","pa":"ਮੌਸਮ ਕਿਹੋ ਜਿਹਾ ਰਹੇਗਾ?"},
+ "dont_know": {"en":"I don't know this yet. Save your question and an agriculture expert can review it.","ur":"مجھے یہ ابھی معلوم نہیں۔ اپنا سوال محفوظ کریں، زرعی ماہر اسے دیکھے گا۔","pa_pk":"مینوں ایہہ حالے پتہ نہیں۔ اپنا سوال محفوظ کرو، کھیتی ماہر ویکھے گا۔","hi":"मुझे यह अभी नहीं पता। अपना प्रश्न सहेजें, कृषि विशेषज्ञ इसे देखेगा।","pa":"ਮੈਨੂੰ ਇਹ ਹਾਲੇ ਨਹੀਂ ਪਤਾ। ਆਪਣਾ ਸਵਾਲ ਸੰਭਾਲੋ, ਖੇਤੀ ਮਾਹਰ ਇਸਨੂੰ ਦੇਖੇਗਾ।"},
+ "send_expert": {"en":"📩 Send to expert","ur":"📩 ماہر کو بھیجیں","pa_pk":"📩 ماہر نوں بھیجو","hi":"📩 विशेषज्ञ को भेजें","pa":"📩 ਮਾਹਰ ਨੂੰ ਭੇਜੋ"},
+ "last_correct": {"en":"Was the last answer correct?","ur":"کیا آخری جواب درست تھا؟","pa_pk":"کی آخری جواب ٹھیک سی؟","hi":"क्या आखिरी जवाब सही था?","pa":"ਕੀ ਆਖਰੀ ਜਵਾਬ ਸਹੀ ਸੀ?"},
+ "correct": {"en":"Correct ✅","ur":"درست ✅","pa_pk":"ٹھیک ✅","hi":"सही ✅","pa":"ਸਹੀ ✅"},
+ "incorrect": {"en":"Incorrect ❌","ur":"غلط ❌","pa_pk":"غلط ❌","hi":"गलत ❌","pa":"ਗਲਤ ❌"},
+ "send_feedback": {"en":"Send feedback","ur":"رائے بھیجیں","pa_pk":"رائے بھیجو","hi":"प्रतिक्रिया भेजें","pa":"ਰਾਏ ਭੇਜੋ"},
+ "disease_title": {"en":"📷 Crop Disease Detection","ur":"📷 فصل کی بیماری کی جانچ","pa_pk":"📷 فصل دی بیماری دی جانچ","hi":"📷 फसल रोग जांच","pa":"📷 ਫਸਲ ਦੀ ਬਿਮਾਰੀ ਜਾਂਚ"},
+ "disease_intro": {"en":"Upload a clear, close-up wheat leaf photo. AgriMind uses a trained AI model (91.7% validation accuracy on wheat leaf photos). It is not a lab diagnosis — always confirm with an agriculture expert before spraying.","ur":"گندم کے پتے کی صاف، قریبی تصویر اپ لوڈ کریں۔ ایگری مائنڈ تربیت یافتہ اے آئی ماڈل استعمال کرتا ہے (91.7% درستگی)۔ یہ لیب تشخیص نہیں — اسپرے سے پہلے زرعی ماہر سے تصدیق کریں۔","pa_pk":"کنک دے پتے دی صاف، نیڑے دی تصویر اپ لوڈ کرو۔ ایگری مائنڈ تربیت یافتہ اے آئی ماڈل ورتدا اے (91.7% درستگی)۔ ایہہ لیب تشخیص نہیں — سپرے توں پہلاں کھیتی ماہر توں تصدیق کرو۔","hi":"गेहूं के पत्ते की साफ, नज़दीकी तस्वीर अपलोड करें। AgriMind प्रशिक्षित AI मॉडल उपयोग करता है (91.7% सटीकता)। यह लैब निदान नहीं है — छिड़काव से पहले कृषि विशेषज्ञ से पुष्टि करें।","pa":"ਕਣਕ ਦੇ ਪੱਤੇ ਦੀ ਸਾਫ਼, ਨੇੜੇ ਦੀ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ। AgriMind ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ AI ਮਾਡਲ ਵਰਤਦਾ ਹੈ (91.7% ਸ਼ੁੱਧਤਾ)। ਇਹ ਲੈਬ ਨਿਦਾਨ ਨਹੀਂ ਹੈ — ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+ "upload_tab": {"en":"🖼️ Upload photo","ur":"🖼️ تصویر اپ لوڈ کریں","pa_pk":"🖼️ تصویر اپ لوڈ کرو","hi":"🖼️ तस्वीर अपलोड करें","pa":"🖼️ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ"},
+ "camera_tab": {"en":"📷 Camera scan","ur":"📷 کیمرہ اسکین","pa_pk":"📷 کیمرہ سکین","hi":"📷 कैमरा स्कैन","pa":"📷 ਕੈਮਰਾ ਸਕੈਨ"},
+ "choose_photo": {"en":"Choose a leaf photo","ur":"پتے کی تصویر منتخب کریں","pa_pk":"پتے دی تصویر چنو","hi":"पत्ते की तस्वीर चुनें","pa":"ਪੱਤੇ ਦੀ ਤਸਵੀਰ ਚੁਣੋ"},
+ "scan_camera": {"en":"Scan a leaf with your camera","ur":"کیمرے سے پتا اسکین کریں","pa_pk":"کیمرے نال پتہ سکین کرو","hi":"कैमरे से पत्ता स्कैन करें","pa":"ਕੈਮਰੇ ਨਾਲ ਪੱਤਾ ਸਕੈਨ ਕਰੋ"},
+ "your_photo": {"en":"Your leaf photo","ur":"آپ کے پتے کی تصویر","pa_pk":"تہاڈے پتے دی تصویر","hi":"आपके पत्ते की तस्वीर","pa":"ਤੁਹਾਡੇ ਪੱਤੇ ਦੀ ਤਸਵੀਰ"},
+ "analyze": {"en":"🔍 Analyze Image","ur":"🔍 تصویر جانچیں","pa_pk":"🔍 تصویر جانچو","hi":"🔍 तस्वीर जांचें","pa":"🔍 ਤਸਵੀਰ ਜਾਂਚੋ"},
+ "scanning": {"en":"Scanning leaf…","ur":"پتا اسکین ہو رہا ہے…","pa_pk":"پتہ سکین ہو رہیا اے…","hi":"पत्ता स्कैन हो रहा है…","pa":"ਪੱਤਾ ਸਕੈਨ ਹੋ ਰਿਹਾ ਹੈ…"},
+ "possible_yellow": {"en":"Possible Yellow Rust","ur":"ممکنہ پیلی زنگ (یلو رسٹ)","pa_pk":"ممکنہ پیلی زنگ (یلو رسٹ)","hi":"संभावित पीला रतुआ","pa":"ਸੰਭਾਵਿਤ ਪੀਲੀ ਕੁੰਗੀ"},
+ "possible_brown": {"en":"Possible Brown Rust","ur":"ممکنہ بھوری زنگ (براؤن رسٹ)","pa_pk":"ممکنہ بھوری زنگ (براؤن رسٹ)","hi":"संभावित भूरा रतुआ","pa":"ਸੰਭਾਵਿਤ ਭੂਰੀ ਕੁੰਗੀ"},
+ "looks_healthy": {"en":"Looks Healthy","ur":"صحت مند لگ رہا ہے","pa_pk":"صحت مند لگ رہیا اے","hi":"स्वस्थ लग रहा है","pa":"ਸਿਹਤਮੰਦ ਲੱਗ ਰਿਹਾ ਹੈ"},
+ "confidence": {"en":"confidence","ur":"اعتماد","pa_pk":"اعتماد","hi":"विश्वास","pa":"ਭਰੋਸਾ"},
+ "detected": {"en":"detected","ur":"پائی گئی","pa_pk":"لبھی","hi":"पाया गया","pa":"ਮਿਲਿਆ"},
+ "sev_severe": {"en":"Severe — act soon, confirm with an expert today.","ur":"شدید — جلد اقدام کریں، آج ہی ماہر سے تصدیق کریں۔","pa_pk":"شدید — چھیتی اقدام کرو، اج ای ماہر توں تصدیق کرو۔","hi":"गंभीर — जल्द कदम उठाएं, आज ही विशेषज्ञ से पुष्टि करें।","pa":"ਗੰਭੀਰ — ਜਲਦੀ ਕਦਮ ਚੁੱਕੋ, ਅੱਜ ਹੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+ "sev_moderate": {"en":"Moderate — monitor closely and confirm with an expert.","ur":"درمیانی — قریب سے نگرانی کریں اور ماہر سے تصدیق کریں۔","pa_pk":"درمیانی — نیڑے توں نگرانی کرو تے ماہر توں تصدیق کرو۔","hi":"मध्यम — करीब से निगरानी करें और विशेषज्ञ से पुष्टि करें।","pa":"ਦਰਮਿਆਨੀ — ਨੇੜੇ ਤੋਂ ਨਿਗਰਾਨੀ ਕਰੋ ਅਤੇ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+ "sev_healthy": {"en":"No disease signs in this photo. Keep scouting weekly.","ur":"اس تصویر میں بیماری کی علامت نہیں۔ ہر ہفتے دیکھتے رہیں۔","pa_pk":"ایس تصویر وچ بیماری دی نشانی نہیں۔ ہر ہفتے ویکھدے رہو۔","hi":"इस तस्वीर में रोग के लक्षण नहीं हैं। हर हफ्ते देखते रहें।","pa":"ਇਸ ਤਸਵੀਰ ਵਿੱਚ ਬਿਮਾਰੀ ਦੇ ਲੱਛਣ ਨਹੀਂ ਹਨ। ਹਰ ਹਫ਼ਤੇ ਦੇਖਦੇ ਰਹੋ।"},
+ "trained_model": {"en":"🤖 Trained model — ","ur":"🤖 تربیت یافتہ ماڈل — ","pa_pk":"🤖 تربیت یافتہ ماڈل — ","hi":"🤖 प्रशिक्षित मॉडल — ","pa":"🤖 ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ ਮਾਡਲ — "},
+ "leaf_colours": {"en":"Leaf colours — Green {g}%, Yellow {y}%, Brown {b}%","ur":"پتے کے رنگ — سبز {g}%، پیلا {y}%، بھورا {b}%","pa_pk":"پتے دے رنگ — ہرا {g}%، پیلا {y}%، بھورا {b}%","hi":"पत्ते के रंग — हरा {g}%, पीला {y}%, भूरा {b}%","pa":"ਪੱਤੇ ਦੇ ਰੰਗ — ਹਰਾ {g}%, ਪੀਲਾ {y}%, ਭੂਰਾ {b}%"},
+ "solution": {"en":"### 💡 Solution","ur":"### 💡 حل","pa_pk":"### 💡 حل","hi":"### 💡 समाधान","pa":"### 💡 ਹੱਲ"},
+ "prevention": {"en":"### 🛡️ Prevention","ur":"### 🛡️ بچاؤ","pa_pk":"### 🛡️ بچاؤ","hi":"### 🛡️ रोकथाम","pa":"### 🛡️ ਰੋਕਥਾਮ"},
+ "ai_looking": {"en":"Kisan Dost AI is looking at your leaf…","ur":"کسان دوست اے آئی آپ کا پتا دیکھ رہا ہے…","pa_pk":"کسان دوست اے آئی تہاڈا پتہ ویکھ رہیا اے…","hi":"किसान दोस्त AI आपका पत्ता देख रहा है…","pa":"ਕਿਸਾਨ ਦੋਸਤ AI ਤੁਹਾਡਾ ਪੱਤਾ ਦੇਖ ਰਿਹਾ ਹੈ…"},
+ "ai_opinion": {"en":"### 🤖 Kisan Dost AI opinion","ur":"### 🤖 کسان دوست اے آئی کی رائے","pa_pk":"### 🤖 کسان دوست اے آئی دی رائے","hi":"### 🤖 किसान दोस्त AI की राय","pa":"### 🤖 ਕਿਸਾਨ ਦੋਸਤ AI ਦੀ ਰਾਏ"},
+ "ai_opinion_note": {"en":"AI opinion from the photo — not a lab diagnosis. Confirm with an agriculture expert before spraying.","ur":"تصویر سے اے آئی کی رائے — لیب تشخیص نہیں۔ اسپرے سے پہلے زرعی ماہر سے تصدیق کریں۔","pa_pk":"تصویر توں اے آئی دی رائے — لیب تشخیص نہیں۔ سپرے توں پہلاں کھیتی ماہر توں تصدیق کرو۔","hi":"तस्वीर से AI की राय — लैब निदान नहीं। छिड़काव से पहले कृषि विशेषज्ञ से पुष्टि करें।","pa":"ਤਸਵੀਰ ਤੋਂ AI ਦੀ ਰਾਏ — ਲੈਬ ਨਿਦਾਨ ਨਹੀਂ। ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+ "suggested_questions_h": {"en":"### ❓ Suggested questions","ur":"### ❓ تجویز کردہ سوالات","pa_pk":"### ❓ تجویز کیتے سوال","hi":"### ❓ सुझाए गए प्रश्न","pa":"### ❓ ਸੁਝਾਏ ਸਵਾਲ"},
+ "ask_in_ai": {"en":"ask in **AI Assistant**","ur":"**اے آئی اسسٹنٹ** میں پوچھیں","pa_pk":"**اے آئی مددگار** وچ پچھو","hi":"**AI सहायक** में पूछें","pa":"**AI ਸਹਾਇਕ** ਵਿੱਚ ਪੁੱਛੋ"},
+ "result_correct": {"en":"Was this result correct?","ur":"کیا یہ نتیجہ درست تھا؟","pa_pk":"کی ایہہ نتیجہ ٹھیک سی؟","hi":"क्या यह परिणाम सही था?","pa":"ਕੀ ਇਹ ਨਤੀਜਾ ਸਹੀ ਸੀ?"},
+ "what_actual": {"en":t("what_actual"),"ur":"اصل میں یہ کیا تھا؟","pa_pk":"اصل وچ ایہہ کی سی؟","hi":"असल में यह क्या था?","pa":"ਅਸਲ ਵਿੱਚ ਇਹ ਕੀ ਸੀ?"},
+ "crop_guide_title": {"en":"🌱 Crop Guide — Full Procedure","ur":"🌱 فصل گائیڈ — مکمل طریقہ","pa_pk":"🌱 فصل گائیڈ — پورا طریقہ","hi":"🌱 फसल गाइड — पूरी प्रक्रिया","pa":"🌱 ਫਸਲ ਗਾਈਡ — ਪੂਰੀ ਪ੍ਰਕਿਰਿਆ"},
+ "crop_guide_intro": {"en":"Complete step-by-step procedure for starting a crop. General guidance for Pakistan conditions — confirm doses with your local agriculture department and soil test.","ur":"فصل شروع کرنے کا مکمل مرحلہ وار طریقہ۔ پاکستان کے حالات کے لیے عمومی رہنمائی — خوراک مقامی زرعی محکمے اور مٹی ٹیسٹ سے تصدیق کریں۔","pa_pk":"فصل شروع کرن دا پورا مرحلہ وار طریقہ۔ پاکستان دے حالات لئی عمومی رہنمائی — خوراک مقامی کھیتی محکمے تے مٹی ٹیسٹ توں تصدیق کرو۔","hi":"फसल शुरू करने की पूरी चरण-दर-चरण प्रक्रिया। पाकिस्तान की स्थितियों के लिए सामान्य मार्गदर्शन — मात्रा स्थानीय कृषि विभाग और मिट्टी जांच से पुष्टि करें।","pa":"ਫਸਲ ਸ਼ੁਰੂ ਕਰਨ ਦੀ ਪੂਰੀ ਕਦਮ-ਦਰ-ਕਦਮ ਪ੍ਰਕਿਰਿਆ। ਪਾਕਿਸਤਾਨ ਦੀਆਂ ਹਾਲਤਾਂ ਲਈ ਆਮ ਮਾਰਗਦਰਸ਼ਨ — ਮਾਤਰਾ ਸਥਾਨਕ ਖੇਤੀ ਵਿਭਾਗ ਅਤੇ ਮਿੱਟੀ ਜਾਂਚ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+ "select_crop": {"en":"Select crop","ur":"فصل منتخب کریں","pa_pk":"فصل چنو","hi":"फसल चुनें","pa":"ਫਸਲ ਚੁਣੋ"},
+ "step_season": {"en":"🗓️ Season","ur":"🗓️ موسم","pa_pk":"🗓️ موسم","hi":"🗓️ मौसम","pa":"🗓️ ਮੌਸਮ"},
+ "step_land": {"en":"🚜 Land preparation & ploughing","ur":"🚜 زمین کی تیاری اور ہل چلانا","pa_pk":"🚜 زمین دی تیاری تے ہل واہنا","hi":"🚜 ज़मीन की तैयारी और जुताई","pa":"🚜 ਜ਼ਮੀਨ ਦੀ ਤਿਆਰੀ ਅਤੇ ਵਾਹੀ"},
+ "step_seed": {"en":"🌰 Seed quantity","ur":"🌰 بیج کی مقدار","pa_pk":"🌰 بیج دی مقدار","hi":"🌰 बीज की मात्रा","pa":"🌰 ਬੀਜ ਦੀ ਮਾਤਰਾ"},
+ "step_sowing": {"en":"🌱 Sowing method","ur":"🌱 بوائی کا طریقہ","pa_pk":"🌱 بجائی دا طریقہ","hi":"🌱 बुवाई का तरीका","pa":"🌱 ਬਿਜਾਈ ਦਾ ਤਰੀਕਾ"},
+ "step_water": {"en":"💧 First irrigation","ur":"💧 پہلا پانی","pa_pk":"💧 پہلا پانی","hi":"💧 पहला पानी","pa":"💧 ਪਹਿਲਾ ਪਾਣੀ"},
+ "step_fertilizer": {"en":"🧪 Fertilizer","ur":"🧪 کھاد","pa_pk":"🧪 کھاد","hi":"🧪 खाद","pa":"🧪 ਖਾਦ"},
+ "step_care": {"en":"🛡️ Crop care & protection","ur":"🛡️ فصل کی دیکھ بھال اور حفاظت","pa_pk":"🛡️ فصل دی دیکھ بھال تے حفاظت","hi":"🛡️ फसल की देखभाल और सुरक्षा","pa":"🛡️ ਫਸਲ ਦੀ ਦੇਖਭਾਲ ਅਤੇ ਸੁਰੱਖਿਆ"},
+ "step_harvest": {"en":"🌾 Harvest","ur":"🌾 کٹائی","pa_pk":"🌾 وڈھائی","hi":"🌾 कटाई","pa":"🌾 ਵਾਢੀ"},
+ "weather_title": {"en":"🌦️ Weather Insights","ur":"🌦️ موسم کی تفصیل","pa_pk":"🌦️ موسم دی تفصیل","hi":"🌦️ मौसम विवरण","pa":"🌦️ ਮੌਸਮ ਵੇਰਵਾ"},
+ "get_weather": {"en":"Get weather","ur":"موسم دیکھیں","pa_pk":"موسم ویکھو","hi":"मौसम देखें","pa":"ਮੌਸਮ ਦੇਖੋ"},
+ "temp_plain": {"en":"Temperature","ur":"درجہ حرارت","pa_pk":"درجہ حرارت","hi":"तापमान","pa":"ਤਾਪਮਾਨ"},
+ "humidity_plain": {"en":"Humidity","ur":"نمی","pa_pk":"نمی","hi":"नमी","pa":"ਨਮੀ"},
+ "wind_plain": {"en":"Wind","ur":"ہوا","pa_pk":"ہوا","hi":"हवा","pa":"ਹਵਾ"},
+ "next_3_days": {"en":"Next 3 days","ur":"اگلے 3 دن","pa_pk":"اگلے 3 دن","hi":"अगले 3 दिन","pa":"ਅਗਲੇ 3 ਦਿਨ"},
+ "day_line": {"en":"Max {tmax}°C, Min {tmin}°C, Rain chance {rain}%","ur":"زیادہ سے زیادہ {tmax}°C، کم سے کم {tmin}°C، بارش کا امکان {rain}%","pa_pk":"ودھ توں ودھ {tmax}°C، گھٹ توں گھٹ {tmin}°C، مینہ دا امکان {rain}%","hi":"अधिकतम {tmax}°C, न्यूनतम {tmin}°C, बारिश की संभावना {rain}%","pa":"ਵੱਧ ਤੋਂ ਵੱਧ {tmax}°C, ਘੱਟ ਤੋਂ ਘੱਟ {tmin}°C, ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ {rain}%"},
+ "fertilizer_title": {"en":"🧪 Fertilizer Guide","ur":"🧪 کھاد گائیڈ","pa_pk":"🧪 کھاد گائیڈ","hi":"🧪 खाद गाइड","pa":"🧪 ਖਾਦ ਗਾਈਡ"},
+ "acres": {"en":"Acres","ur":"ایکڑ","pa_pk":"ایکڑ","hi":"एकड़","pa":"ਏਕੜ"},
+ "soil_condition": {"en":"Soil condition","ur":"مٹی کی حالت","pa_pk":"مٹی دی حالت","hi":"मिट्टी की स्थिति","pa":"ਮਿੱਟੀ ਦੀ ਹਾਲਤ"},
+ "soil_weak": {"en":"Kamzor (weak)","ur":"کمزور","pa_pk":"کمزور","hi":"कमज़ोर","pa":"ਕਮਜ਼ੋਰ"},
+ "soil_medium": {"en":"Darmiyani (medium)","ur":"درمیانی","pa_pk":"درمیانی","hi":"मध्यम","pa":"ਦਰਮਿਆਨੀ"},
+ "soil_good": {"en":"Achi (good)","ur":"اچھی","pa_pk":"چنگی","hi":"अच्छी","pa":"ਚੰਗੀ"},
+ "calc_fertilizer": {"en":"Calculate fertilizer","ur":"کھاد کا حساب لگائیں","pa_pk":"کھاد دا حساب لاؤ","hi":"खाद की गणना करें","pa":"ਖਾਦ ਦੀ ਗਣਨਾ ਕਰੋ"},
+ "fert_result": {"en":"DAP: about **{dap} bags** · Urea: about **{urea} bags** for {acres} acre(s).","ur":"ڈی اے پی: تقریباً **{dap} بوریاں** · یوریا: تقریباً **{urea} بوریاں**، {acres} ایکڑ کے لیے۔","pa_pk":"ڈی اے پی: لگ بھگ **{dap} بوریاں** · یوریا: لگ بھگ **{urea} بوریاں**، {acres} ایکڑ لئی۔","hi":"DAP: लगभग **{dap} बोरी** · यूरिया: लगभग **{urea} बोरी**, {acres} एकड़ के लिए।","pa":"DAP: ਲਗਭਗ **{dap} ਬੋਰੀਆਂ** · ਯੂਰੀਆ: ਲਗਭਗ **{urea} ਬੋਰੀਆਂ**, {acres} ਏਕੜ ਲਈ।"},
+ "fert_note": {"en":"Apply DAP at sowing. Apply urea in two splits with irrigation. A soil test gives the most accurate dose.","ur":"ڈی اے پی بوائی پر ڈالیں۔ یوریا دو حصوں میں پانی کے ساتھ ڈالیں۔ مٹی کا ٹیسٹ سب سے درست خوراک دیتا ہے۔","pa_pk":"ڈی اے پی بجائی تے پاؤ۔ یوریا دو حصیاں وچ پانی نال پاؤ۔ مٹی دا ٹیسٹ سب توں ٹھیک خوراک دیندا اے۔","hi":"DAP बुवाई पर डालें। यूरिया दो भागों में पानी के साथ डालें। मिट्टी जांच सबसे सही मात्रा देती है।","pa":"DAP ਬਿਜਾਈ 'ਤੇ ਪਾਓ। ਯੂਰੀਆ ਦੋ ਹਿੱਸਿਆਂ ਵਿੱਚ ਪਾਣੀ ਨਾਲ ਪਾਓ। ਮਿੱਟੀ ਜਾਂਚ ਸਭ ਤੋਂ ਸਹੀ ਮਾਤਰਾ ਦਿੰਦੀ ਹੈ।"},
+ "market_title": {"en":"💰 Market Insights & Profit Calculator","ur":"💰 منڈی اور منافع کیلکولیٹر","pa_pk":"💰 منڈی تے منافع کیلکولیٹر","hi":"💰 मंडी और लाभ कैलकुलेटर","pa":"💰 ਮੰਡੀ ਅਤੇ ਮੁਨਾਫ਼ਾ ਕੈਲਕੁਲੇਟਰ"},
+ "mandi_city": {"en":"Mandi city","ur":"منڈی کا شہر","pa_pk":"منڈی دا شہر","hi":"मंडी का शहर","pa":"ਮੰਡੀ ਦਾ ਸ਼ਹਿਰ"},
+ "get_rate": {"en":"📈 Get today's live mandi rate","ur":"📈 آج کا لائیو منڈی ریٹ دیکھیں","pa_pk":"📈 اج دا لائیو منڈی ریٹ ویکھو","hi":"📈 आज का लाइव मंडी भाव देखें","pa":"📈 ਅੱਜ ਦਾ ਲਾਈਵ ਮੰਡੀ ਭਾਅ ਦੇਖੋ"},
+ "rate_line": {"en":"wheat **Rs {price:,} per maund** (source: {source})","ur":"گندم **{price:,} روپے فی من** (ماخذ: {source})","pa_pk":"کنک **{price:,} روپے فی من** (ماخذ: {source})","hi":"गेहूं **{price:,} रुपये प्रति मन** (स्रोत: {source})","pa":"ਕਣਕ **{price:,} ਰੁਪਏ ਪ੍ਰਤੀ ਮਣ** (ਸਰੋਤ: {source})"},
+ "yield_label": {"en":"Expected yield (maund/acre)","ur":"متوقع پیداوار (من فی ایکڑ)","pa_pk":"متوقع پیداوار (من فی ایکڑ)","hi":"अपेक्षित उपज (मन प्रति एकड़)","pa":"ਅਪੇਖਿਤ ਉਪਜ (ਮਣ ਪ੍ਰਤੀ ਏਕੜ)"},
+ "price_label": {"en":"Price (Rs/maund)","ur":"قیمت (روپے فی من)","pa_pk":"قیمت (روپے فی من)","hi":"कीमत (रुपये प्रति मन)","pa":"ਕੀਮਤ (ਰੁਪਏ ਪ੍ਰਤੀ ਮਣ)"},
+ "cost_label": {"en":"Total cost (Rs)","ur":"کل لاگت (روپے)","pa_pk":"کل لاگت (روپے)","hi":"कुल लागत (रुपये)","pa":"ਕੁੱਲ ਲਾਗਤ (ਰੁਪਏ)"},
+ "calc_profit": {"en":"Calculate profit","ur":"منافع کا حساب لگائیں","pa_pk":"منافع دا حساب لاؤ","hi":"लाभ की गणना करें","pa":"ਮੁਨਾਫ਼ੇ ਦੀ ਗਣਨਾ ਕਰੋ"},
+ "total_income": {"en":"Total income","ur":"کل آمدنی","pa_pk":"کل آمدنی","hi":"कुल आय","pa":"ਕੁੱਲ ਆਮਦਨ"},
+ "total_cost": {"en":"Total cost","ur":"کل لاگت","pa_pk":"کل لاگت","hi":"कुल लागत","pa":"ਕੁੱਲ ਲਾਗਤ"},
+ "expected_profit": {"en":"Expected profit","ur":"متوقع منافع","pa_pk":"متوقع منافع","hi":"अपेक्षित लाभ","pa":"ਅਪੇਖਿਤ ਮੁਨਾਫ਼ਾ"},
+ "breakeven": {"en":"Break-even yield: **{y} maund/acre**","ur":"برابری کی پیداوار: **{y} من فی ایکڑ**","pa_pk":"برابری دی پیداوار: **{y} من فی ایکڑ**","hi":"बराबरी उपज: **{y} मन प्रति एकड़**","pa":"ਬਰਾਬਰੀ ਉਪਜ: **{y} ਮਣ ਪ੍ਰਤੀ ਏਕੜ**"},
+ "calendar_title": {"en":"📅 Farming Calendar","ur":"📅 فارمنگ کیلنڈر","pa_pk":"📅 کھیتی کیلنڈر","hi":"📅 खेती कैलेंडर","pa":"📅 ਖੇਤੀ ਕੈਲੰਡਰ"},
+ "sowing_date": {"en":"Sowing date","ur":"بوائی کی تاریخ","pa_pk":"بجائی دی تاریخ","hi":"बुवाई की तारीख","pa":"ਬਿਜਾਈ ਦੀ ਤਾਰੀਖ਼"},
+ "show_schedule": {"en":"Show schedule","ur":"شیڈول دکھائیں","pa_pk":"شیڈول وکھاؤ","hi":"शेड्यूल दिखाएं","pa":"ਸ਼ਡਿਊਲ ਦਿਖਾਓ"},
+ "crop_age": {"en":"Crop age: **{d} days**","ur":"فصل کی عمر: **{d} دن**","pa_pk":"فصل دی عمر: **{d} دن**","hi":"फसल की उम्र: **{d} दिन**","pa":"ਫਸਲ ਦੀ ਉਮਰ: **{d} ਦਿਨ**"},
+ "next_task": {"en":"Next task","ur":"اگلا کام","pa_pk":"اگلا کم","hi":"अगला काम","pa":"ਅਗਲਾ ਕੰਮ"},
+ "on_word": {"en":"on","ur":"کو","pa_pk":"نوں","hi":"को","pa":"ਨੂੰ"},
+ "day_word": {"en":"day","ur":"دن","pa_pk":"دن","hi":"दिन","pa":"ਦਿਨ"},
+ "alerts_title": {"en":"🔔 Harvest Weather Alerts","ur":"🔔 فصل کے موسم الرٹ","pa_pk":"🔔 فصل دے موسم الرٹ","hi":"🔔 फसल मौसम अलर्ट","pa":"🔔 ਫਸਲ ਮੌਸਮ ਅਲਰਟ"},
+ "alerts_intro": {"en":"When your crop is ripe and bad weather is coming, AgriMind can warn you before the damage happens. Register once — we check the forecast for your city.","ur":"جب فصل پک جائے اور خراب موسم آ رہا ہو تو ایگری مائنڈ نقصان سے پہلے خبردار کر سکتا ہے۔ ایک بار رجسٹر کریں — ہم آپ کے شہر کی پیش گوئی دیکھتے رہیں گے۔","pa_pk":"جدوں فصل پک جاوے تے خراب موسم آ رہیا ہووے تے ایگری مائنڈ نقصان توں پہلاں خبردار کر سکدا اے۔ اک واری رجسٹر کرو — اسی تہاڈے شہر دی پیش گوئی ویکھدے رہواں گے۔","hi":"जब फसल पक जाए और खराब मौसम आ रहा हो तो AgriMind नुकसान से पहले चेतावनी दे सकता है। एक बार दर्ज करें — हम आपके शहर का पूर्वानुमान देखते रहेंगे।","pa":"ਜਦੋਂ ਫਸਲ ਪੱਕ ਜਾਵੇ ਅਤੇ ਖਰਾਬ ਮੌਸਮ ਆ ਰਿਹਾ ਹੋਵੇ ਤਾਂ AgriMind ਨੁਕਸਾਨ ਤੋਂ ਪਹਿਲਾਂ ਚੇਤਾਵਨੀ ਦੇ ਸਕਦਾ ਹੈ। ਇੱਕ ਵਾਰ ਦਰਜ ਕਰੋ — ਅਸੀਂ ਤੁਹਾਡੇ ਸ਼ਹਿਰ ਦਾ ਪੂਰਵ ਅਨੁਮਾਨ ਦੇਖਦੇ ਰਹਾਂਗੇ।"},
+ "your_email": {"en":"Your email","ur":"آپ کی ای میل","pa_pk":"تہاڈی ای میل","hi":"आपका ईमेल","pa":"ਤੁਹਾਡਾ ਈਮੇਲ"},
+ "crop_label": {"en":"Crop","ur":"فصل","pa_pk":"فصل","hi":"फसल","pa":"ਫਸਲ"},
+ "harvest_date": {"en":"Expected harvest date","ur":"کٹائی کی متوقع تاریخ","pa_pk":"وڈھائی دی متوقع تاریخ","hi":"कटाई की अपेक्षित तारीख","pa":"ਵਾਢੀ ਦੀ ਅਪੇਖਿਤ ਤਾਰੀਖ਼"},
+ "register_alert": {"en":"Register email alert","ur":"ای میل الرٹ رجسٹر کریں","pa_pk":"ای میل الرٹ رجسٹر کرو","hi":"ईमेल अलर्ट दर्ज करें","pa":"ਈਮੇਲ ਅਲਰਟ ਦਰਜ ਕਰੋ"},
+ "valid_email": {"en":"Please enter a valid email address.","ur":"براہ کرم درست ای میل لکھیں۔","pa_pk":"مہربانی کر کے ٹھیک ای میل لکھو۔","hi":"कृपया सही ईमेल लिखें।","pa":"ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਈਮੇਲ ਲਿਖੋ।"},
+ "check_risk_h": {"en":"Check harvest risk right now","ur":"ابھی فصل کا خطرہ دیکھیں","pa_pk":"ہنے فصل دا خطرہ ویکھو","hi":"अभी फसल का खतरा देखें","pa":"ਹੁਣੇ ਫਸਲ ਦਾ ਖਤਰਾ ਦੇਖੋ"},
+ "check_risk": {"en":"Check risk for my city","ur":"میرے شہر کا خطرہ دیکھیں","pa_pk":"میرے شہر دا خطرہ ویکھو","hi":"मेरे शहर का खतरा देखें","pa":"ਮੇਰੇ ਸ਼ਹਿਰ ਦਾ ਖਤਰਾ ਦੇਖੋ"},
+ "could_not_check": {"en":"Could not check","ur":"جانچ نہیں ہو سکی","pa_pk":"جانچ نہیں ہو سکی","hi":"जांच नहीं हो सकी","pa":"ਜਾਂਚ ਨਹੀਂ ਹੋ ਸਕੀ"},
+ "chat_help": {"en":"Chat with Kisan Dost","ur":"کسان دوست سے بات کریں","pa_pk":"کسان دوست نال گل کرو","hi":"किसान दोस्त से बात करें","pa":"ਕਿਸਾਨ ਦੋਸਤ ਨਾਲ ਗੱਲ ਕਰੋ"},
+ "float_greeting": {"en":"**Hello! I am Kisan Dost 🌱**","ur":"**السلام علیکم! میں کسان دوست ہوں 🌱**","pa_pk":"**السلام علیکم! میں کسان دوست آں 🌱**","hi":"**नमस्ते! मैं किसान दोस्त हूं 🌱**","pa":"**ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਕਿਸਾਨ ਦੋਸਤ ਹਾਂ 🌱**"},
+ "float_caption": {"en":"Ask me about crops, fertilizer, water, weather or disease.","ur":"فصل، کھاد، پانی، موسم یا بیماری کے بارے میں پوچھیں۔","pa_pk":"فصل، کھاد، پانی، موسم یا بیماری بارے پچھو۔","hi":"फसल, खाद, पानी, मौसम या रोग के बारे में पूछें।","pa":"ਫਸਲ, ਖਾਦ, ਪਾਣੀ, ਮੌਸਮ ਜਾਂ ਬਿਮਾਰੀ ਬਾਰੇ ਪੁੱਛੋ।"},
+ "float_placeholder": {"en":"Type your question…","ur":"اپنا سوال لکھیں…","pa_pk":"اپنا سوال لکھو…","hi":"अपना प्रश्न लिखें…","pa":"ਆਪਣਾ ਸਵਾਲ ਲਿਖੋ…"},
+ "send": {"en":"Send ➤","ur":"بھیجیں ➤","pa_pk":"بھیجو ➤","hi":"भेजें ➤","pa":"ਭੇਜੋ ➤"},
+ "footer": {"en":"AgriMind AI · Grow Smarter. Farm Better. · Disease check is a prototype estimate — confirm with an agriculture expert before spraying.","ur":"ایگری مائنڈ اے آئی · سمجھداری سے اگائیں، بہتر کھیتی کریں۔ · بیماری کی جانچ تربیت یافتہ ماڈل کا اندازہ ہے — اسپرے سے پہلے زرعی ماہر سے تصدیق کریں۔","pa_pk":"ایگری مائنڈ اے آئی · سمجھداری نال اگاؤ، ودھیا کھیتی کرو۔ · بیماری دی جانچ تربیت یافتہ ماڈل دا اندازہ اے — سپرے توں پہلاں کھیتی ماہر توں تصدیق کرو۔","hi":"AgriMind AI · समझदारी से उगाएं, बेहतर खेती करें। · रोग जांच प्रशिक्षित मॉडल का अनुमान है — छिड़काव से पहले कृषि विशेषज्ञ से पुष्टि करें।","pa":"AgriMind AI · ਸਮਝਦਾਰੀ ਨਾਲ ਉਗਾਓ, ਬਿਹਤਰ ਖੇਤੀ ਕਰੋ। · ਬਿਮਾਰੀ ਜਾਂਚ ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ ਮਾਡਲ ਦਾ ਅਨੁਮਾਨ ਹੈ — ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+}
+_LANG_CODE = {"English": "en", "اردو (Urdu)": "ur",
+              "پنجابی (Punjabi - Pakistan)": "pa_pk",
+              "हिन्दी (Hindi)": "hi", "ਪੰਜਾਬੀ (Punjabi)": "pa"}
+
+def t(key, **kw):
+    code = _LANG_CODE.get(st.session_state.get("lang", "English"), "en")
+    text = TR.get(key, {}).get(code) or TR.get(key, {}).get("en", key)
+    return text.format(**kw) if kw else text
+
+
 with st.sidebar:
     st.image("logo.png", width=90)
     st.markdown("## AgriMind AI")
-    st.caption("Grow Smarter. Farm Better.")
+    st.caption(t("tagline"))
     lang = st.selectbox("🌐 Language / زبان", list(LANG_LABELS),
                         key="lang")
     labels = dict(zip(PAGES, LANG_LABELS[lang]))
     page = st.radio("Menu", PAGES, label_visibility="collapsed",
                     format_func=lambda p: labels[p], key="page_radio")
     st.divider()
-    city = st.text_input("📍 Your city", value=st.session_state.get("city", "Lahore"))
+    city = st.text_input(t("your_city"), value=st.session_state.get("city", "Lahore"))
     st.session_state["city"] = city
-    st.caption("Your intelligent AI-powered agriculture companion, helping "
-               "farmers make smarter farming decisions.")
+    st.caption(t("sidebar_caption"))
 
 if page == "🏠 Dashboard":
     _h, _s = HERO[lang]
@@ -162,42 +310,36 @@ if page == "🏠 Dashboard":
     try:
         w = get_weather(city)
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric("🌡️ Temperature", f"{w['temp']}°C", w["place"])
-        c2.metric("💧 Humidity", f"{w['humidity']}%")
-        c3.metric("🌧️ Rain chance (today)", f"{w['days'][0][3]}%")
-        c4.metric("🌬️ Wind", f"{w['wind']} km/h")
+        c1.metric(t("temperature"), f"{w['temp']}°C", w["place"])
+        c2.metric(t("humidity"), f"{w['humidity']}%")
+        c3.metric(t("rain_chance"), f"{w['days'][0][3]}%")
+        c4.metric(t("wind"), f"{w['wind']} km/h")
         for warn in w["warnings"]:
             st.info(warn)
     except Exception as e:
-        st.warning(f"Weather could not be loaded: {e}")
-    st.subheader("Quick Actions")
+        st.warning(f"{t('weather_fail')}: {e}")
+    st.subheader(t("quick_actions"))
     q1, q2, q3, q4 = st.columns(4)
     for _col, _page, _txt in [
-            (q1, "📷 Crop Disease Detection", "📷 Scan a Crop"),
-            (q2, "🤖 AI Assistant", "🤖 Ask AI Assistant"),
-            (q3, "🌱 Crop Guide", "🌱 Explore Crop Guide"),
-            (q4, "🔔 Harvest Alerts", "🔔 Harvest Alerts")]:
+            (q1, "📷 Crop Disease Detection", t("scan_crop")),
+            (q2, "🤖 AI Assistant", t("ask_ai")),
+            (q3, "🌱 Crop Guide", t("explore_guide")),
+            (q4, "🔔 Harvest Alerts", t("harvest_alerts"))]:
         _col.button(_txt, key=f"qa_{_page}", use_container_width=True,
                     on_click=lambda p=_page: st.session_state.update(
                         page_radio=p))
-    st.subheader("Farming Recommendations")
-    st.write("- Scout wheat leaves weekly for rust, especially in cool, humid weather.")
-    st.write("- Apply fertilizer by soil test where possible — it saves money and protects the crop.")
-    st.write("- Register a harvest alert so bad weather never surprises a ripe crop.")
+    st.subheader(t("recommendations"))
+    st.write(t("rec1"))
+    st.write(t("rec2"))
+    st.write(t("rec3"))
 
 elif page == "🤖 AI Assistant":
-    st.title("🤖 AI Assistant")
-    st.write("**Hello! I'm Kisan Dost 🌱** — your AgriMind farming companion. "
-             "Ask me about wheat, fertilizer, water, weather or disease. "
-             "How can I help you today?")
+    st.title(t("ai_title"))
+    st.write(t("ai_greeting"))
     if "chat" not in st.session_state:
         st.session_state["chat"] = []
-    suggested = ["Why are my wheat leaves turning yellow?",
-                 "What fertilizer should I use?",
-                 "How can I improve wheat production?",
-                 "How can I identify plant diseases?",
-                 "When should I irrigate my crop?"]
-    st.caption("Suggested questions:")
+    suggested = [t("sug1"), t("sug2"), t("sug3"), t("sug4"), t("sug5")]
+    st.caption(t("suggested_q"))
     cols = st.columns(len(suggested))
     clicked = None
     for col, q in zip(cols, suggested):
@@ -208,25 +350,25 @@ elif page == "🤖 AI Assistant":
             st.write(text)
     if st.session_state.get("answer_source"):
         st.caption(st.session_state["answer_source"])
-    question = st.chat_input("Ask a farming question (English / Urdu)…") or clicked
+    question = st.chat_input(t("chat_placeholder")) or clicked
     if question:
         _lang_name = ("Punjabi (Shahmukhi script, as spoken in Pakistani Punjab)"
                       if "Pakistan" in lang else
                       lang.split(" ")[-1].strip("()") if "(" in lang else lang)
-        with st.spinner("🌱 Kisan Dost is thinking…"):
+        with st.spinner(t("thinking")):
             _g = gemini_answer(question, _lang_name)
         answer = _g or chatbot_answer(question)
         import agrimind_core as _core
         _err = getattr(_core, "GEMINI_LAST_ERROR", "")
         st.session_state["answer_source"] = (
-            "🤖 Answered by Gemini AI" if _g else
-            f"📚 Built-in backup — Gemini error: {_err}")
+            t("answered_gemini") if _g else
+            f"{t('backup')}{_err}")
         st.session_state["chat"] += [("user", question), ("assistant", answer)]
         st.session_state["last_qa"] = (question, answer)
         st.rerun()
-    st.subheader("🎙️ Ask by voice — Urdu / English / Punjabi / Hindi")
-    audio = st.audio_input("Record your question") if hasattr(st, "audio_input") else None
-    if audio is not None and st.button("Send voice question"):
+    st.subheader(t("voice_heading"))
+    audio = st.audio_input(t("record_q")) if hasattr(st, "audio_input") else None
+    if audio is not None and st.button(t("send_voice")):
         try:
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
                 f.write(audio.getvalue())
@@ -238,16 +380,15 @@ elif page == "🤖 AI Assistant":
             out = os.path.join(tempfile.gettempdir(), "agrimind_answer.mp3")
             _src = speak_text_file(answer, out)
             st.audio(out)
-            st.caption("🔊 Natural voice by ElevenLabs" if _src == "elevenlabs"
-                       else "🔊 Voice by backup (ElevenLabs not set)")
+            st.caption(t("voice_eleven") if _src == "elevenlabs"
+                       else t("voice_backup"))
             st.session_state["last_qa"] = (heard, answer)
         except Exception as e:
-            st.error(f"Voice could not be processed: {e}")
+            st.error(f"{t('voice_fail')}: {e}")
     if st.session_state.get("chat"):
-        st.caption("Quick replies:")
+        st.caption(t("quick_replies"))
         _qr = st.columns(3)
-        for _c, _q in zip(_qr, ["Tell me more", "Urea kab doon?",
-                                "Mausam kaisa rahega?"]):
+        for _c, _q in zip(_qr, [t("qr1"), t("qr2"), t("qr3")]):
             if _c.button(_q, key=f"qr_{_q}"):
                 _a = chatbot_answer(_q)
                 st.session_state["chat"] += [("user", _q), ("assistant", _a)]
@@ -256,37 +397,34 @@ elif page == "🤖 AI Assistant":
     if "last_qa" in st.session_state:
         _q, _a = st.session_state["last_qa"]
         if "Main abhi wheat" in _a:
-            st.info("I don't know this yet. Save your question and an "
-                    "agriculture expert can review it.")
-            if st.button("📩 Send to expert", key="expert_btn"):
+            st.info(t("dont_know"))
+            if st.button(t("send_expert"), key="expert_btn"):
                 st.success(save_feedback("expert_question", _q, _a, False))
-        st.caption("Was the last answer correct?")
+        st.caption(t("last_correct"))
         fb = st.radio("Feedback", ["Correct ✅", "Incorrect ❌"], horizontal=True,
-                      key="qa_fb", label_visibility="collapsed")
-        if st.button("Send feedback", key="qa_fb_btn"):
+                      key="qa_fb", label_visibility="collapsed",
+                      format_func=lambda v: t("correct") if v.startswith("Correct") else t("incorrect"))
+        if st.button(t("send_feedback"), key="qa_fb_btn"):
             q, a = st.session_state["last_qa"]
             st.success(save_feedback("sawal_jawab", q, a, fb.startswith("Correct")))
 
 elif page == "📷 Crop Disease Detection":
-    st.title("📷 Crop Disease Detection")
-    st.write("Upload a clear, close-up wheat leaf photo. AgriMind uses a "
-             "trained AI model (91.7% validation accuracy on wheat leaf "
-             "photos). It is not a lab diagnosis — always confirm with an "
-             "agriculture expert before spraying.")
-    _tab1, _tab2 = st.tabs(["🖼️ Upload photo", "📷 Camera scan"])
+    st.title(t("disease_title"))
+    st.write(t("disease_intro"))
+    _tab1, _tab2 = st.tabs([t("upload_tab"), t("camera_tab")])
     with _tab1:
-        up = st.file_uploader("Choose a leaf photo", type=["jpg", "jpeg", "png"])
+        up = st.file_uploader(t("choose_photo"), type=["jpg", "jpeg", "png"])
     with _tab2:
-        cam = st.camera_input("Scan a leaf with your camera")
+        cam = st.camera_input(t("scan_camera"))
     up = cam or up
     if up is not None:
         img = Image.open(up)
-        st.image(img, caption="Your leaf photo", width=360)
-        if st.button("🔍 Analyze Image"):
+        st.image(img, caption=t("your_photo"), width=360)
+        if st.button(t("analyze")):
             import time as _time
-            _bar = st.progress(0, text="Scanning leaf…")
+            _bar = st.progress(0, text=t("scanning"))
             for _i in range(0, 101, 20):
-                _bar.progress(_i, text=f"Scanning leaf… {_i}%")
+                _bar.progress(_i, text=f"{t('scanning')} {_i}%")
                 _time.sleep(0.15)
             _mp = model_predict(img)
             r = analyse_leaf_image(img)
@@ -298,160 +436,155 @@ elif page == "📷 Crop Disease Detection":
             advice = DISEASE_ADVICE.get(
                 "Yellow Rust" if "Yellow" in label else
                 "Brown Rust" if "Brown" in label else "Healthy")
-            display = ("Possible Yellow Rust" if "Yellow" in label else
-                       "Possible Brown Rust" if "Brown" in label else
-                       "Looks Healthy" if "Healthy" in label else label)
-            _sev = ("Severe — act soon, confirm with an expert today."
-                    if r["confidence"] >= 70 and "Healthy" not in display else
-                    "Moderate — monitor closely and confirm with an expert."
-                    if "Healthy" not in display else
-                    "No disease signs in this photo. Keep scouting weekly.")
-            if "Healthy" in display:
-                st.success(f"✅ {display} — {r['confidence']}% confidence\n\n{_sev}")
+            display = (t("possible_yellow") if "Yellow" in label else
+                       t("possible_brown") if "Brown" in label else
+                       t("looks_healthy") if "Healthy" in label else label)
+            _healthy = "Healthy" in label
+            _sev = (t("sev_severe")
+                    if r["confidence"] >= 70 and not _healthy else
+                    t("sev_moderate") if not _healthy else t("sev_healthy"))
+            if _healthy:
+                st.success(f"✅ {display} — {r['confidence']}% {t('confidence')}\n\n{_sev}")
             else:
-                st.error(f"⚠️ {display} detected — {r['confidence']}% confidence"
-                         f"\n\n{_sev}")
+                st.error(f"⚠️ {display} {t('detected')} — {r['confidence']}% "
+                         f"{t('confidence')}\n\n{_sev}")
             if r.get("probs"):
-                st.write("🤖 Trained model — " + " · ".join(
+                st.write(t("trained_model") + " · ".join(
                     f"{k} {v}%" for k, v in r["probs"].items()))
-            st.write(f"Leaf colours — Green {r['green']}%, Yellow {r['yellow']}%, "
-                     f"Brown {r['brown']}%")
-            st.markdown("### 💡 Solution")
+            st.write(t("leaf_colours", g=r["green"], y=r["yellow"],
+                       b=r["brown"]))
+            st.markdown(t("solution"))
             st.write(advice["solution"])
-            st.markdown("### 🛡️ Prevention")
+            st.markdown(t("prevention"))
             st.write(advice["prevention"])
             _bytes = up.getvalue() if hasattr(up, "getvalue") else None
             if _bytes:
-                with st.spinner("Kisan Dost AI is looking at your leaf…"):
+                with st.spinner(t("ai_looking")):
                     _ai = gemini_leaf_advice(_bytes)
                 if _ai:
-                    st.markdown("### 🤖 Kisan Dost AI opinion")
+                    st.markdown(t("ai_opinion"))
                     st.info(_ai)
-                    st.caption("AI opinion from the photo — not a lab "
-                               "diagnosis. Confirm with an agriculture "
-                               "expert before spraying.")
-            st.markdown("### ❓ Suggested questions")
+                    st.caption(t("ai_opinion_note"))
+            st.markdown(t("suggested_questions_h"))
             for q in advice["questions"]:
-                st.write(f"- {q}  →  ask in **AI Assistant**")
+                st.write(f"- {q}  →  {t('ask_in_ai')}")
     if "last_disease" in st.session_state:
-        st.caption("Was this result correct?")
+        st.caption(t("result_correct"))
         fb = st.radio("Feedback", ["Correct ✅", "Incorrect ❌"], horizontal=True,
-                      key="dz_fb", label_visibility="collapsed")
+                      key="dz_fb", label_visibility="collapsed",
+                      format_func=lambda v: t("correct") if v.startswith("Correct") else t("incorrect"))
         correct_label = ""
         if fb.startswith("Incorrect"):
             correct_label = st.selectbox(
                 "What was it actually?",
                 ["Healthy", "Yellow Rust", "Brown Rust", "Another disease"])
-        if st.button("Send feedback", key="dz_fb_btn"):
+        if st.button(t("send_feedback"), key="dz_fb_btn"):
             st.success(save_feedback("bemaari_check", "leaf photo",
                                      st.session_state["last_disease"],
                                      fb.startswith("Correct"), correct_label))
 
 elif page == "🌱 Crop Guide":
-    st.title("🌱 Crop Guide — Full Procedure")
-    st.write("Complete step-by-step procedure for starting a crop. General "
-             "guidance for Pakistan conditions — confirm doses with your "
-             "local agriculture department and soil test.")
-    crop = st.selectbox("Select crop", list(CROP_GUIDES))
+    st.title(t("crop_guide_title"))
+    st.write(t("crop_guide_intro"))
+    crop = st.selectbox(t("select_crop"), list(CROP_GUIDES))
     g = CROP_GUIDES[crop]
-    steps = [("🗓️ Season", g["season"]),
-             ("🚜 Land preparation & ploughing", g["land_prep"]),
-             ("🌰 Seed quantity", g["seed"]),
-             ("🌱 Sowing method", g["sowing"]),
-             ("💧 First irrigation", g["first_water"]),
-             ("🧪 Fertilizer", g["fertilizer"]),
-             ("🛡️ Crop care & protection", g["care"]),
-             ("🌾 Harvest", g["harvest"])]
+    steps = [(t("step_season"), g["season"]),
+             (t("step_land"), g["land_prep"]),
+             (t("step_seed"), g["seed"]),
+             (t("step_sowing"), g["sowing"]),
+             (t("step_water"), g["first_water"]),
+             (t("step_fertilizer"), g["fertilizer"]),
+             (t("step_care"), g["care"]),
+             (t("step_harvest"), g["harvest"])]
     for title, text in steps:
         with st.expander(title, expanded=True):
             st.write(text)
 
 elif page == "🌦️ Weather Insights":
-    st.title("🌦️ Weather Insights")
-    if st.button("Get weather"):
+    st.title(t("weather_title"))
+    if st.button(t("get_weather")):
         try:
             w = get_weather(city)
             st.subheader(w["place"])
             c1, c2, c3 = st.columns(3)
-            c1.metric("Temperature", f"{w['temp']}°C")
-            c2.metric("Humidity", f"{w['humidity']}%")
-            c3.metric("Wind", f"{w['wind']} km/h")
+            c1.metric(t("temp_plain"), f"{w['temp']}°C")
+            c2.metric(t("humidity_plain"), f"{w['humidity']}%")
+            c3.metric(t("wind_plain"), f"{w['wind']} km/h")
             for warn in w["warnings"]:
                 st.warning(warn)
-            st.subheader("Next 3 days")
+            st.subheader(t("next_3_days"))
             for d, tmax, tmin, rain in w["days"]:
-                st.write(f"**{d}** — Max {tmax}°C, Min {tmin}°C, Rain chance {rain}%")
+                st.write(f"**{d}** — " + t("day_line", tmax=tmax, tmin=tmin, rain=rain))
         except Exception as e:
-            st.error(f"Weather could not be loaded: {e}")
+            st.error(f"{t('weather_fail')}: {e}")
 
 elif page == "🧪 Fertilizer Guide":
-    st.title("🧪 Fertilizer Guide")
-    acres = st.number_input("Acres", min_value=0.5, value=1.0, step=0.5)
-    soil = st.selectbox("Soil condition", ["Kamzor (weak)", "Darmiyani (medium)",
-                                           "Achi (good)"])
+    st.title(t("fertilizer_title"))
+    acres = st.number_input(t("acres"), min_value=0.5, value=1.0, step=0.5)
+    soil = st.selectbox(t("soil_condition"),
+                        ["Kamzor (weak)", "Darmiyani (medium)", "Achi (good)"],
+                        format_func=lambda v: t({"Kamzor (weak)": "soil_weak",
+                            "Darmiyani (medium)": "soil_medium"}.get(v, "soil_good")))
     soil_key = soil.split(" ")[0]
-    if st.button("Calculate fertilizer"):
+    if st.button(t("calc_fertilizer")):
         r = fertilizer_estimate(acres, soil_key)
-        st.success(f"DAP: about **{r['dap_bags']} bags** · "
-                   f"Urea: about **{r['urea_bags']} bags** for {acres} acre(s).")
-        st.write("Apply DAP at sowing. Apply urea in two splits with irrigation. "
-                 "A soil test gives the most accurate dose.")
+        st.success(t("fert_result", dap=r["dap_bags"], urea=r["urea_bags"],
+                     acres=acres))
+        st.write(t("fert_note"))
 
 elif page == "💰 Market & Profit":
-    st.title("💰 Market Insights & Profit Calculator")
-    mandi_city = st.selectbox("Mandi city", MANDI_CITIES)
-    if st.button("📈 Get today's live mandi rate"):
+    st.title(t("market_title"))
+    mandi_city = st.selectbox(t("mandi_city"), MANDI_CITIES)
+    if st.button(t("get_rate")):
         try:
             rate = get_mandi_rate(mandi_city)
             st.session_state["mandi_price"] = rate["price_per_maund"]
-            st.success(f"{rate['city']} — {rate['date']}: wheat "
-                       f"**Rs {rate['price_per_maund']:,} per maund** (source: {rate['source']})")
+            st.success(f"{rate['city']} — {rate['date']}: " + t(
+                "rate_line", price=rate["price_per_maund"], source=rate["source"]))
         except Exception as e:
             st.error(str(e))
-    acres = st.number_input("Acres", min_value=0.5, value=1.0, step=0.5, key="p_acres")
-    yld = st.number_input("Expected yield (maund/acre)", value=40.0)
-    price = st.number_input("Price (Rs/maund)",
+    acres = st.number_input(t("acres"), min_value=0.5, value=1.0, step=0.5, key="p_acres")
+    yld = st.number_input(t("yield_label"), value=40.0)
+    price = st.number_input(t("price_label"),
                             value=float(st.session_state.get("mandi_price", 3900)))
-    cost = st.number_input("Total cost (Rs)", value=80000.0)
-    if st.button("Calculate profit"):
+    cost = st.number_input(t("cost_label"), value=80000.0)
+    if st.button(t("calc_profit")):
         r = profit_estimate(acres, yld, price, {"total": cost})
         c1, c2, c3 = st.columns(3)
-        c1.metric("Total income", f"Rs {r['revenue']:,.0f}")
-        c2.metric("Total cost", f"Rs {r['total_cost']:,.0f}")
-        c3.metric("Expected profit", f"Rs {r['profit']:,.0f}")
-        st.write(f"Break-even yield: **{r['breakeven_yield']} maund/acre**")
+        c1.metric(t("total_income"), f"Rs {r['revenue']:,.0f}")
+        c2.metric(t("total_cost"), f"Rs {r['total_cost']:,.0f}")
+        c3.metric(t("expected_profit"), f"Rs {r['profit']:,.0f}")
+        st.write(t("breakeven", y=r["breakeven_yield"]))
 
 elif page == "📅 Farming Calendar":
-    st.title("📅 Farming Calendar")
-    sowing = st.date_input("Sowing date", value=date.today() - timedelta(days=32))
-    if st.button("Show schedule"):
+    st.title(t("calendar_title"))
+    sowing = st.date_input(t("sowing_date"), value=date.today() - timedelta(days=32))
+    if st.button(t("show_schedule")):
         cal = crop_calendar(sowing)
-        st.write(f"Crop age: **{cal['age_days']} days**")
+        st.write(t("crop_age", d=cal["age_days"]))
         if cal["next_task"]:
             nt = cal["next_task"]
-            st.info(f"Next task: **{nt['title']}** on {nt['date']} — {nt['detail']}")
+            st.info(f"{t('next_task')}: **{nt['title']}** {t('on_word')} {nt['date']} — {nt['detail']}")
         for item in cal["schedule"]:
-            st.write(f"**{item['date']}** (day {item['days']}) — "
+            st.write(f"**{item['date']}** ({t('day_word')} {item['days']}) — "
                      f"**{item['title']}**: {item['detail']}")
         st.caption(cal["note"])
 
 elif page == "🔔 Harvest Alerts":
-    st.title("🔔 Harvest Weather Alerts")
-    st.write("When your crop is ripe and bad weather is coming, AgriMind can "
-             "warn you before the damage happens. Register once — we check "
-             "the forecast for your city.")
-    email = st.text_input("Your email")
-    alert_crop = st.selectbox("Crop", list(CROP_GUIDES))
-    harvest = st.date_input("Expected harvest date",
+    st.title(t("alerts_title"))
+    st.write(t("alerts_intro"))
+    email = st.text_input(t("your_email"))
+    alert_crop = st.selectbox(t("crop_label"), list(CROP_GUIDES))
+    harvest = st.date_input(t("harvest_date"),
                             value=date.today() + timedelta(days=30))
-    if st.button("Register email alert"):
+    if st.button(t("register_alert")):
         if "@" not in email:
-            st.error("Please enter a valid email address.")
+            st.error(t("valid_email"))
         else:
             st.info(save_alert(email, city, harvest.isoformat(), alert_crop))
     st.divider()
-    st.subheader("Check harvest risk right now")
-    if st.button("Check risk for my city"):
+    st.subheader(t("check_risk_h"))
+    if st.button(t("check_risk")):
         try:
             risk = harvest_risk(city, harvest)
             if risk["level"] == "high":
@@ -461,7 +594,7 @@ elif page == "🔔 Harvest Alerts":
             else:
                 st.success(risk["message"])
         except Exception as e:
-            st.error(f"Could not check: {e}")
+            st.error(f"{t('could_not_check')}: {e}")
 
 # --- Floating Kisan Dost cartoon chat (bottom-right corner) ---
 st.markdown("""
@@ -497,26 +630,25 @@ div[data-testid="stPopover"] button p { color: transparent !important; }
 }
 </style>
 """, unsafe_allow_html=True)
-with st.popover("🌱", help="Chat with Kisan Dost"):
+with st.popover("🌱", help=t("chat_help")):
     st.image("kisan_dost.png", width=110)
-    st.markdown("**Hello! I am Kisan Dost 🌱**")
-    st.caption("Ask me about crops, fertilizer, water, weather or disease.")
+    st.markdown(t("float_greeting"))
+    st.caption(t("float_caption"))
     if "float_chat" not in st.session_state:
         st.session_state["float_chat"] = []
     for _role, _text in st.session_state["float_chat"][-6:]:
         with st.chat_message(_role):
             st.write(_text)
-    _fq = st.text_input("Type your question…", key="float_q")
-    if st.button("Send ➤", key="float_send") and _fq:
+    _fq = st.text_input(t("float_placeholder"), key="float_q")
+    if st.button(t("send"), key="float_send") and _fq:
         _lang_name = ("Punjabi (Shahmukhi script, as spoken in Pakistani Punjab)"
                       if "Pakistan" in lang else
                       lang.split(" ")[-1].strip("()") if "(" in lang else lang)
-        with st.spinner("🌱 Kisan Dost is thinking…"):
+        with st.spinner(t("thinking")):
             _fa = gemini_answer(_fq, _lang_name) or chatbot_answer(_fq)
         st.session_state["float_chat"] += [("user", _fq),
                                            ("assistant", _fa)]
         st.rerun()
 
 st.divider()
-st.caption("AgriMind AI · Grow Smarter. Farm Better. · Disease check is a "
-           "prototype estimate — confirm with an agriculture expert before spraying.")
+st.caption(t("footer"))
