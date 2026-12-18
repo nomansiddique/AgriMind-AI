@@ -196,7 +196,7 @@ elif page == "🤖 AI Assistant":
     for col, q in zip(cols, suggested):
         if col.button(q, key=f"sug_{q}"):
             clicked = q
-    for role, text in st.session_state["chat"]:
+    for role, text in st.session_state["chat"][-6:]:
         with st.chat_message(role):
             st.write(text)
     question = st.chat_input("Ask a farming question (English / Urdu)…") or clicked

@@ -488,7 +488,8 @@ def harvest_risk(city: str, harvest_date) -> dict:
 # ---------------- Gemini AI (optional, key from environment) ----------------
 import base64 as _b64
 
-GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+GEMINI_MODELS = ["gemini-2.5-flash", "gemini-flash-latest",
+                 "gemini-2.5-flash-lite", "gemini-2.0-flash"]
 
 
 def _gemini_call(parts, system=""):
