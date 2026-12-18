@@ -30,7 +30,12 @@ def fetch_alerts():
     r = requests.get(f"{SUPABASE_URL}/rest/v1/alerts",
                      params={"select": "email,city,crop,harvest_date"},
                      headers=headers, timeout=20)
-    r.raise_for_status()
+    if r.status_code != 200:
+        kind = "secret" if key.startswith("sb_secret_") else \
+            "publishable" if key.startswith("sb_publishable_") else "other"
+        raise RuntimeError(
+            f"Supabase alerts fetch failed: HTTP {r.status_code} "
+            f"(key type: {kind}) body: {r.text[:300]}")
     return r.json()
 
 
