@@ -422,32 +422,86 @@ def clean_tts_text(text: str) -> str:
     return t.strip()
 
 
-def elevenlabs_audio(text: str, out_path: str) -> bool:
-    """Natural voice via ElevenLabs if key set; False -> use gTTS."""
+# Per-language ElevenLabs premade voices: a different, clear speaker for
+# each language so farmers can tell languages apart by voice. Honest note:
+# these are English-native premade voices; the multilingual model makes
+# them speak Urdu/Punjabi/Hindi, so a slight accent is possible. Override
+# any one with ELEVENLABS_VOICE_URDU / _PUNJABI / _HINDI / _ENGLISH /
+# _ROMAN_URDU in Streamlit Secrets.
+VOICE_BY_LANGUAGE = {
+    "Urdu": "pNInz6obpgDQGcFmaJgB",        # Adam - deep, clear male
+    "Punjabi": "TxGEqnHWrfWFTfGW9XjX",     # Josh - young, clear male
+    "Hindi": "onwK4e9ZLuTAKqWW03F9",       # Daniel - deep, clear male
+    "English": "JBFqnCBsd6RMkjVDRZzb",     # George - warm male
+    "Roman Urdu": "TX3LPaxmHKxFdv7VOQHJ",  # Liam - energetic, clear male
+}
+
+# ISO codes for ElevenLabs language enforcement. Roman Urdu text is Urdu
+# written in Latin letters, so it uses the Urdu code.
+LANGUAGE_CODE_BY_LANGUAGE = {
+    "Urdu": "ur", "Punjabi": "pa", "Hindi": "hi",
+    "English": "en", "Roman Urdu": "ur",
+}
+
+
+def _voice_language_key(language: str = None, text: str = "") -> str:
+    """Normalise a language name to a VOICE_BY_LANGUAGE key."""
+    lang = (language or detect_language(text)).lower()
+    if "roman" in lang:
+        return "Roman Urdu"
+    if "punjabi" in lang:
+        return "Punjabi"
+    if "hindi" in lang:
+        return "Hindi"
+    if "urdu" in lang:
+        return "Urdu"
+    return "English"
+
+
+def elevenlabs_audio(text: str, out_path: str, language: str = None) -> bool:
+    """Natural voice via ElevenLabs if key set; False -> use gTTS.
+
+    Voice is chosen per language. Model eleven_v3 is tried first because
+    it is the ElevenLabs model that actually supports Urdu and Punjabi
+    (eleven_multilingual_v2 covers Hindi/English but NOT Urdu/Punjabi,
+    which made those answers unclear) and accepts language_code.
+    If v3 is unavailable on the account, falls back to multilingual_v2
+    without language_code (unsupported there).
+    """
     key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     text = clean_tts_text(text)
     if not key or not text:
         return False
-    voice = os.environ.get("ELEVENLABS_VOICE_ID",
-                           "JBFqnCBsd6RMkjVDRZzb")  # George, warm male
-    try:
-        r = requests.post(
-            f"https://api.elevenlabs.io/v1/text-to-speech/{voice}",
-            headers={"xi-api-key": key, "Content-Type": "application/json"},
-            json={"text": text[:800],
-                  "model_id": "eleven_multilingual_v2",
-                  "voice_settings": {"stability": 0.5,
-                                     "similarity_boost": 0.75,
-                                     "style": 0,
-                                     "use_speaker_boost": True}},
-            timeout=60)
-        if r.status_code == 200 and len(r.content) > 1000:
-            with open(out_path, "wb") as f:
-                f.write(r.content)
-            return True
-        globals()["ELEVENLABS_LAST_ERROR"] = f"HTTP {r.status_code}"
-    except Exception as e:
-        globals()["ELEVENLABS_LAST_ERROR"] = str(e)
+    lang_key = _voice_language_key(language, text)
+    voice = (os.environ.get(
+        "ELEVENLABS_VOICE_" + lang_key.upper().replace(" ", "_"), "").strip()
+        or VOICE_BY_LANGUAGE[lang_key])
+    settings = {"stability": 0.5, "similarity_boost": 0.75,
+                "style": 0, "use_speaker_boost": True}
+    attempts = [
+        {"text": text[:800], "model_id": "eleven_v3",
+         "language_code": LANGUAGE_CODE_BY_LANGUAGE[lang_key],
+         "voice_settings": settings},
+        {"text": text[:800], "model_id": "eleven_multilingual_v2",
+         "voice_settings": settings},
+    ]
+    for payload in attempts:
+        try:
+            r = requests.post(
+                f"https://api.elevenlabs.io/v1/text-to-speech/{voice}",
+                headers={"xi-api-key": key,
+                         "Content-Type": "application/json"},
+                json=payload, timeout=60)
+            if r.status_code == 200 and len(r.content) > 1000:
+                with open(out_path, "wb") as f:
+                    f.write(r.content)
+                globals()["ELEVENLABS_LAST_VOICE"] = f"{lang_key} ({voice})"
+                globals()["ELEVENLABS_LAST_MODEL"] = payload["model_id"]
+                return True
+            globals()["ELEVENLABS_LAST_ERROR"] = (
+                f"{payload['model_id']} HTTP {r.status_code}")
+        except Exception as e:
+            globals()["ELEVENLABS_LAST_ERROR"] = str(e)
     return False
 
 
@@ -458,7 +512,7 @@ def speak_text_file(text: str, out_path: str, language: str = None) -> str:
     from the text itself. gTTS code: Urdu/Roman Urdu -> ur, Hindi -> hi,
     Punjabi -> pa, English -> en.
     """
-    if elevenlabs_audio(text, out_path):
+    if elevenlabs_audio(text, out_path, language=language):
         return "elevenlabs"
     from gtts import gTTS
     lang = _gtts_lang(language or detect_language(text))

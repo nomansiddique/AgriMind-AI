@@ -19,7 +19,10 @@ from agrimind_core import (CROP_GUIDES, MANDI_CITIES, crop_guide,
                            detect_language, transcribe_audio)
 
 for _k in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GEMINI_API_KEY",
-           "ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID"):
+           "ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID",
+           "ELEVENLABS_VOICE_URDU", "ELEVENLABS_VOICE_PUNJABI",
+           "ELEVENLABS_VOICE_HINDI", "ELEVENLABS_VOICE_ENGLISH",
+           "ELEVENLABS_VOICE_ROMAN_URDU"):
     try:
         if _k in st.secrets:
             os.environ[_k] = st.secrets[_k]
