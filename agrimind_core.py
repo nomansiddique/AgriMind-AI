@@ -14,7 +14,12 @@ import requests
 
 def analyse_leaf_image(image: Image.Image) -> dict:
     """Estimate Healthy / Yellow Rust / Brown Rust from leaf colours."""
-    img = image.convert("RGB").resize((220, 220))
+    try:
+        img = image.convert("RGB").resize((220, 220))
+    except Exception:
+        return {"label": "Photo clear nahi", "confidence": 0,
+                "green": 0, "yellow": 0, "brown": 0,
+                "advice": "Photo khul nahi saki. Leaf ki clear photo dobara lo."}
     pixels = list(img.getdata())
     green = yellow = brown = total = 0
     for r, g, b in pixels:
@@ -54,42 +59,83 @@ def analyse_leaf_image(image: Image.Image) -> dict:
 
 
 def get_weather(city: str) -> dict:
-    """Free Open-Meteo weather, no API key needed."""
-    geo = requests.get("https://geocoding-api.open-meteo.com/v1/search",
-                       params={"name": city, "count": 5, "countryCode": "PK"},
-                       timeout=15).json()
-    if not geo.get("results"):
+    """Free Open-Meteo weather, no API key needed.
+
+    Never raises KeyError/TypeError on odd API payloads (null rain
+    probabilities, missing fields): falls back to MET Norway, and if
+    that also fails raises a friendly ValueError callers already catch.
+    """
+    city = str(city or "").strip()
+    if not city:
+        raise ValueError("City ka naam likho, maslan Lahore, Multan, Faisalabad.")
+    try:
+        geo = requests.get("https://geocoding-api.open-meteo.com/v1/search",
+                           params={"name": city, "count": 5, "countryCode": "PK"},
+                           timeout=15).json()
+    except Exception:
+        raise ValueError("Weather service se connect nahi ho saka. "
+                         "Internet check karke dobara try karo.")
+    results = [r for r in (geo.get("results") or [])
+               if isinstance(r, dict) and r.get("name")
+               and r.get("latitude") is not None
+               and r.get("longitude") is not None] \
+        if isinstance(geo, dict) else []
+    if not results:
         raise ValueError("City nahi mila. Spelling check karo, maslan Lahore, Multan, Faisalabad.")
     # Prefer an exact name match: searching "Bahawalnagar" otherwise
     # returns Bahawalpur first.
-    place = next((r for r in geo["results"]
-                  if r["name"].lower() == city.strip().lower()),
-                 geo["results"][0])
-    data = requests.get("https://api.open-meteo.com/v1/forecast", params={
-        "latitude": place["latitude"], "longitude": place["longitude"],
-        "current": "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m",
-        "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-        "forecast_days": 3, "timezone": "Asia/Karachi"}, timeout=15).json()
-    if "current" not in data:
+    place = next((r for r in results
+                  if r["name"].lower() == city.lower()), results[0])
+    try:
+        data = requests.get("https://api.open-meteo.com/v1/forecast", params={
+            "latitude": place["latitude"], "longitude": place["longitude"],
+            "current": "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m",
+            "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+            "forecast_days": 3, "timezone": "Asia/Karachi"}, timeout=15).json()
+    except Exception:
+        data = {}
+    cur = data.get("current") if isinstance(data, dict) else None
+    daily = data.get("daily") if isinstance(data, dict) else None
+    if not isinstance(cur, dict) or not isinstance(daily, dict) \
+            or cur.get("temperature_2m") is None:
         # Open-Meteo kabhi daily limit par error deta hai; backup source.
-        return _weather_fallback(city, place)
-    cur, daily = data["current"], data["daily"]
+        try:
+            return _weather_fallback(city, place)
+        except Exception:
+            raise ValueError("Weather abhi load nahi ho saka. "
+                             "Thodi dair baad dobara try karo.")
+    def _nums(key):
+        return [v for v in (daily.get(key) or []) if isinstance(v, (int, float))]
+    rain_probs = _nums("precipitation_probability_max")
+    tmaxs = _nums("temperature_2m_max")
+    humidity = cur.get("relative_humidity_2m") or 0
     warnings = []
-    if max(daily["precipitation_probability_max"]) >= 60:
+    if rain_probs and max(rain_probs) >= 60:
         warnings.append("🌧️ High rain chance in the next 3 days. Avoid spraying/fertilizer before rain.")
-    if cur["relative_humidity_2m"] >= 75:
+    if humidity >= 75:
         warnings.append("💧 High humidity. Wheat rust risk may increase — check the leaves.")
-    if max(daily["temperature_2m_max"]) >= 38:
+    if tmaxs and max(tmaxs) >= 38:
         warnings.append("☀️ High heat expected. Irrigate in the morning or evening.")
     if not warnings:
         warnings.append("✅ No major weather warning for the next 3 days.")
+    times = daily.get("time") or []
+    days = []
+    for i in range(min(3, len(times))):
+        def _at(key, default=0):
+            vals = daily.get(key) or []
+            v = vals[i] if i < len(vals) else default
+            return v if isinstance(v, (int, float)) else default
+        days.append((times[i], _at("temperature_2m_max"),
+                     _at("temperature_2m_min"),
+                     _at("precipitation_probability_max")))
+    if not days:
+        days = [("Today", cur["temperature_2m"], cur["temperature_2m"],
+                 rain_probs[0] if rain_probs else 0)]
     return {"place": f'{place["name"]}, {place.get("admin1", "Pakistan")}',
-            "temp": cur["temperature_2m"], "humidity": cur["relative_humidity_2m"],
-            "rain_now": cur["precipitation"], "wind": cur["wind_speed_10m"],
-            "days": list(zip(daily["time"], daily["temperature_2m_max"],
-                             daily["temperature_2m_min"],
-                             daily["precipitation_probability_max"])),
-            "warnings": warnings}
+            "temp": cur["temperature_2m"], "humidity": humidity,
+            "rain_now": cur.get("precipitation") or 0,
+            "wind": cur.get("wind_speed_10m") or 0,
+            "days": days, "warnings": warnings}
 
 def _weather_fallback(city: str, place: dict) -> dict:
     """Backup weather source: MET Norway (free, no API key).
@@ -103,7 +149,10 @@ def _weather_fallback(city: str, place: dict) -> dict:
         params={"lat": place["latitude"], "lon": place["longitude"]},
         headers={"User-Agent": "AgriMindAI/1.0 github.com/nomansiddique/AgriMind-AI"},
         timeout=20).json()
-    series = d["properties"]["timeseries"]
+    series = ((d.get("properties") or {}).get("timeseries") or []) \
+        if isinstance(d, dict) else []
+    if not series:
+        raise ValueError("Backup weather bhi nahi mila.")
     cur = series[0]["data"]["instant"]["details"]
     pkt = timezone(timedelta(hours=5))
     by_day = {}
@@ -112,19 +161,24 @@ def _weather_fallback(city: str, place: dict) -> dict:
             entry["time"].replace("Z", "+00:00")).astimezone(pkt)
         day = by_day.setdefault(local.date().isoformat(),
                                 {"temps": [], "rain": 0.0})
-        day["temps"].append(entry["data"]["instant"]["details"]["air_temperature"])
+        _temp = (entry.get("data", {}).get("instant", {})
+                 .get("details", {}).get("air_temperature"))
+        if isinstance(_temp, (int, float)):
+            day["temps"].append(_temp)
         nxt = entry["data"].get("next_6_hours", {}).get("details", {})
         day["rain"] = max(day["rain"], nxt.get("precipitation_amount", 0.0))
     days = []
-    for date in sorted(by_day)[:3]:
+    for date in [d for d in sorted(by_day) if by_day[d]["temps"]][:3]:
         info = by_day[date]
         chance = (5 if info["rain"] == 0 else 30 if info["rain"] < 1
                   else 60 if info["rain"] < 5 else 85)
         days.append((date, max(info["temps"]), min(info["temps"]), chance))
+    if not days:
+        raise ValueError("Backup weather bhi nahi mila.")
     warnings = []
     if max(day[3] for day in days) >= 60:
         warnings.append("🌧️ High rain chance in the next 3 days. Avoid spraying/fertilizer before rain.")
-    if cur["relative_humidity"] >= 75:
+    if (cur.get("relative_humidity") or 0) >= 75:
         warnings.append("💧 High humidity. Wheat rust risk may increase — check the leaves.")
     if max(day[1] for day in days) >= 38:
         warnings.append("☀️ High heat expected. Irrigate in the morning or evening.")
@@ -133,9 +187,10 @@ def _weather_fallback(city: str, place: dict) -> dict:
     rain_now = series[0]["data"].get("next_1_hours", {}).get(
         "details", {}).get("precipitation_amount", 0.0)
     return {"place": f'{place["name"]}, {place.get("admin1", "Pakistan")}',
-            "temp": cur["air_temperature"],
-            "humidity": round(cur["relative_humidity"]),
-            "rain_now": rain_now, "wind": round(cur["wind_speed"] * 3.6, 1),
+            "temp": cur.get("air_temperature", days[0][1]),
+            "humidity": round(cur.get("relative_humidity") or 0),
+            "rain_now": rain_now,
+            "wind": round((cur.get("wind_speed") or 0) * 3.6, 1),
             "days": days, "warnings": warnings}
 
 def _spray_from_weather(w: dict) -> dict:
@@ -327,7 +382,7 @@ ANSWERS_ENGLISH = [
 
 
 def _topic(question: str):
-    q = question.lower().strip()
+    q = str(question or "").lower().strip()
     for keys, roman, urdu in ANSWERS:
         if any(k in q for k in keys):
             return roman, urdu
@@ -341,8 +396,8 @@ def chatbot_answer(question: str, language: str = None) -> str:
     clear; English gets the English answer; other languages keep the
     Roman Urdu answer.
     """
-    lang = (language or "").lower()
-    q = question.lower().strip()
+    lang = str(language or "").lower()
+    q = str(question or "").lower().strip()
     for i, (keys, roman, urdu) in enumerate(ANSWERS):
         if any(k in q for k in keys):
             if "punjabi" in lang:
@@ -378,7 +433,8 @@ def chatbot_answer_urdu(question: str) -> str:
 
 
 def fertilizer_estimate(acres: float, soil: str) -> dict:
-    factor = {"Kamzor": 1.15, "Darmiyani": 1.0, "Achi": 0.85}[soil]
+    factor = {"Kamzor": 1.15, "Darmiyani": 1.0, "Achi": 0.85}.get(
+        str(soil or "").split(" ")[0], 1.0)
     return {"dap_bags": round(acres * 1.0 * factor, 1),
             "urea_bags": round(acres * 2.0 * factor, 1),
             "note": ("Ye sirf aam estimate hai: DAP sowing par, urea 2 barabar hisso mein "
@@ -387,10 +443,11 @@ def fertilizer_estimate(acres: float, soil: str) -> dict:
 
 
 def profit_estimate(acres, yield_maund_per_acre, price_per_maund, costs: dict) -> dict:
-    revenue = acres * yield_maund_per_acre * price_per_maund
-    total_cost = sum(costs.values())
+    acres = float(acres or 0)
+    revenue = acres * float(yield_maund_per_acre or 0) * float(price_per_maund or 0)
+    total_cost = sum(float(v or 0) for v in (costs or {}).values())
     profit = revenue - total_cost
-    breakeven = total_cost / (acres * price_per_maund) if acres and price_per_maund else 0
+    breakeven = total_cost / (acres * float(price_per_maund or 0)) if acres and price_per_maund else 0
     return {"revenue": revenue, "total_cost": total_cost, "profit": profit,
             "profit_per_acre": profit / acres if acres else 0,
             "breakeven_yield": round(breakeven, 1)}
@@ -435,7 +492,9 @@ def transcribe_audio(audio_path: str) -> str:
     for _lang in ("ur-PK", "en-US", "hi-IN", "pa-IN"):
         try:
             return recognizer.recognize_google(audio, language=_lang)
-        except sr.UnknownValueError:
+        except Exception:
+            # UnknownValueError (samajh nahi aayi) ya RequestError
+            # (service/internet masla): agli language try karo.
             continue
     raise ValueError("Awaz samajh nahi aayi, dobara bol kar dekho.")
 
@@ -599,7 +658,7 @@ def elevenlabs_audio(text: str, out_path: str, language: str = None) -> bool:
                 f"https://api.elevenlabs.io/v1/text-to-speech/{voice}",
                 headers={"xi-api-key": key,
                          "Content-Type": "application/json"},
-                json=payload, timeout=60)
+                json=payload, timeout=25)
             if r.status_code == 200 and len(r.content) > 1000:
                 with open(out_path, "wb") as f:
                     f.write(r.content)
@@ -622,15 +681,23 @@ def speak_text_file(text: str, out_path: str, language: str = None) -> str:
     """
     if elevenlabs_audio(text, out_path, language=language):
         return "elevenlabs"
-    from gtts import gTTS
-    lang = _gtts_lang(language or detect_language(text))
-    if lang == "pa" and re.search(r"[\u0600-\u06FF]", text):
-        # gTTS "pa" expects Gurmukhi script; Shahmukhi text is read
-        # clearly with the Urdu voice instead. (ElevenLabs above uses
-        # language_code "pa" for Punjabi, which is the primary path.)
-        lang = "ur"
-    gTTS(text=clean_tts_text(text)[:500], lang=lang).save(out_path)
-    return "gtts"
+    spoken = clean_tts_text(text)[:500]
+    if not spoken:
+        return "none"
+    try:
+        from gtts import gTTS
+        lang = _gtts_lang(language or detect_language(text))
+        if lang == "pa" and re.search(r"[\u0600-\u06FF]", text):
+            # gTTS "pa" expects Gurmukhi script; Shahmukhi text is read
+            # clearly with the Urdu voice instead. (ElevenLabs above uses
+            # language_code "pa" for Punjabi, which is the primary path.)
+            lang = "ur"
+        gTTS(text=spoken, lang=lang).save(out_path)
+        return "gtts"
+    except Exception:
+        # Voice fail ho jaye to bhi text jawab screen par hai;
+        # caller audio file ki maujoodgi check karke hi chalaye.
+        return "none"
 
 
 def answer_audio_file(question: str, out_path: str) -> str:
@@ -658,8 +725,12 @@ def get_mandi_rate(city: str = "Lahore") -> dict:
     import re
     slug = MANDI_CITIES.get(city, city.strip().lower().replace(" ", "-"))
     url = f"https://www.kisankapakistan.com.pk/prices/{slug}"
-    html = requests.get(url, timeout=20,
-                        headers={"User-Agent": "Mozilla/5.0 AgriMindAI"}).text
+    try:
+        html = requests.get(url, timeout=20,
+                            headers={"User-Agent": "Mozilla/5.0 AgriMindAI"}).text
+    except Exception:
+        raise ValueError("Mandi rate abhi load nahi ho saka. Internet "
+                         "check karo, ya rate khud likh do.")
     text = re.sub(r"<[^>]+>", " ", html)  # strip tags/comments
     text = re.sub(r"\s+", " ", text)
     price = re.search(r"Rs\s*([\d,]+)\s*/\s*40\s*KG", text)
@@ -685,9 +756,9 @@ def save_feedback(tool: str, input_text: str, result: str, correct: bool,
     import json
     import os
     from datetime import datetime, timezone
-    record = {"tool": tool, "input_text": input_text[:1000],
-              "result": result[:1000], "correct": bool(correct),
-              "correct_label": correct_label, "city": city,
+    record = {"tool": str(tool or ""), "input_text": str(input_text or "")[:1000],
+              "result": str(result or "")[:1000], "correct": bool(correct),
+              "correct_label": str(correct_label or ""), "city": str(city or ""),
               "created_at": datetime.now(timezone.utc).isoformat()}
     # Project URL secret nahi hota, is liye default code mein hai.
     # SUPABASE_URL secret sirf tab chahiye jab project badalna ho.
@@ -715,8 +786,12 @@ def save_feedback(tool: str, input_text: str, result: str, correct: bool,
             fail = "Supabase se connect nahi ho saka"
     else:
         fail = ""
-    with open("feedback_log.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    try:
+        with open("feedback_log.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except Exception:
+        return ("⚠️ Feedback abhi save nahi ho saka. Internet check "
+                "karke dobara try karo.")
     if fail:
         return (f"⚠️ {fail}. Feedback local file mein save kar liya hai, "
                 "lekin Supabase mein NAHI gaya. Secrets (SUPABASE_URL / "
@@ -1175,7 +1250,7 @@ def harvest_risk(city: str, harvest_date) -> dict:
     from datetime import date as _date
     w = get_weather(city)
     days_left = (harvest_date - _date.today()).days
-    rain_chance = max(d[3] for d in w["days"][:2])
+    rain_chance = max((d[3] for d in (w.get("days") or [])[:2]), default=0)
     near = 0 <= days_left <= 15
     if near and rain_chance >= 60:
         level, msg = "high", (f"⚠️ Rain chance {rain_chance}% in the next 2 days and harvest is "
@@ -1219,20 +1294,29 @@ def _gemini_call(parts, system="", models=None):
         body["systemInstruction"] = {"parts": [{"text": system}]}
     _errors = []
     for model in (models or GEMINI_CHAT_MODELS):
-        for _try in range(3):
+        for _try in range(2):
             try:
                 r = requests.post(
                     "https://generativelanguage.googleapis.com/v1beta/"
                     f"models/{model}:generateContent",
                     headers={"x-goog-api-key": key,
                              "Content-Type": "application/json"},
-                    json=body, timeout=90)
+                    json=body, timeout=30)
                 if r.status_code == 200:
-                    globals()["GEMINI_LAST_ERROR"] = ""
-                    return (r.json()["candidates"][0]["content"]["parts"][0]
-                            ["text"].strip())
-                if r.status_code in (429, 500, 503) and _try < 2:
-                    _time.sleep(4 * (_try + 1))
+                    _cands = (r.json() or {}).get("candidates") or []
+                    _parts = ((_cands[0].get("content") or {}).get("parts")
+                              or []) if _cands else []
+                    _text = "".join(p.get("text", "") for p in _parts
+                                    if isinstance(p, dict)).strip()
+                    if _text:
+                        globals()["GEMINI_LAST_ERROR"] = ""
+                        return _text
+                    _errors.append(f"{model}: empty reply")
+                    break
+                # 429 = quota khatam: isi model par dobara try karne se
+                # sirf waqt zaya hota hai (demo hang), seedha agla model.
+                if r.status_code in (500, 503) and _try < 1:
+                    _time.sleep(2)
                     continue
                 _errors.append(f"{model}: HTTP {r.status_code}")
                 break
@@ -1294,22 +1378,40 @@ MODELS = {
     "Maize": ("agrimind_maize_model.keras", MAIZE_LABELS),
 }
 _models = {}
+_models_failed = set()
 
 def model_predict(image, crop="Wheat"):
-    """Predict with the trained model for crop. Dict or None if unavailable."""
+    """Predict with the trained model for crop. Dict or None if unavailable.
+
+    Model file is resolved next to this file (not the process cwd), and
+    a failed load is remembered so every photo does not retry a slow
+    TensorFlow load during a demo.
+    """
     try:
         import numpy as np
         path, labels = MODELS.get(crop, MODELS["Wheat"])
+        if crop in _models_failed:
+            return None
         if crop not in _models:
+            full = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                path)
+            if not os.path.exists(full):
+                _models_failed.add(crop)
+                return None
             import tensorflow as tf
-            _models[crop] = tf.keras.models.load_model(path)
+            _models[crop] = tf.keras.models.load_model(full)
         img = image.convert("RGB").resize((224, 224))
         arr = np.expand_dims(np.array(img, dtype="float32"), 0)
         probs = _models[crop].predict(arr, verbose=0)[0]
-        i = int(probs.argmax())
+        n = min(len(labels), len(probs))
+        if n == 0:
+            return None
+        i = int(probs[:n].argmax())
         return {"label": labels[i],
                 "confidence": round(float(probs[i]) * 100),
                 "probs": {labels[j]: round(float(probs[j]) * 100)
-                          for j in range(len(labels))}}
+                          for j in range(n)}}
     except Exception:
+        if crop not in _models:
+            _models_failed.add(crop)
         return None

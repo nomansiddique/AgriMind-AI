@@ -363,6 +363,7 @@ TR = {
  "upload_tab": {"en":"🖼️ Upload photo","ur":"🖼️ تصویر اپ لوڈ کریں","pa_pk":"🖼️ تصویر اپ لوڈ کرو","hi":"🖼️ तस्वीर अपलोड करें","pa":"🖼️ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ"},
  "camera_tab": {"en":"📷 Camera scan","ur":"📷 کیمرہ اسکین","pa_pk":"📷 کیمرہ سکین","hi":"📷 कैमरा स्कैन","pa":"📷 ਕੈਮਰਾ ਸਕੈਨ"},
  "choose_photo": {"en":"Choose a leaf photo","ur":"پتے کی تصویر منتخب کریں","pa_pk":"پتے دی تصویر چنو","hi":"पत्ते की तस्वीर चुनें","pa":"ਪੱਤੇ ਦੀ ਤਸਵੀਰ ਚੁਣੋ"},
+ "photo_fail": {"en":"Photo could not be opened. Try another clear photo.","ur":"تصویر نہیں کھل سکی۔ کوئی اور واضح تصویر آزمائیں۔","pa_pk":"تصویر نہیں کھل سکی۔ کوئی ہور صاف تصویر آزماؤ۔","hi":"फोटो नहीं खुल सकी। कोई और साफ़ फोटो आज़माएं।","pa":"ਫੋਟੋ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਕੋਈ ਹੋਰ ਸਾਫ਼ ਫੋਟੋ ਅਜ਼ਮਾਓ।"},
  "scan_camera": {"en":"Scan a leaf with your camera","ur":"کیمرے سے پتا اسکین کریں","pa_pk":"کیمرے نال پتہ سکین کرو","hi":"कैमरे से पत्ता स्कैन करें","pa":"ਕੈਮਰੇ ਨਾਲ ਪੱਤਾ ਸਕੈਨ ਕਰੋ"},
  "your_photo": {"en":"Your leaf photo","ur":"آپ کے پتے کی تصویر","pa_pk":"تہاڈے پتے دی تصویر","hi":"आपके पत्ते की तस्वीर","pa":"ਤੁਹਾਡੇ ਪੱਤੇ ਦੀ ਤਸਵੀਰ"},
  "analyze": {"en":"🔍 Analyze Image","ur":"🔍 تصویر جانچیں","pa_pk":"🔍 تصویر جانچو","hi":"🔍 तस्वीर जांचें","pa":"🔍 ਤਸਵੀਰ ਜਾਂਚੋ"},
@@ -505,11 +506,17 @@ def lang_code():
 def t(key, **kw):
     code = lang_code()
     text = TR.get(key, {}).get(code) or TR.get(key, {}).get("en", key)
-    return text.format(**kw) if kw else text
+    if not kw:
+        return text
+    try:
+        return text.format(**kw)
+    except Exception:
+        return text
 
 
 with st.sidebar:
-    st.image("logo.png", width=90)
+    if os.path.exists("logo.png"):
+        st.image("logo.png", width=90)
     st.markdown("## AgriMind AI")
     st.caption(t("tagline"))
     lang = st.selectbox("🌐 Language / زبان", list(LANG_LABELS),
@@ -554,7 +561,8 @@ if page == "🏠 Dashboard":
         c1, c2, c3, c4 = st.columns(4)
         c1.metric(t("temperature"), f"{w['temp']}°C", w["place"])
         c2.metric(t("humidity"), f"{w['humidity']}%")
-        c3.metric(t("rain_chance"), f"{w['days'][0][3]}%")
+        c3.metric(t("rain_chance"),
+                  f"{w['days'][0][3]}%" if w.get("days") else "—")
         c4.metric(t("wind"), f"{w['wind']} km/h")
         for warn in w["warnings"]:
             st.info(warn)
@@ -632,9 +640,11 @@ elif page == "🤖 AI Assistant":
                 out = os.path.join(tempfile.gettempdir(),
                                    f"agrimind_answer_{uuid.uuid4().hex}.mp3")
                 _src = speak_text_file(answer, out, language=_lang_name)
-                st.audio(out)
-                st.caption(t("voice_eleven") if _src == "elevenlabs"
-                           else t("voice_backup"))
+                if _src != "none" and os.path.exists(out) \
+                        and os.path.getsize(out) > 0:
+                    st.audio(out)
+                    st.caption(t("voice_eleven") if _src == "elevenlabs"
+                               else t("voice_backup"))
                 st.session_state["last_voice_hash"] = _audio_hash
                 st.session_state["last_qa"] = (heard, answer)
             except Exception as e:
@@ -676,8 +686,16 @@ elif page == "📷 Crop Disease Detection":
     with _tab2:
         cam = st.camera_input(t("scan_camera"))
     up = cam or up
+    img = None
     if up is not None:
-        img = Image.open(up)
+        try:
+            img = Image.open(up)
+            img.load()
+            img = img.convert("RGB")
+        except Exception:
+            img = None
+            st.error(t("photo_fail"))
+    if img is not None:
         st.image(img, caption=t("your_photo"), width=360)
         if st.button(t("analyze")):
             import time as _time
@@ -762,14 +780,14 @@ elif page == "🌱 Crop Guide":
     st.write(t("crop_guide_intro"))
     crop = st.selectbox(t("select_crop"), list(CROP_GUIDES))
     g = crop_guide(crop, lang_code())
-    steps = [(t("step_season"), g["season"]),
-             (t("step_land"), g["land_prep"]),
-             (t("step_seed"), g["seed"]),
-             (t("step_sowing"), g["sowing"]),
-             (t("step_water"), g["first_water"]),
-             (t("step_fertilizer"), g["fertilizer"]),
-             (t("step_care"), g["care"]),
-             (t("step_harvest"), g["harvest"])]
+    steps = [(t("step_season"), g.get("season", "")),
+             (t("step_land"), g.get("land_prep", "")),
+             (t("step_seed"), g.get("seed", "")),
+             (t("step_sowing"), g.get("sowing", "")),
+             (t("step_water"), g.get("first_water", "")),
+             (t("step_fertilizer"), g.get("fertilizer", "")),
+             (t("step_care"), g.get("care", "")),
+             (t("step_harvest"), g.get("harvest", ""))]
     for title, text in steps:
         with st.expander(title, expanded=True):
             st.write(text)
@@ -941,7 +959,8 @@ div[data-testid="stPopover"] button p { color: transparent !important; }
 </style>
 """, unsafe_allow_html=True)
 with st.popover("🌱", help=t("chat_help")):
-    st.image("kisan_dost.png", width=110)
+    if os.path.exists("kisan_dost.png"):
+        st.image("kisan_dost.png", width=110)
     st.markdown(t("float_greeting"))
     st.caption(t("float_caption"))
     if "float_chat" not in st.session_state:
@@ -955,7 +974,7 @@ with st.popover("🌱", help=t("chat_help")):
                       if "Pakistan" in lang else
                       lang.split(" ")[-1].strip("()") if "(" in lang else lang)
         with st.spinner(t("thinking")):
-            _fa = gemini_answer(_fq, _lang_name) or chatbot_answer(_fq)
+            _fa = gemini_answer(_fq, _lang_name) or chatbot_answer(_fq, _lang_name)
         st.session_state["float_chat"] += [("user", _fq),
                                            ("assistant", _fa)]
         st.rerun()
