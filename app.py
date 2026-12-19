@@ -339,7 +339,7 @@ TR = {
  "chat_placeholder": {"en":"Ask a farming question (English / Urdu)…","ur":"زرعی سوال پوچھیں…","pa_pk":"کھیتی دا سوال پچھو…","hi":"खेती का प्रश्न पूछें…","pa":"ਖੇਤੀ ਦਾ ਸਵਾਲ ਪੁੱਛੋ…"},
  "thinking": {"en":"🌱 Kisan Dost is thinking…","ur":"🌱 کسان دوست سوچ رہا ہے…","pa_pk":"🌱 کسان دوست سوچ رہیا اے…","hi":"🌱 किसान दोस्त सोच रहा है…","pa":"🌱 ਕਿਸਾਨ ਦੋਸਤ ਸੋਚ ਰਿਹਾ ਹੈ…"},
  "answered_gemini": {"en":"🤖 Answered by Gemini AI","ur":"🤖 جواب جیمنی اے آئی نے دیا","pa_pk":"🤖 جواب جیمنی اے آئی نے دتا","hi":"🤖 जवाब Gemini AI ने दिया","pa":"🤖 ਜਵਾਬ Gemini AI ਨੇ ਦਿੱਤਾ"},
- "backup": {"en":"📚 Built-in backup — Gemini error: ","ur":"📚 بلٹ اِن بیک اپ — جیمنی خرابی: ","pa_pk":"📚 بلٹ اِن بیک اپ — جیمنی خرابی: ","hi":"📚 बिल्ट-इन बैकअप — Gemini त्रुटि: ","pa":"📚 ਬਿਲਟ-ਇਨ ਬੈਕਅੱਪ — Gemini ਗਲਤੀ: "},
+ "backup": {"en":"📚 Gemini is busy right now — answered by built-in backup","ur":"📚 جیمنی اس وقت مصروف ہے — جواب بلٹ اِن بیک اپ نے دیا","pa_pk":"📚 جیمنی ایس ویلے مصروف اے — جواب بلٹ اِن بیک اپ نے دتا","hi":"📚 Gemini अभी व्यस्त है — जवाब बिल्ट-इन बैकअप ने दिया","pa":"📚 Gemini ਹੁਣੇ ਰੁੱਝਿਆ ਹੈ — ਜਵਾਬ ਬਿਲਟ-ਇਨ ਬੈਕਅੱਪ ਨੇ ਦਿੱਤਾ"},
  "voice_heading": {"en":"🎙️ Ask by voice — Urdu / English / Punjabi / Hindi","ur":"🎙️ آواز سے پوچھیں — اردو / انگریزی / پنجابی / ہندی","pa_pk":"🎙️ آواز نال پچھو — اردو / انگریزی / پنجابی / ہندی","hi":"🎙️ आवाज़ से पूछें — उर्दू / अंग्रेज़ी / पंजाबी / हिंदी","pa":"🎙️ ਆਵਾਜ਼ ਨਾਲ ਪੁੱਛੋ — ਉਰਦੂ / ਅੰਗਰੇਜ਼ੀ / ਪੰਜਾਬੀ / ਹਿੰਦੀ"},
  "record_q": {"en":"Record your question","ur":"اپنا سوال ریکارڈ کریں","pa_pk":"اپنا سوال ریکارڈ کرو","hi":"अपना प्रश्न रिकॉर्ड करें","pa":"ਆਪਣਾ ਸਵਾਲ ਰਿਕਾਰਡ ਕਰੋ"},
  "send_voice": {"en":"Send voice question","ur":"آواز والا سوال بھیجیں","pa_pk":"آواز والا سوال بھیجو","hi":"आवाज़ वाला प्रश्न भेजें","pa":"ਆਵਾਜ਼ ਵਾਲਾ ਸਵਾਲ ਭੇਜੋ"},
@@ -600,11 +600,10 @@ elif page == "🤖 AI Assistant":
         with st.spinner(t("thinking")):
             _g = gemini_answer(question, _lang_name)
         answer = _g or chatbot_answer(question, _lang_name)
-        import agrimind_core as _core
-        _err = getattr(_core, "GEMINI_LAST_ERROR", "")
+        # Raw Gemini errors (HTTP codes/model names) stay internal in
+        # agrimind_core.GEMINI_LAST_ERROR; farmers only see a friendly note.
         st.session_state["answer_source"] = (
-            t("answered_gemini") if _g else
-            f"{t('backup')}{_err}")
+            t("answered_gemini") if _g else t("backup"))
         st.session_state["chat"] += [("user", question), ("assistant", answer)]
         st.session_state["last_qa"] = (question, answer)
         st.rerun()

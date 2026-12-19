@@ -242,6 +242,12 @@ def irrigation_advice(city: str) -> dict:
 # Each topic: (keywords in Roman Urdu/English + Urdu script,
 # Roman Urdu answer for reading, Urdu-script answer for voice/TTS).
 ANSWERS = [
+    (("improve wheat", "wheat production", "increase yield",
+      "improve yield", "more yield", "yield", "paidawar", "paidavaar",
+      "paidawar barha", "paidawar badha", "پیداوار", "پیداوار بڑھ",
+      "پیداوار ودھ", "ودھاواں"),
+     "Wheat ki paidawar barhane ke liye: 1) certified, rust-resistant beej waqt par boo; 2) soil test ke mutabiq balanced khad do — DAP sowing par, urea 2 hisso mein; 3) khaas stages (tillering, booting, flowering, grain filling) par pani do; 4) jari bootiyan waqt par khatam karo; 5) rust ke liye har hafta patte check karo aur bemaari confirm ho to expert ke mashware se spray karo; 6) fasal pakne par waqt par katai karo.",
+     "گندم کی پیداوار بڑھانے کے لیے: 1) تصدیق شدہ، رسٹ کے خلاف مزاحم بیج وقت پر بوئیں؛ 2) مٹی کے ٹیسٹ کے مطابق متوازن کھاد دیں — ڈی اے پی بوائی پر اور یوریا دو حصوں میں؛ 3) خاص مراحل پر پانی دیں؛ 4) جڑی بوٹیاں وقت پر ختم کریں؛ 5) رسٹ کے لیے ہر ہفتے پتے دیکھیں اور بیماری کی تصدیق ہو تو ماہر کے مشورے سے سپرے کریں؛ 6) فصل پکنے پر وقت پر کٹائی کریں۔"),
     (("makai", "maize", "surakh", "sundi", "مکئی", "سوراخ", "سنڈی"),
      "Makai ke patton mein surakh aksar sundi (fall armyworm) ki wajah se hote hain. Leaf ke darmiyan wali teh (whorl) khol kar dekho, wahan sundi aur us ka gand (frass) mile ga. Zyada nuqsan ho to agriculture expert se confirm karke hi spray karo, andaza se spray na karo.",
      "مکئی کے پتوں میں سوراخ اکثر سنڈی کی وجہ سے ہوتے ہیں۔ پتے کی درمیانی تہہ کھول کر دیکھیں، وہاں سنڈی ملے گی۔ زیادہ نقصان ہو تو ماہر سے تصدیق کے بعد ہی سپرے کریں۔"),
@@ -273,6 +279,7 @@ ANSWERS = [
 # ANSWERS above, so a Punjabi voice question still gets a Punjabi reply
 # when Gemini is unavailable instead of Roman Urdu.
 ANSWERS_PUNJABI_SHAHMUKHI = [
+    "کنک دی پیداوار ودھان لئی: 1) تصدیق شدہ، رسٹ توں بچن والا بیج ویلے تے بوو؛ 2) مٹی دے ٹیسٹ دے مطابق متوازن کھاد دیو — ڈی اے پی بوائی ویلے تے یوریا دو حصیاں وچ؛ 3) خاص مرحلیاں تے پانی دیو؛ 4) جڑی بوٹیاں ویلے تے مکاو؛ 5) رسٹ لئی ہر ہفتے پتے ویکھو تے بیماری دی تصدیق ہووے تے ماہر دے مشورے نال سپرے کرو؛ 6) فصل پکن تے ویلے تے کٹائی کرو۔",
     "مکئی دے پتیاں وچ سوراخ اکثر سنڈی (فال آرمی ورم) دی وجہ توں ہوندے نیں۔ پتے دی وچلی تہہ کھول کے ویکھو، اوتھے سنڈی ملے گی۔ زیادہ نقصان ہووے تے ماہر توں تصدیق کر کے ای سپرے کرو، اندازے نال سپرے نہ کرو۔",
     "رسٹ کنک دی پھپھوندی والی بیماری اے۔ پیلے رسٹ وچ پیلیاں پٹیاں تے بھورے رسٹ وچ بھورے دھبے بندے نیں۔ پتے دی تصویر بیماری چیک وچ ویکھو تے ماہر توں تصدیق کر کے ای سپرے کرو۔",
     "ڈی اے پی بوائی ویلے تے یوریا دو حصیاں وچ دتی جاندی اے۔ پہلا حصہ پہلے پانی نال تے دوجا حصہ دوجے پانی دے نیڑے دیو۔ صحیح مقدار مٹی دے ٹیسٹ تے منحصر اے۔",
@@ -281,6 +288,41 @@ ANSWERS_PUNJABI_SHAHMUKHI = [
     "منافع والے حصے وچ ایکڑ، متوقع پیداوار، فی من قیمت تے سارے خرچے لکھو۔ ایگری مائنڈ کل آمدنی، کل خرچہ تے منافع دس دے گا۔",
     "موسم والے حصے وچ اپنے شہر دا ناں لکھو۔ ایگری مائنڈ درجہ حرارت، نمی، بارش دا امکان تے کھیتی دی تنبیہ دس دے گا۔",
     "پہلاں کیڑے دی پچھان کرو، ہر کیڑے تے سپرے ضروری نئیں۔ پتے دے ہیٹھ ویکھو تے زیادہ نقصان ہووے تے ماہر توں محفوظ دوائی تے مقدار دی تصدیق کرو۔",
+]
+
+
+# English fallback answers, same order as ANSWERS, so an English
+# question still gets an exact English reply when Gemini is busy.
+ANSWERS_ENGLISH = [
+    ("To improve wheat production: 1) sow certified, rust-resistant seed "
+     "on time; 2) use balanced fertilizer based on a soil test — DAP at "
+     "sowing and urea in two splits; 3) irrigate at key stages "
+     "(tillering, booting, flowering and grain filling); 4) control "
+     "weeds early; 5) check leaves weekly for rust and spray only after "
+     "expert confirmation; 6) harvest on time when the crop is ripe."),
+    ("Holes in maize leaves are often caused by fall armyworm. Open the "
+     "leaf whorl and check for the caterpillar and its frass. If damage "
+     "is heavy, confirm with an agriculture expert before spraying."),
+    ("Rust is a fungal wheat disease. Yellow rust makes yellow stripes; "
+     "brown rust makes brown/orange spots. Check a leaf photo in Crop "
+     "Disease Detection and confirm with an expert before spraying."),
+    ("As a general estimate, DAP is applied at sowing and urea in two "
+     "splits. The right quantity depends on a soil test, your land and "
+     "the previous crop. Use the Fertilizer Guide for an estimate."),
+    ("Wheat needs water at key stages: first irrigation usually 20-25 "
+     "days after sowing, then at tillering, booting, flowering and grain "
+     "filling. Decide using rainfall and soil moisture."),
+    ("Use certified, clean, rust-resistant wheat seed. Seed quantity "
+     "depends on variety, sowing time and land; the locally recommended "
+     "variety is best."),
+    ("In Market & Profit, enter acres, expected yield, price per maund "
+     "and all costs. AgriMind will show revenue, total cost, profit and "
+     "break-even yield."),
+    ("Enter your city in Weather Insights. AgriMind shows temperature, "
+     "humidity, rain chance and farming warnings."),
+    ("Identify the pest first; not every pest needs spraying. Check "
+     "under the leaves and, if damage is heavy, confirm a safe pesticide "
+     "and dose with an agriculture expert."),
 ]
 
 
@@ -296,7 +338,8 @@ def chatbot_answer(question: str, language: str = None) -> str:
     """Keyword fallback answer, in the farmer's language when known.
 
     Punjabi (Shahmukhi) and Urdu get script answers so voice/TTS stays
-    clear; other languages keep the Roman Urdu answer.
+    clear; English gets the English answer; other languages keep the
+    Roman Urdu answer.
     """
     lang = (language or "").lower()
     q = question.lower().strip()
@@ -306,15 +349,23 @@ def chatbot_answer(question: str, language: str = None) -> str:
                 return ANSWERS_PUNJABI_SHAHMUKHI[i]
             if lang == "urdu":
                 return urdu
+            if lang == "english":
+                return ANSWERS_ENGLISH[i]
             return roman
+    if lang == "english":
+        return ("I can help with these topics: wheat yield, rust/disease, "
+                "fertilizer (urea/DAP), water, seed, weather, pests and "
+                "profit. For example, ask: 'How can I improve wheat "
+                "production?' or 'When should I apply urea?'")
     if "punjabi" in lang:
         return ("مینو ایہناں موضوعاں تے مدد کر سکدا واں: بیماری، کھاد، پانی، "
                 "بیج، موسم، کیڑے تے منافع۔ مثال دے طور تے پچھو: یوریا کدوں دیواں؟")
     if lang == "urdu":
         return chatbot_answer_urdu(question)
-    return ("Main in topics par madad kar sakta hoon: rust/bemaari, "
-            "khad (urea/DAP), pani, beej, mausam, keeray aur profit. "
-            "Maslan poocho: 'Urea kab doon?' ya 'Yellow rust kya hai?'")
+    return ("Main in topics par madad kar sakta hoon: wheat paidawar, "
+            "rust/bemaari, khad (urea/DAP), pani, beej, mausam, keeray "
+            "aur profit. Maslan poocho: 'Wheat ki paidawar kaise "
+            "barhaoon?' ya 'Urea kab doon?'")
 
 
 def chatbot_answer_urdu(question: str) -> str:
@@ -1140,10 +1191,17 @@ def harvest_risk(city: str, harvest_date) -> dict:
 # ---------------- Gemini AI (optional, key from environment) ----------------
 import base64 as _b64
 
-GEMINI_CHAT_MODELS = ["gemini-3.8-flash-lite", "gemini-2.5-flash-lite",
-                      "gemini-3.8-flash", "gemini-flash-latest"]
+# Verified on the user's key (2026-12-19): gemini-3.8-flash-lite and
+# gemini-2.5-flash-lite returned HTTP 404 (model not found), while
+# gemini-3.8-flash and gemini-flash-latest exist but can hit
+# free-tier quota (HTTP 429).
+# Keep the working models first, then older widely-available fallbacks
+# so a quota-exhausted model does not end the chain.
+GEMINI_CHAT_MODELS = ["gemini-3.8-flash", "gemini-flash-latest",
+                      "gemini-2.0-flash", "gemini-2.0-flash-lite",
+                      "gemini-1.5-flash"]
 GEMINI_VISION_MODELS = ["gemini-3.8-flash", "gemini-flash-latest",
-                        "gemini-3.8-flash-lite"]
+                        "gemini-2.0-flash", "gemini-1.5-flash"]
 GEMINI_MODELS = GEMINI_CHAT_MODELS
 
 
