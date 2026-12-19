@@ -592,7 +592,7 @@ elif page == "🤖 AI Assistant":
                       lang.split(" ")[-1].strip("()") if "(" in lang else lang)
         with st.spinner(t("thinking")):
             _g = gemini_answer(question, _lang_name)
-        answer = _g or chatbot_answer(question)
+        answer = _g or chatbot_answer(question, _lang_name)
         import agrimind_core as _core
         _err = getattr(_core, "GEMINI_LAST_ERROR", "")
         st.session_state["answer_source"] = (
@@ -618,7 +618,8 @@ elif page == "🤖 AI Assistant":
                 # overriding the UI language selection.
                 _lang_name = detect_language(heard)
                 with st.spinner(t("thinking")):
-                    answer = gemini_answer(heard, _lang_name) or chatbot_answer(heard)
+                    answer = (gemini_answer(heard, _lang_name)
+                              or chatbot_answer(heard, _lang_name))
                 st.success(f"{t('voice_heard')} {heard}")
                 st.chat_message("user").write(heard)
                 st.chat_message("assistant").write(answer)
@@ -643,7 +644,8 @@ elif page == "🤖 AI Assistant":
                 st.rerun()
     if "last_qa" in st.session_state:
         _q, _a = st.session_state["last_qa"]
-        if "Main abhi wheat" in _a:
+        if ("Main in topics" in _a or "مینو ایہناں" in _a
+                or "میں ان موضوعات" in _a):
             st.info(t("dont_know"))
             if st.button(t("send_expert"), key="expert_btn"):
                 st.success(save_feedback("expert_question", _q, _a, False))

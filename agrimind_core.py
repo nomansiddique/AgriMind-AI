@@ -243,7 +243,7 @@ def irrigation_advice(city: str) -> dict:
 # Roman Urdu answer for reading, Urdu-script answer for voice/TTS).
 ANSWERS = [
     (("makai", "maize", "surakh", "sundi", "مکئی", "سوراخ", "سنڈی"),
-     "Makai ke patton mein surakh aksar sundi (fall armyworm) ki wajah se hote hain. Leaf ke darmiyan wali teh (whorl) khol kar dekho, wahan sundi aur us ka gand (frass) mile ga. Zyada nuqsan ho to agriculture expert se confirm karke hi spray karo, andaza se spray na karo. Note: AgriMind abhi khaas tor par wheat ke liye hai.",
+     "Makai ke patton mein surakh aksar sundi (fall armyworm) ki wajah se hote hain. Leaf ke darmiyan wali teh (whorl) khol kar dekho, wahan sundi aur us ka gand (frass) mile ga. Zyada nuqsan ho to agriculture expert se confirm karke hi spray karo, andaza se spray na karo.",
      "مکئی کے پتوں میں سوراخ اکثر سنڈی کی وجہ سے ہوتے ہیں۔ پتے کی درمیانی تہہ کھول کر دیکھیں، وہاں سنڈی ملے گی۔ زیادہ نقصان ہو تو ماہر سے تصدیق کے بعد ہی سپرے کریں۔"),
     (("rust", "zang", "peela", "yellow", "brown", "dhabb", "رسٹ", "زنگ", "پیلا", "بیماری"),
      "Rust wheat ki fungal bemaari hai. Yellow rust mein peeli pattiyan aur brown rust mein brown/orange dhabbay bante hain. Photo AgriMind ke Bemaari Check tab mein check karo, phir agriculture expert se confirm karke hi fungicide use karo.",
@@ -269,6 +269,21 @@ ANSWERS = [
 ]
 
 
+# Punjabi (Shahmukhi, Pakistani Punjab) fallback answers, same order as
+# ANSWERS above, so a Punjabi voice question still gets a Punjabi reply
+# when Gemini is unavailable instead of Roman Urdu.
+ANSWERS_PUNJABI_SHAHMUKHI = [
+    "مکئی دے پتیاں وچ سوراخ اکثر سنڈی (فال آرمی ورم) دی وجہ توں ہوندے نیں۔ پتے دی وچلی تہہ کھول کے ویکھو، اوتھے سنڈی ملے گی۔ زیادہ نقصان ہووے تے ماہر توں تصدیق کر کے ای سپرے کرو، اندازے نال سپرے نہ کرو۔",
+    "رسٹ کنک دی پھپھوندی والی بیماری اے۔ پیلے رسٹ وچ پیلیاں پٹیاں تے بھورے رسٹ وچ بھورے دھبے بندے نیں۔ پتے دی تصویر بیماری چیک وچ ویکھو تے ماہر توں تصدیق کر کے ای سپرے کرو۔",
+    "ڈی اے پی بوائی ویلے تے یوریا دو حصیاں وچ دتی جاندی اے۔ پہلا حصہ پہلے پانی نال تے دوجا حصہ دوجے پانی دے نیڑے دیو۔ صحیح مقدار مٹی دے ٹیسٹ تے منحصر اے۔",
+    "کنک نوں خاص مرحلیاں تے پانی چاہیدا اے۔ پہلا پانی عام طور تے بوائی دے ویہہ توں پچی دن بعد دیو، فیر شاخاں نکلن، بالی بنن، پھل آن تے دانہ بھرن دے مرحلے تے پانی دیو۔",
+    "تصدیق شدہ، صاف تے رسٹ توں بچن والا کنک دا بیج ورتو۔ بیج دی مقدار قسم، بوائی دے ویلے تے زمین تے منحصر اے۔",
+    "منافع والے حصے وچ ایکڑ، متوقع پیداوار، فی من قیمت تے سارے خرچے لکھو۔ ایگری مائنڈ کل آمدنی، کل خرچہ تے منافع دس دے گا۔",
+    "موسم والے حصے وچ اپنے شہر دا ناں لکھو۔ ایگری مائنڈ درجہ حرارت، نمی، بارش دا امکان تے کھیتی دی تنبیہ دس دے گا۔",
+    "پہلاں کیڑے دی پچھان کرو، ہر کیڑے تے سپرے ضروری نئیں۔ پتے دے ہیٹھ ویکھو تے زیادہ نقصان ہووے تے ماہر توں محفوظ دوائی تے مقدار دی تصدیق کرو۔",
+]
+
+
 def _topic(question: str):
     q = question.lower().strip()
     for keys, roman, urdu in ANSWERS:
@@ -277,11 +292,27 @@ def _topic(question: str):
     return None
 
 
-def chatbot_answer(question: str) -> str:
-    found = _topic(question)
-    if found:
-        return found[0]
-    return ("Main abhi wheat ke in topics par madad kar sakta hoon: rust/bemaari, "
+def chatbot_answer(question: str, language: str = None) -> str:
+    """Keyword fallback answer, in the farmer's language when known.
+
+    Punjabi (Shahmukhi) and Urdu get script answers so voice/TTS stays
+    clear; other languages keep the Roman Urdu answer.
+    """
+    lang = (language or "").lower()
+    q = question.lower().strip()
+    for i, (keys, roman, urdu) in enumerate(ANSWERS):
+        if any(k in q for k in keys):
+            if "punjabi" in lang:
+                return ANSWERS_PUNJABI_SHAHMUKHI[i]
+            if lang == "urdu":
+                return urdu
+            return roman
+    if "punjabi" in lang:
+        return ("مینو ایہناں موضوعاں تے مدد کر سکدا واں: بیماری، کھاد، پانی، "
+                "بیج، موسم، کیڑے تے منافع۔ مثال دے طور تے پچھو: یوریا کدوں دیواں؟")
+    if lang == "urdu":
+        return chatbot_answer_urdu(question)
+    return ("Main in topics par madad kar sakta hoon: rust/bemaari, "
             "khad (urea/DAP), pani, beej, mausam, keeray aur profit. "
             "Maslan poocho: 'Urea kab doon?' ya 'Yellow rust kya hai?'")
 
@@ -291,7 +322,7 @@ def chatbot_answer_urdu(question: str) -> str:
     found = _topic(question)
     if found:
         return found[1]
-    return ("میں ابھی گندم کے ان موضوعات پر مدد کر سکتا ہوں: رسٹ اور بیماری، "
+    return ("میں ان موضوعات پر مدد کر سکتا ہوں: رسٹ اور بیماری، "
             "کھاد، پانی، بیج، موسم، کیڑے اور منافع۔ مثال کے طور پر پوچھیں: یوریا کب دوں؟")
 
 
@@ -363,8 +394,8 @@ _ROMAN_URDU_WORDS = {
     "hai", "hain", "kab", "kaise", "kese", "kesay", "karoon", "karu",
     "karo", "karna", "chahiye", "chahye", "gandum", "fasal", "paani",
     "pani", "khad", "beej", "zameen", "khet", "patte", "patton",
-    "beemari", "bimari", "spray", "kabhi", "kyun", "kyon", "kitna",
-    "kitni", "wala", "wali", "mein", "main", "nahi", "nahin", "bhi",
+    "beemari", "bimari", "kabhi", "kyun", "kyon", "kitna",
+    "kitni", "wala", "wali", "mein", "nahi", "nahin", "bhi",
     "aur", "kisan", "mausam", "barish", "sawal", "jawab", "batao",
     "batain", "dijiye", "doon", "dun", "lagao", "lagana", "aaya",
     "aayi", "gaya", "raha", "rahi", "hoon", "tha", "thi", "se",
@@ -372,11 +403,31 @@ _ROMAN_URDU_WORDS = {
 }
 
 
+
+# Shahmukhi Punjabi marker words. Strong markers are distinctly Punjabi;
+# weak ones (دے, اے) also occur in Urdu, so they only count in pairs.
+# Token matching (not substring) avoids false hits inside other words.
+_PUNJABI_STRONG_MARKERS = {
+    "مینو", "مینوں", "تینو", "تینوں", "اونو", "اوہنوں", "اینو", "اینوں",
+    "وچ", "نئیں", "کران", "کراں", "کیویں", "ہن", "ہُن", "کدوں",
+    "کتھے", "ساڈا", "ساڈے", "ساڈی", "تہاڈا", "تہاڈے", "تہاڈی",
+    "دسو", "دسّو", "ویکھو", "ہوندا", "ہوندی", "کردا", "کردی",
+    "چاہیدا", "چاہیدی", "نیں", "اے", "تے", "نال", "توں", "لئی",
+    "بھائی", "کھیتی", "فصل",
+}
+_PUNJABI_WEAK_MARKERS = {"دے", "اے", "تے", "نال", "توں", "لئی"}
+# Remove weak/ambiguous words from the strong set.
+_PUNJABI_STRONG_MARKERS -= _PUNJABI_WEAK_MARKERS
+_PUNJABI_STRONG_MARKERS -= {"بھائی", "کھیتی", "فصل"}
+
+
 def detect_language(text: str) -> str:
     """Detect question language so the answer comes back in the same one.
 
     Returns a language name suitable for the Gemini prompt:
-    Urdu script -> "Urdu", Devanagari -> "Hindi", Gurmukhi -> "Punjabi",
+    Shahmukhi Punjabi markers -> "Punjabi (Shahmukhi script, ...)",
+    other Urdu script -> "Urdu", Devanagari -> "Hindi",
+    Gurmukhi -> "Punjabi",
     Latin text with Roman Urdu keywords -> "Roman Urdu ...", else English.
     """
     if not text:
@@ -386,6 +437,12 @@ def detect_language(text: str) -> str:
     if re.search(r"[\u0900-\u097F]", text):      # Devanagari
         return "Hindi"
     if re.search(r"[\u0600-\u06FF]", text):      # Urdu / Shahmukhi script
+        tokens = re.findall(r"[\u0600-\u06FF]+", text)
+        strong = sum(1 for w in tokens if w in _PUNJABI_STRONG_MARKERS)
+        weak = sum(1 for w in tokens if w in _PUNJABI_WEAK_MARKERS)
+        if strong >= 1 or weak >= 2:
+            return ("Punjabi (Shahmukhi script, as spoken in "
+                    "Pakistani Punjab)")
         return "Urdu"
     words = re.findall(r"[a-z]+", text.lower())
     hits = sum(1 for w in words if w in _ROMAN_URDU_WORDS)
@@ -516,6 +573,11 @@ def speak_text_file(text: str, out_path: str, language: str = None) -> str:
         return "elevenlabs"
     from gtts import gTTS
     lang = _gtts_lang(language or detect_language(text))
+    if lang == "pa" and re.search(r"[\u0600-\u06FF]", text):
+        # gTTS "pa" expects Gurmukhi script; Shahmukhi text is read
+        # clearly with the Urdu voice instead. (ElevenLabs above uses
+        # language_code "pa" for Punjabi, which is the primary path.)
+        lang = "ur"
     gTTS(text=clean_tts_text(text)[:500], lang=lang).save(out_path)
     return "gtts"
 
@@ -1071,9 +1133,14 @@ def gemini_answer(question, language="English"):
     _cache_key = (" ".join(str(question).lower().split()), language)
     if _cache_key in _GEMINI_ANSWER_CACHE:
         return _GEMINI_ANSWER_CACHE[_cache_key]
+    _script_note = (" Reply ONLY in Punjabi written in Shahmukhi script "
+                    "(Urdu-like letters), not in Urdu, Roman Urdu or "
+                    "Gurmukhi." if "Shahmukhi" in language else
+                    f" Reply ONLY in {language}.")
     system = ("You are Kisan Dost, a friendly agriculture assistant in the "
               "AgriMind AI app. Answer farming questions simply and "
-              f"practically in {language}. Give clear steps, safe advice, "
+              f"practically in {language}." + _script_note +
+              " Give clear steps, safe advice, "
               "and tell the farmer to confirm chemical doses with a local "
               "agriculture expert and the product label. Keep it under "
               "180 words unless asked for detail.")
