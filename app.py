@@ -1,17 +1,19 @@
 import hashlib
+import io
 import os
+import re
 import tempfile
 import uuid
 from datetime import date, timedelta
 
 import streamlit as st
 import streamlit.components.v1 as components
-from PIL import Image
+from PIL import Image, ImageOps
 
 from agrimind_core import (CROP_GUIDES, MANDI_CITIES, crop_guide,
                            disease_advice,
                            gemini_answer, gemini_leaf_advice,
-                           analyse_leaf_image, model_predict, answer_audio_file, speak_text_file,
+                           analyse_leaf_image, model_predict, speak_text_file,
                            chatbot_answer, crop_calendar, fertilizer_estimate,
                            get_mandi_rate, get_weather, harvest_risk,
                            irrigation_advice, spray_advice,
@@ -29,10 +31,15 @@ for _k in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GEMINI_API_KEY",
     except Exception:
         pass
 
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+_LOGO = os.path.join(_BASE_DIR, "logo.png")
+_KISAN = os.path.join(_BASE_DIR, "kisan_dost.png")
 st.set_page_config(page_title="AgriMind AI — Grow Smarter. Farm Better.",
-                   page_icon="logo.png", layout="wide")
+                   page_icon=_LOGO if os.path.exists(_LOGO) else "🌱",
+                   layout="wide")
 try:
-    st.logo("logo.png")
+    if os.path.exists(_LOGO):
+        st.logo(_LOGO)
 except Exception:
     pass
 
@@ -382,8 +389,8 @@ TR = {
  "disease_intro_maize": {"en":"Upload a clear, close-up maize leaf photo. AgriMind uses a trained AI model that checks 4 conditions: Healthy, Common Rust, Gray Leaf Spot and Northern Leaf Blight. It is not a lab diagnosis — always confirm with an agriculture expert before spraying.","ur":"مکئی کے پتے کی صاف، قریبی تصویر اپ لوڈ کریں۔ ایگری مائنڈ تربیت یافتہ اے آئی ماڈل استعمال کرتا ہے جو 4 حالتیں جانچتا ہے: صحت مند، عام زنگ، گرے لیف سپاٹ اور ناردرن لیف بلائٹ۔ یہ لیب تشخیص نہیں — اسپرے سے پہلے زرعی ماہر سے تصدیق کریں۔","pa_pk":"مکئی دے پتے دی صاف، نیڑے دی تصویر اپ لوڈ کرو۔ ایگری مائنڈ تربیت یافتہ اے آئی ماڈل ورتدا اے جیہڑا 4 حالتاں جانچدا اے: صحت مند، عام زنگ، گرے لیف سپاٹ تے ناردرن لیف بلائٹ۔ ایہہ لیب تشخیص نہیں — سپرے توں پہلاں کھیتی ماہر توں تصدیق کرو۔","hi":"मक्का के पत्ते की साफ, नज़दीकी तस्वीर अपलोड करें। AgriMind प्रशिक्षित AI मॉडल उपयोग करता है जो 4 स्थितियां जांचता है: स्वस्थ, कॉमन रस्ट, ग्रे लीफ स्पॉट और नॉर्दर्न लीफ ब्लाइट। यह लैब निदान नहीं है — छिड़काव से पहले कृषि विशेषज्ञ से पुष्टि करें।","pa":"ਮੱਕੀ ਦੇ ਪੱਤੇ ਦੀ ਸਾਫ਼, ਨੇੜੇ ਦੀ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ। AgriMind ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ AI ਮਾਡਲ ਵਰਤਦਾ ਹੈ ਜੋ 4 ਹਾਲਤਾਂ ਜਾਂਚਦਾ ਹੈ: ਸਿਹਤਮੰਦ, ਕਾਮਨ ਰਸਟ, ਗ੍ਰੇ ਲੀਫ ਸਪਾਟ ਅਤੇ ਨਾਰਦਰਨ ਲੀਫ ਬਲਾਈਟ। ਇਹ ਲੈਬ ਨਿਦਾਨ ਨਹੀਂ ਹੈ — ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
  "confidence": {"en":"confidence","ur":"اعتماد","pa_pk":"اعتماد","hi":"विश्वास","pa":"ਭਰੋਸਾ"},
  "detected": {"en":"detected","ur":"پائی گئی","pa_pk":"لبھی","hi":"पाया गया","pa":"ਮਿਲਿਆ"},
- "sev_severe": {"en":"Severe — act soon, confirm with an expert today.","ur":"شدید — جلد اقدام کریں، آج ہی ماہر سے تصدیق کریں۔","pa_pk":"شدید — چھیتی اقدام کرو، اج ای ماہر توں تصدیق کرو۔","hi":"गंभीर — जल्द कदम उठाएं, आज ही विशेषज्ञ से पुष्टि करें।","pa":"ਗੰਭੀਰ — ਜਲਦੀ ਕਦਮ ਚੁੱਕੋ, ਅੱਜ ਹੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
- "sev_moderate": {"en":"Moderate — monitor closely and confirm with an expert.","ur":"درمیانی — قریب سے نگرانی کریں اور ماہر سے تصدیق کریں۔","pa_pk":"درمیانی — نیڑے توں نگرانی کرو تے ماہر توں تصدیق کرو۔","hi":"मध्यम — करीब से निगरानी करें और विशेषज्ञ से पुष्टि करें।","pa":"ਦਰਮਿਆਨੀ — ਨੇੜੇ ਤੋਂ ਨਿਗਰਾਨੀ ਕਰੋ ਅਤੇ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+ "sev_severe": {"en": "High confidence result — confirm with an expert today before spraying.", "ur": "نتیجے پر اعتماد زیادہ ہے — اسپرے سے پہلے آج ہی ماہر سے تصدیق کریں۔", "pa_pk": "نتیجے تے اعتماد ودھ اے — سپرے توں پہلاں اج ای ماہر توں تصدیق کرو۔", "hi": "परिणाम पर विश्वास अधिक है — छिड़काव से पहले आज ही विशेषज्ञ से पुष्टि करें।", "pa": "ਨਤੀਜੇ 'ਤੇ ਭਰੋਸਾ ਵੱਧ ਹੈ — ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਅੱਜ ਹੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+ "sev_moderate": {"en": "Lower confidence result — monitor closely and confirm with an expert.", "ur": "نتیجے پر اعتماد کم ہے — قریب سے نگرانی کریں اور ماہر سے تصدیق کریں۔", "pa_pk": "نتیجے تے اعتماد گھٹ اے — نیڑے توں نگرانی کرو تے ماہر توں تصدیق کرو۔", "hi": "परिणाम पर विश्वास कम है — करीब से निगरानी करें और विशेषज्ञ से पुष्टि करें।", "pa": "ਨਤੀਜੇ 'ਤੇ ਭਰੋਸਾ ਘੱਟ ਹੈ — ਨੇੜੇ ਤੋਂ ਨਿਗਰਾਨੀ ਕਰੋ ਅਤੇ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
  "sev_healthy": {"en":"No disease signs in this photo. Keep scouting weekly.","ur":"اس تصویر میں بیماری کی علامت نہیں۔ ہر ہفتے دیکھتے رہیں۔","pa_pk":"ایس تصویر وچ بیماری دی نشانی نہیں۔ ہر ہفتے ویکھدے رہو۔","hi":"इस तस्वीर में रोग के लक्षण नहीं हैं। हर हफ्ते देखते रहें।","pa":"ਇਸ ਤਸਵੀਰ ਵਿੱਚ ਬਿਮਾਰੀ ਦੇ ਲੱਛਣ ਨਹੀਂ ਹਨ। ਹਰ ਹਫ਼ਤੇ ਦੇਖਦੇ ਰਹੋ।"},
  "trained_model": {"en":"🤖 Trained model — ","ur":"🤖 تربیت یافتہ ماڈل — ","pa_pk":"🤖 تربیت یافتہ ماڈل — ","hi":"🤖 प्रशिक्षित मॉडल — ","pa":"🤖 ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ ਮਾਡਲ — "},
  "leaf_colours": {"en":"Leaf colours — Green {g}%, Yellow {y}%, Brown {b}%","ur":"پتے کے رنگ — سبز {g}%، پیلا {y}%، بھورا {b}%","pa_pk":"پتے دے رنگ — ہرا {g}%، پیلا {y}%، بھورا {b}%","hi":"पत्ते के रंग — हरा {g}%, पीला {y}%, भूरा {b}%","pa":"ਪੱਤੇ ਦੇ ਰੰਗ — ਹਰਾ {g}%, ਪੀਲਾ {y}%, ਭੂਰਾ {b}%"},
@@ -457,7 +464,7 @@ TR = {
  "float_caption": {"en":"Ask me about crops, fertilizer, water, weather or disease.","ur":"فصل، کھاد، پانی، موسم یا بیماری کے بارے میں پوچھیں۔","pa_pk":"فصل، کھاد، پانی، موسم یا بیماری بارے پچھو۔","hi":"फसल, खाद, पानी, मौसम या रोग के बारे में पूछें।","pa":"ਫਸਲ, ਖਾਦ, ਪਾਣੀ, ਮੌਸਮ ਜਾਂ ਬਿਮਾਰੀ ਬਾਰੇ ਪੁੱਛੋ।"},
  "float_placeholder": {"en":"Type your question…","ur":"اپنا سوال لکھیں…","pa_pk":"اپنا سوال لکھو…","hi":"अपना प्रश्न लिखें…","pa":"ਆਪਣਾ ਸਵਾਲ ਲਿਖੋ…"},
  "send": {"en":"Send ➤","ur":"بھیجیں ➤","pa_pk":"بھیجو ➤","hi":"भेजें ➤","pa":"ਭੇਜੋ ➤"},
- "footer": {"en":"AgriMind AI · Grow Smarter. Farm Better. · Disease check is a prototype estimate — confirm with an agriculture expert before spraying.","ur":"ایگری مائنڈ اے آئی · سمجھداری سے اگائیں، بہتر کھیتی کریں۔ · بیماری کی جانچ تربیت یافتہ ماڈل کا اندازہ ہے — اسپرے سے پہلے زرعی ماہر سے تصدیق کریں۔","pa_pk":"ایگری مائنڈ اے آئی · سمجھداری نال اگاؤ، ودھیا کھیتی کرو۔ · بیماری دی جانچ تربیت یافتہ ماڈل دا اندازہ اے — سپرے توں پہلاں کھیتی ماہر توں تصدیق کرو۔","hi":"AgriMind AI · समझदारी से उगाएं, बेहतर खेती करें। · रोग जांच प्रशिक्षित मॉडल का अनुमान है — छिड़काव से पहले कृषि विशेषज्ञ से पुष्टि करें।","pa":"AgriMind AI · ਸਮਝਦਾਰੀ ਨਾਲ ਉਗਾਓ, ਬਿਹਤਰ ਖੇਤੀ ਕਰੋ। · ਬਿਮਾਰੀ ਜਾਂਚ ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ ਮਾਡਲ ਦਾ ਅਨੁਮਾਨ ਹੈ — ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+ "footer": {"en":"AgriMind AI · Grow Smarter. Farm Better. · Disease check is a trained-model estimate, not a lab diagnosis — confirm with an agriculture expert before spraying.","ur":"ایگری مائنڈ اے آئی · سمجھداری سے اگائیں، بہتر کھیتی کریں۔ · بیماری کی جانچ تربیت یافتہ ماڈل کا اندازہ ہے — اسپرے سے پہلے زرعی ماہر سے تصدیق کریں۔","pa_pk":"ایگری مائنڈ اے آئی · سمجھداری نال اگاؤ، ودھیا کھیتی کرو۔ · بیماری دی جانچ تربیت یافتہ ماڈل دا اندازہ اے — سپرے توں پہلاں کھیتی ماہر توں تصدیق کرو۔","hi":"AgriMind AI · समझदारी से उगाएं, बेहतर खेती करें। · रोग जांच प्रशिक्षित मॉडल का अनुमान है — छिड़काव से पहले कृषि विशेषज्ञ से पुष्टि करें।","pa":"AgriMind AI · ਸਮਝਦਾਰੀ ਨਾਲ ਉਗਾਓ, ਬਿਹਤਰ ਖੇਤੀ ਕਰੋ। · ਬਿਮਾਰੀ ਜਾਂਚ ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ ਮਾਡਲ ਦਾ ਅਨੁਮਾਨ ਹੈ — ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
  "spray_irr_title": {"en":"💧 Spray & Irrigation Advisor","ur":"💧 اسپرے اور آبپاشی مشیر","pa_pk":"💧 سپرے تے پانی مشیر","hi":"💧 छिड़काव और सिंचाई सलाहकार","pa":"💧 ਛਿੜਕਾਅ ਅਤੇ ਸਿੰਚਾਈ ਸਲਾਹਕਾਰ"},
  "spray_irr_intro": {"en":"Live weather decides the best spray window and whether irrigation can wait. This is weather guidance only — AgriMind has no soil sensor, so always check soil moisture and crop stage too.","ur":"لائیو موسم اسپرے کا بہترین وقت اور آبپاشی کا فیصلہ بتاتا ہے۔ یہ صرف موسم کی رہنمائی ہے — ایگری مائنڈ کے پاس مٹی کا سینسر نہیں، اس لیے مٹی کی نمی اور فصل کا مرحلہ بھی دیکھیں۔","pa_pk":"لائیو موسم سپرے دا ودھیا ویلا تے پانی دا فیصلہ دسدا اے۔ ایہہ صرف موسم دی رہنمائی اے — ایگری مائنڈ کول مٹی دا سینسر نہیں، اس لئی مٹی دی نمی تے فصل دا مرحلہ وی ویکھو۔","hi":"लाइव मौसम छिड़काव का सबसे अच्छा समय और सिंचाई का फैसला बताता है। यह केवल मौसम मार्गदर्शन है — AgriMind के पास मिट्टी सेंसर नहीं है, इसलिए मिट्टी की नमी और फसल की अवस्था भी देखें।","pa":"ਲਾਈਵ ਮੌਸਮ ਛਿੜਕਾਅ ਦਾ ਸਭ ਤੋਂ ਵਧੀਆ ਸਮਾਂ ਅਤੇ ਸਿੰਚਾਈ ਦਾ ਫੈਸਲਾ ਦੱਸਦਾ ਹੈ। ਇਹ ਸਿਰਫ਼ ਮੌਸਮ ਮਾਰਗਦਰਸ਼ਨ ਹੈ — AgriMind ਕੋਲ ਮਿੱਟੀ ਸੈਂਸਰ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਮਿੱਟੀ ਦੀ ਨਮੀ ਅਤੇ ਫਸਲ ਦੀ ਅਵਸਥਾ ਵੀ ਦੇਖੋ।"},
  "spray_heading": {"en":"🧴 Spray window","ur":"🧴 اسپرے کا وقت","pa_pk":"🧴 سپرے دا ویلا","hi":"🧴 छिड़काव का समय","pa":"🧴 ਛਿੜਕਾਅ ਦਾ ਸਮਾਂ"},
@@ -494,6 +501,19 @@ TR = {
  "irr_morning_evening": {"en":"Irrigate in the morning or evening to reduce evaporation loss.","ur":"بخارات کا نقصان کم کرنے کے لیے صبح یا شام آبپاشی کریں۔","pa_pk":"بخارات دا نقصان گھٹ کرن لئی سویرے یا شام پانی دیو۔","hi":"वाष्पीकरण नुकसान कम करने के लिए सुबह या शाम सिंचाई करें।","pa":"ਵਾਸ਼ਪੀਕਰਨ ਨੁਕਸਾਨ ਘੱਟ ਕਰਨ ਲਈ ਸਵੇਰ ਜਾਂ ਸ਼ਾਮ ਸਿੰਚਾਈ ਕਰੋ।"},
  "irr_check_soil_note": {"en":"Always confirm with soil moisture (dig 4-6 inches) and crop stage before irrigating.","ur":"آبپاشی سے پہلے ہمیشہ مٹی کی نمی (4-6 انچ کھود کر) اور فصل کا مرحلہ دیکھیں۔","pa_pk":"پانی توں پہلاں ہمیشہ مٹی دی نمی (4-6 انچ کھود کے) تے فصل دا مرحلہ ویکھو۔","hi":"सिंचाई से पहले हमेशा मिट्टी की नमी (4-6 इंच खोदकर) और फसल की अवस्था देखें।","pa":"ਸਿੰਚਾਈ ਤੋਂ ਪਹਿਲਾਂ ਹਮੇਸ਼ਾ ਮਿੱਟੀ ਦੀ ਨਮੀ (4-6 ਇੰਚ ਖੋਦ ਕੇ) ਅਤੇ ਫਸਲ ਦੀ ਅਵਸਥਾ ਦੇਖੋ।"},
  "advisor_disclaimer": {"en":"Weather-based guidance only. Follow the chemical label dose and confirm with an agriculture expert before spraying.","ur":"یہ صرف موسم پر مبنی رہنمائی ہے۔ اسپرے سے پہلے لیبل کی خوراک دیکھیں اور زرعی ماہر سے تصدیق کریں۔","pa_pk":"ایہہ صرف موسم تے مبنی رہنمائی اے۔ سپرے توں پہلاں لیبل دی خوراک ویکھو تے کھیتی ماہر توں تصدیق کرو۔","hi":"यह केवल मौसम-आधारित मार्गदर्शन है। छिड़काव से पहले लेबल की मात्रा देखें और कृषि विशेषज्ञ से पुष्टि करें।","pa":"ਇਹ ਸਿਰਫ਼ ਮੌਸਮ-ਅਧਾਰਤ ਮਾਰਗਦਰਸ਼ਨ ਹੈ। ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਲੇਬਲ ਦੀ ਮਾਤਰਾ ਦੇਖੋ ਅਤੇ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
+ "photo_unclear": {"en":"Photo is not clear enough","ur":"تصویر کافی واضح نہیں","pa_pk":"تصویر کافی صاف نہیں","hi":"तस्वीर काफी साफ नहीं है","pa":"ਤਸਵੀਰ ਕਾਫ਼ੀ ਸਾਫ਼ ਨਹੀਂ ਹੈ"},
+ "photo_unclear_note": {"en":"Please take a clear, close-up photo of one leaf in good light, with a simple background, and try again. No disease result is shown for an unclear photo.","ur":"براہ کرم اچھی روشنی میں ایک پتے کی صاف، قریبی تصویر سادہ پس منظر کے ساتھ لیں اور دوبارہ کوشش کریں۔ غیر واضح تصویر پر بیماری کا نتیجہ نہیں دکھایا جاتا۔","pa_pk":"مہربانی کر کے چنگی روشنی وچ اک پتے دی صاف، نیڑے دی تصویر سادہ پس منظر نال لوو تے فیر کوشش کرو۔ غیر صاف تصویر تے بیماری دا نتیجہ نہیں وکھایا جاندا۔","hi":"कृपया अच्छी रोशनी में एक पत्ते की साफ, नज़दीकी तस्वीर साधारण पृष्ठभूमि के साथ लें और फिर कोशिश करें। अस्पष्ट तस्वीर पर रोग परिणाम नहीं दिखाया जाता।","pa":"ਕਿਰਪਾ ਕਰਕੇ ਚੰਗੀ ਰੌਸ਼ਨੀ ਵਿੱਚ ਇੱਕ ਪੱਤੇ ਦੀ ਸਾਫ਼, ਨੇੜੇ ਦੀ ਤਸਵੀਰ ਸਾਦੇ ਪਿਛੋਕੜ ਨਾਲ ਲਓ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਅਸਪਸ਼ਟ ਤਸਵੀਰ 'ਤੇ ਬਿਮਾਰੀ ਨਤੀਜਾ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ।"},
+ "warn_rain": {"en":"🌧️ High rain chance in the next 3 days. Avoid spraying/fertilizer before rain.","ur":"🌧️ اگلے 3 دن بارش کا امکان زیادہ ہے۔ بارش سے پہلے اسپرے/کھاد سے بچیں۔","pa_pk":"🌧️ اگلے 3 دن مینہ دا امکان ودھ اے۔ مینہ توں پہلاں سپرے/کھاد توں بچو۔","hi":"🌧️ अगले 3 दिन बारिश की संभावना अधिक है। बारिश से पहले छिड़काव/खाद से बचें।","pa":"🌧️ ਅਗਲੇ 3 ਦਿਨ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ ਵੱਧ ਹੈ। ਮੀਂਹ ਤੋਂ ਪਹਿਲਾਂ ਛਿੜਕਾਅ/ਖਾਦ ਤੋਂ ਬਚੋ।"},
+ "warn_humidity": {"en":"💧 High humidity. Wheat rust risk may increase — check the leaves.","ur":"💧 نمی زیادہ ہے۔ گندم کی زنگ کا خطرہ بڑھ سکتا ہے — پتے دیکھیں۔","pa_pk":"💧 نمی ودھ اے۔ کنک دی زنگ دا خطرہ ودھ سکدا اے — پتے ویکھو۔","hi":"💧 नमी अधिक है। गेहूं रतुआ का खतरा बढ़ सकता है — पत्ते देखें।","pa":"💧 ਨਮੀ ਵੱਧ ਹੈ। ਕਣਕ ਕੁੰਗੀ ਦਾ ਖਤਰਾ ਵੱਧ ਸਕਦਾ ਹੈ — ਪੱਤੇ ਦੇਖੋ।"},
+ "warn_heat": {"en":"☀️ High heat expected. Irrigate in the morning or evening.","ur":"☀️ زیادہ گرمی متوقع ہے۔ صبح یا شام آبپاشی کریں۔","pa_pk":"☀️ ودھ گرمی متوقع اے۔ سویرے یا شام پانی دیو۔","hi":"☀️ अधिक गर्मी अपेक्षित है। सुबह या शाम सिंचाई करें।","pa":"☀️ ਵੱਧ ਗਰਮੀ ਅਪੇਖਿਤ ਹੈ। ਸਵੇਰ ਜਾਂ ਸ਼ਾਮ ਸਿੰਚਾਈ ਕਰੋ।"},
+ "warn_none": {"en":"✅ No major weather warning for the next 3 days.","ur":"✅ اگلے 3 دن موسم کی کوئی بڑی تنبیہ نہیں۔","pa_pk":"✅ اگلے 3 دن موسم دی کوئی وڈی تنبیہ نہیں۔","hi":"✅ अगले 3 दिन मौसम की कोई बड़ी चेतावनी नहीं।","pa":"✅ ਅਗਲੇ 3 ਦਿਨ ਮੌਸਮ ਦੀ ਕੋਈ ਵੱਡੀ ਚੇਤਾਵਨੀ ਨਹੀਂ।"},
+ "feedback_saved": {"en":"Thank you! Your feedback has been saved. ✅","ur":"شکریہ! آپ کی رائے محفوظ ہو گئی۔ ✅","pa_pk":"شکریہ! تہاڈی رائے محفوظ ہو گئی۔ ✅","hi":"धन्यवाद! आपकी प्रतिक्रिया सहेज ली गई। ✅","pa":"ਧੰਨਵਾਦ! ਤੁਹਾਡੀ ਰਾਏ ਸੰਭਾਲ ਲਈ ਗਈ। ✅"},
+ "alert_registered": {"en":"✅ Alert registered. We will email you if bad weather threatens your harvest.","ur":"✅ الرٹ رجسٹر ہو گیا۔ خراب موسم فصل کے لیے خطرہ بنا تو ہم ای میل کریں گے۔","pa_pk":"✅ الرٹ رجسٹر ہو گیا۔ خراب موسم فصل لئی خطرہ بنیا تے اسی ای میل کراں گے۔","hi":"✅ अलर्ट दर्ज हो गया। खराब मौसम फसल के लिए खतरा बना तो हम ईमेल करेंगे।","pa":"✅ ਅਲਰਟ ਦਰਜ ਹੋ ਗਿਆ। ਖਰਾਬ ਮੌਸਮ ਫਸਲ ਲਈ ਖਤਰਾ ਬਣਿਆ ਤਾਂ ਅਸੀਂ ਈਮੇਲ ਕਰਾਂਗੇ।"},
+ "risk_high": {"en":"⚠️ Rain chance {rain}% in the next 2 days and harvest is {days} days away. Consider harvesting early if the crop is ripe.","ur":"⚠️ اگلے 2 دن بارش کا امکان {rain}% ہے اور کٹائی میں {days} دن رہ گئے ہیں۔ فصل پکی ہو تو جلد کٹائی پر غور کریں۔","pa_pk":"⚠️ اگلے 2 دن مینہ دا امکان {rain}% اے تے وڈھائی وچ {days} دن رہ گئے نیں۔ فصل پکی ہووے تے چھیتی وڈھائی تے غور کرو۔","hi":"⚠️ अगले 2 दिन बारिश की संभावना {rain}% है और कटाई में {days} दिन रह गए हैं। फसल पकी हो तो जल्द कटाई पर विचार करें।","pa":"⚠️ ਅਗਲੇ 2 ਦਿਨ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ {rain}% ਹੈ ਅਤੇ ਵਾਢੀ ਵਿੱਚ {days} ਦਿਨ ਰਹਿ ਗਏ ਹਨ। ਫਸਲ ਪੱਕੀ ਹੋਵੇ ਤਾਂ ਜਲਦੀ ਵਾਢੀ 'ਤੇ ਵਿਚਾਰ ਕਰੋ।"},
+ "risk_medium": {"en":"Rain chance {rain}% in the next 2 days. Keep an eye on the forecast and be ready to harvest.","ur":"اگلے 2 دن بارش کا امکان {rain}% ہے۔ پیش گوئی پر نظر رکھیں اور کٹائی کے لیے تیار رہیں۔","pa_pk":"اگلے 2 دن مینہ دا امکان {rain}% اے۔ پیش گوئی تے نظر رکھو تے وڈھائی لئی تیار رہو۔","hi":"अगले 2 दिन बारिश की संभावना {rain}% है। पूर्वानुमान पर नज़र रखें और कटाई के लिए तैयार रहें।","pa":"ਅਗਲੇ 2 ਦਿਨ ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ {rain}% ਹੈ। ਪੂਰਵ ਅਨੁਮਾਨ 'ਤੇ ਨਜ਼ਰ ਰੱਖੋ ਅਤੇ ਵਾਢੀ ਲਈ ਤਿਆਰ ਰਹੋ।"},
+ "risk_low": {"en":"No major harvest weather risk in the next 2 days.","ur":"اگلے 2 دن فصل کے موسم کا کوئی بڑا خطرہ نہیں۔","pa_pk":"اگلے 2 دن فصل دے موسم دا کوئی وڈا خطرہ نہیں۔","hi":"अगले 2 दिन फसल मौसम का कोई बड़ा खतरा नहीं।","pa":"ਅਗਲੇ 2 ਦਿਨ ਫਸਲ ਮੌਸਮ ਦਾ ਕੋਈ ਵੱਡਾ ਖਤਰਾ ਨਹੀਂ।"},
+ "risk_past": {"en":"That harvest date has already passed. Enter the coming harvest date to check risk.","ur":"کٹائی کی یہ تاریخ گزر چکی ہے۔ خطرہ دیکھنے کے لیے آنے والی کٹائی کی تاریخ لکھیں۔","pa_pk":"وڈھائی دی ایہہ تاریخ لنگھ چکی اے۔ خطرہ ویکھن لئی آن والی وڈھائی دی تاریخ لکھو۔","hi":"कटाई की यह तारीख बीत चुकी है। खतरा देखने के लिए आने वाली कटाई की तारीख लिखें।","pa":"ਵਾਢੀ ਦੀ ਇਹ ਤਾਰੀਖ਼ ਲੰਘ ਚੁੱਕੀ ਹੈ। ਖਤਰਾ ਦੇਖਣ ਲਈ ਆਉਣ ਵਾਲੀ ਵਾਢੀ ਦੀ ਤਾਰੀਖ਼ ਲਿਖੋ।"},
+
 }
 _LANG_CODE = {"English": "en", "اردو (Urdu)": "ur",
               "پنجابی (Punjabi - Pakistan)": "pa_pk",
@@ -514,9 +534,37 @@ def t(key, **kw):
         return text
 
 
+def ui_lang_name():
+    """Gemini/chatbot language name for the selected UI language."""
+    lang = st.session_state.get("lang", "English")
+    if "Pakistan" in lang:
+        return "Punjabi (Shahmukhi script, as spoken in Pakistani Punjab)"
+    return lang.split(" ")[-1].strip("()") if "(" in lang else lang
+
+
+def show_warnings(w, style="info"):
+    """Weather warnings in the UI language (English text fallback)."""
+    keys = w.get("warning_keys") or []
+    texts = w.get("warnings") or []
+    for i, warn in enumerate(texts):
+        msg = t(keys[i]) if i < len(keys) and keys[i] in TR else warn
+        (st.warning if style == "warning" else st.info)(msg)
+
+
+def show_save_result(result):
+    """Translated success message; failure detail kept as returned."""
+    if str(result).startswith("✅") or "save ho gaya" in str(result) \
+            and "NAHI" not in str(result):
+        st.success(t("feedback_saved"))
+    elif str(result).startswith("Shukriya"):
+        st.success(t("feedback_saved"))
+    else:
+        st.warning(result)
+
+
 with st.sidebar:
-    if os.path.exists("logo.png"):
-        st.image("logo.png", width=90)
+    if os.path.exists(_LOGO):
+        st.image(_LOGO, width=90)
     st.markdown("## AgriMind AI")
     st.caption(t("tagline"))
     lang = st.selectbox("🌐 Language / زبان", list(LANG_LABELS),
@@ -553,7 +601,7 @@ try {
 """, height=0)
 
 if page == "🏠 Dashboard":
-    _h, _s = HERO[lang]
+    _h, _s = HERO.get(lang, HERO["English"])
     st.markdown(f'<div class="hero"><h1>{_h}</h1><p>{_s}</p></div>',
                 unsafe_allow_html=True)
     try:
@@ -564,8 +612,7 @@ if page == "🏠 Dashboard":
         c3.metric(t("rain_chance"),
                   f"{w['days'][0][3]}%" if w.get("days") else "—")
         c4.metric(t("wind"), f"{w['wind']} km/h")
-        for warn in w["warnings"]:
-            st.info(warn)
+        show_warnings(w)
     except Exception as e:
         st.warning(f"{t('weather_fail')}: {e}")
     st.subheader(t("quick_actions"))
@@ -601,10 +648,9 @@ elif page == "🤖 AI Assistant":
     if st.session_state.get("answer_source"):
         st.caption(st.session_state["answer_source"])
     question = st.chat_input(t("chat_placeholder")) or clicked
-    if question:
-        _lang_name = ("Punjabi (Shahmukhi script, as spoken in Pakistani Punjab)"
-                      if "Pakistan" in lang else
-                      lang.split(" ")[-1].strip("()") if "(" in lang else lang)
+    if question and question.strip():
+        question = question.strip()
+        _lang_name = ui_lang_name()
         with st.spinner(t("thinking")):
             _g = gemini_answer(question, _lang_name)
         answer = _g or chatbot_answer(question, _lang_name)
@@ -612,7 +658,9 @@ elif page == "🤖 AI Assistant":
         # agrimind_core.GEMINI_LAST_ERROR; farmers only see a friendly note.
         st.session_state["answer_source"] = (
             t("answered_gemini") if _g else t("backup"))
-        st.session_state["chat"] += [("user", question), ("assistant", answer)]
+        st.session_state["chat"] = (
+            st.session_state["chat"]
+            + [("user", question), ("assistant", answer)])[-40:]
         st.session_state["last_qa"] = (question, answer)
         st.rerun()
     st.subheader(t("voice_heading"))
@@ -623,11 +671,12 @@ elif page == "🤖 AI Assistant":
         if _audio_hash == st.session_state.get("last_voice_hash"):
             st.info(t("voice_repeat"))
         else:
+            path = None
             try:
                 with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
                     f.write(_audio_bytes)
                     path = f.name
-                heard = transcribe_audio(path)
+                heard = transcribe_audio(path, language=lang_code())
                 # Answer in the language the farmer actually spoke,
                 # overriding the UI language selection.
                 _lang_name = detect_language(heard)
@@ -647,31 +696,54 @@ elif page == "🤖 AI Assistant":
                                else t("voice_backup"))
                 st.session_state["last_voice_hash"] = _audio_hash
                 st.session_state["last_qa"] = (heard, answer)
+                # Keep the voice Q&A in history so it survives reruns.
+                st.session_state["chat"] = (
+                    st.session_state.get("chat", [])
+                    + [("user", heard), ("assistant", answer)])[-40:]
             except Exception as e:
                 st.error(f"{t('voice_fail')}: {e}")
+            finally:
+                if path and os.path.exists(path):
+                    try:
+                        os.unlink(path)
+                    except OSError:
+                        pass
     if st.session_state.get("chat"):
         st.caption(t("quick_replies"))
         _qr = st.columns(3)
         for _c, _q in zip(_qr, [t("qr1"), t("qr2"), t("qr3")]):
             if _c.button(_q, key=f"qr_{_q}"):
-                _a = chatbot_answer(_q)
-                st.session_state["chat"] += [("user", _q), ("assistant", _a)]
+                _a = chatbot_answer(_q, detect_language(_q))
+                st.session_state["chat"] = (
+                    st.session_state["chat"]
+                    + [("user", _q), ("assistant", _a)])[-40:]
                 st.session_state["last_qa"] = (_q, _a)
                 st.rerun()
     if "last_qa" in st.session_state:
         _q, _a = st.session_state["last_qa"]
         if ("Main in topics" in _a or "مینو ایہناں" in _a
-                or "میں ان موضوعات" in _a):
+                or "میں ان موضوعات" in _a
+                or "I can help with these topics" in _a):
             st.info(t("dont_know"))
-            if st.button(t("send_expert"), key="expert_btn"):
-                st.success(save_feedback("expert_question", _q, _a, False))
+            _expert_sent = st.session_state.get("expert_sent_for") == (_q, _a)
+            if st.button(t("send_expert"), key="expert_btn",
+                         disabled=_expert_sent):
+                show_save_result(save_feedback(
+                    "expert_question", _q, _a, False))
+                st.session_state["expert_sent_for"] = (_q, _a)
         st.caption(t("last_correct"))
         fb = st.radio("Feedback", ["Correct ✅", "Incorrect ❌"], horizontal=True,
                       key="qa_fb", label_visibility="collapsed",
                       format_func=lambda v: t("correct") if v.startswith("Correct") else t("incorrect"))
-        if st.button(t("send_feedback"), key="qa_fb_btn"):
+        _fb_sent = st.session_state.get("qa_fb_sent_for") == (
+            st.session_state["last_qa"], fb)
+        if st.button(t("send_feedback"), key="qa_fb_btn",
+                     disabled=_fb_sent):
             q, a = st.session_state["last_qa"]
-            st.success(save_feedback("sawal_jawab", q, a, fb.startswith("Correct")))
+            show_save_result(save_feedback(
+                "sawal_jawab", q, a, fb.startswith("Correct")))
+            st.session_state["qa_fb_sent_for"] = (
+                st.session_state["last_qa"], fb)
 
 elif page == "📷 Crop Disease Detection":
     st.title(t("disease_title"))
@@ -682,16 +754,43 @@ elif page == "📷 Crop Disease Detection":
              else t("disease_intro_maize"))
     _tab1, _tab2 = st.tabs([t("upload_tab"), t("camera_tab")])
     with _tab1:
-        up = st.file_uploader(t("choose_photo"), type=["jpg", "jpeg", "png"])
+        _up_file = st.file_uploader(t("choose_photo"),
+                                    type=["jpg", "jpeg", "png"])
     with _tab2:
-        cam = st.camera_input(t("scan_camera"))
-    up = cam or up
+        _cam_file = st.camera_input(t("scan_camera"))
+
+    def _file_hash(f):
+        try:
+            return hashlib.sha256(f.getvalue()).hexdigest()
+        except Exception:
+            return None
+
+    # Use whichever photo changed most recently. (Previously the camera
+    # photo always won, so a new upload was silently ignored whenever
+    # an old camera photo still existed.)
+    _up_hash, _cam_hash = _file_hash(_up_file), _file_hash(_cam_file)
+    _prev_up = st.session_state.get("_dz_prev_up_hash")
+    _prev_cam = st.session_state.get("_dz_prev_cam_hash")
+    if _up_hash and _up_hash != _prev_up and _cam_hash == _prev_cam:
+        st.session_state["_dz_source"] = "upload"
+    elif _cam_hash and _cam_hash != _prev_cam:
+        st.session_state["_dz_source"] = "camera"
+    st.session_state["_dz_prev_up_hash"] = _up_hash
+    st.session_state["_dz_prev_cam_hash"] = _cam_hash
+    if st.session_state.get("_dz_source") == "camera" and _cam_file:
+        up, _photo_hash = _cam_file, _cam_hash
+    elif _up_file:
+        up, _photo_hash = _up_file, _up_hash
+    else:
+        up, _photo_hash = _cam_file, _cam_hash
     img = None
     if up is not None:
         try:
-            img = Image.open(up)
+            img = Image.open(io.BytesIO(up.getvalue()))
             img.load()
-            img = img.convert("RGB")
+            # Phone photos are often stored rotated (EXIF); show and
+            # analyse them upright.
+            img = ImageOps.exif_transpose(img).convert("RGB")
         except Exception:
             img = None
             st.error(t("photo_fail"))
@@ -705,12 +804,52 @@ elif page == "📷 Crop Disease Detection":
                 _time.sleep(0.15)
             _mp = model_predict(img, dz_crop)
             r = analyse_leaf_image(img)
+            _unclear = False
             if _mp:
                 r = {**r, "label": _mp["label"],
                      "confidence": _mp["confidence"], "probs": _mp["probs"]}
+            elif dz_crop == "Maize" or "clear nahi" in r["label"]:
+                # Colour fallback knows only wheat rust colours; never
+                # present it as a maize diagnosis, and never present an
+                # unclear photo as Healthy/diseased.
+                _unclear = True
             label = r["label"]
+            _ai = None
+            if not _unclear:
+                # Send Gemini a downscaled JPEG, not the full phone
+                # photo (slow, and PNG bytes were labelled image/jpeg).
+                try:
+                    _thumb = img.copy()
+                    _thumb.thumbnail((1024, 1024))
+                    _buf = io.BytesIO()
+                    _thumb.save(_buf, format="JPEG", quality=85)
+                    with st.spinner(t("ai_looking")):
+                        _ai = gemini_leaf_advice(_buf.getvalue(), mime="image/jpeg",
+                                                 language=ui_lang_name())
+                except Exception:
+                    _ai = None
+            # Persist the result: it used to vanish (with the Gemini
+            # opinion) on the next rerun, e.g. touching feedback.
+            st.session_state["disease_result"] = {
+                "photo_hash": _photo_hash, "crop": dz_crop,
+                "label": label, "confidence": r["confidence"],
+                "probs": r.get("probs"), "green": r["green"],
+                "yellow": r["yellow"], "brown": r["brown"],
+                "unclear": _unclear, "ai": _ai,
+                "lang": lang_code(),
+            }
             st.session_state["last_disease"] = label
             st.session_state["last_disease_crop"] = dz_crop
+    _res = st.session_state.get("disease_result")
+    if img is not None and _res and _res.get("photo_hash") == _photo_hash \
+            and _res.get("crop") == dz_crop:
+        if _res["unclear"]:
+            st.warning(f"⚠️ {t('photo_unclear')}")
+            st.write(t("photo_unclear_note"))
+            st.write(t("leaf_colours", g=_res["green"], y=_res["yellow"],
+                       b=_res["brown"]))
+        else:
+            label = _res["label"]
             advice = disease_advice(
                 label if label in ("Healthy", "Yellow Rust", "Brown Rust",
                                    "Septoria", "Loose Smut", "Common Rust",
@@ -729,51 +868,54 @@ elif page == "📷 Crop Disease Detection":
                        t("looks_healthy") if "Healthy" in label else label)
             _healthy = "Healthy" in label
             _sev = (t("sev_severe")
-                    if r["confidence"] >= 70 and not _healthy else
+                    if _res["confidence"] >= 70 and not _healthy else
                     t("sev_moderate") if not _healthy else t("sev_healthy"))
             if _healthy:
-                st.success(f"✅ {display} — {r['confidence']}% {t('confidence')}\n\n{_sev}")
+                st.success(f"✅ {display} — {_res['confidence']}% "
+                           f"{t('confidence')}\n\n{_sev}")
             else:
-                st.error(f"⚠️ {display} {t('detected')} — {r['confidence']}% "
-                         f"{t('confidence')}\n\n{_sev}")
-            if r.get("probs"):
+                st.error(f"⚠️ {display} {t('detected')} — "
+                         f"{_res['confidence']}% {t('confidence')}\n\n{_sev}")
+            if _res.get("probs"):
                 st.write(t("trained_model") + " · ".join(
-                    f"{k} {v}%" for k, v in r["probs"].items()))
-            st.write(t("leaf_colours", g=r["green"], y=r["yellow"],
-                       b=r["brown"]))
+                    f"{k} {v}%" for k, v in _res["probs"].items()))
+            st.write(t("leaf_colours", g=_res["green"], y=_res["yellow"],
+                       b=_res["brown"]))
             st.markdown(t("solution"))
             st.write(advice["solution"])
             st.markdown(t("prevention"))
             st.write(advice["prevention"])
-            _bytes = up.getvalue() if hasattr(up, "getvalue") else None
-            if _bytes:
-                with st.spinner(t("ai_looking")):
-                    _ai = gemini_leaf_advice(_bytes)
-                if _ai:
-                    st.markdown(t("ai_opinion"))
-                    st.info(_ai)
-                    st.caption(t("ai_opinion_note"))
+            if _res.get("ai"):
+                st.markdown(t("ai_opinion"))
+                st.info(_res["ai"])
+                st.caption(t("ai_opinion_note"))
             st.markdown(t("suggested_questions_h"))
             for q in advice["questions"]:
                 st.write(f"- {q}  →  {t('ask_in_ai')}")
-    if "last_disease" in st.session_state:
-        st.caption(t("result_correct"))
-        fb = st.radio("Feedback", ["Correct ✅", "Incorrect ❌"], horizontal=True,
-                      key="dz_fb", label_visibility="collapsed",
-                      format_func=lambda v: t("correct") if v.startswith("Correct") else t("incorrect"))
-        correct_label = ""
-        if fb.startswith("Incorrect"):
-            correct_label = st.selectbox(
-                t("what_actual"),
-                (["Healthy", "Common Rust", "Gray Leaf Spot",
-                  "Northern Leaf Blight", "Another disease"]
-                 if st.session_state.get("last_disease_crop") == "Maize" else
-                 ["Healthy", "Yellow Rust", "Brown Rust", "Septoria",
-                  "Loose Smut", "Another disease"]))
-        if st.button(t("send_feedback"), key="dz_fb_btn"):
-            st.success(save_feedback("bemaari_check", "leaf photo",
-                                     st.session_state["last_disease"],
-                                     fb.startswith("Correct"), correct_label))
+            st.caption(t("result_correct"))
+            fb = st.radio("Feedback", ["Correct ✅", "Incorrect ❌"],
+                          horizontal=True, key="dz_fb",
+                          label_visibility="collapsed",
+                          format_func=lambda v: t("correct")
+                          if v.startswith("Correct") else t("incorrect"))
+            correct_label = ""
+            if fb.startswith("Incorrect"):
+                correct_label = st.selectbox(
+                    t("what_actual"),
+                    (["Healthy", "Common Rust", "Gray Leaf Spot",
+                      "Northern Leaf Blight", "Another disease"]
+                     if dz_crop == "Maize" else
+                     ["Healthy", "Yellow Rust", "Brown Rust", "Septoria",
+                      "Loose Smut", "Another disease"]))
+            _dz_sent = st.session_state.get("dz_fb_sent_for") == (
+                _photo_hash, dz_crop, fb, correct_label)
+            if st.button(t("send_feedback"), key="dz_fb_btn",
+                         disabled=_dz_sent):
+                show_save_result(save_feedback(
+                    "bemaari_check", "leaf photo", label,
+                    fb.startswith("Correct"), correct_label))
+                st.session_state["dz_fb_sent_for"] = (
+                    _photo_hash, dz_crop, fb, correct_label)
 
 elif page == "🌱 Crop Guide":
     st.title(t("crop_guide_title"))
@@ -802,8 +944,7 @@ elif page == "🌦️ Weather Insights":
             c1.metric(t("temp_plain"), f"{w['temp']}°C")
             c2.metric(t("humidity_plain"), f"{w['humidity']}%")
             c3.metric(t("wind_plain"), f"{w['wind']} km/h")
-            for warn in w["warnings"]:
-                st.warning(warn)
+            show_warnings(w, style="warning")
             st.subheader(t("next_3_days"))
             for d, tmax, tmin, rain in w["days"]:
                 st.write(f"**{d}** — " + t("day_line", tmax=tmax, tmin=tmin, rain=rain))
@@ -813,7 +954,13 @@ elif page == "🌦️ Weather Insights":
 elif page == "💧 Spray & Irrigation":
     st.title(t("spray_irr_title"))
     st.write(t("spray_irr_intro"))
-    adv_city = st.text_input(t("your_city"), value=city, key="adv_city")
+    # Keep in step with the sidebar city (a keyed widget otherwise
+    # keeps the first city forever); manual edits here still stick
+    # until the sidebar city changes again.
+    if st.session_state.get("_adv_city_synced") != city:
+        st.session_state["adv_city"] = city
+        st.session_state["_adv_city_synced"] = city
+    adv_city = st.text_input(t("your_city"), key="adv_city")
     col_spray, col_irr = st.columns(2)
     with col_spray:
         st.subheader(t("spray_heading"))
@@ -848,7 +995,8 @@ elif page == "💧 Spray & Irrigation":
 
 elif page == "🧪 Fertilizer Guide":
     st.title(t("fertilizer_title"))
-    acres = st.number_input(t("acres"), min_value=0.5, value=1.0, step=0.5)
+    acres = st.number_input(t("acres"), min_value=0.5, max_value=10000.0,
+                            value=1.0, step=0.5)
     soil = st.selectbox(t("soil_condition"),
                         ["Kamzor (weak)", "Darmiyani (medium)", "Achi (good)"],
                         format_func=lambda v: t({"Kamzor (weak)": "soil_weak",
@@ -867,15 +1015,19 @@ elif page == "💰 Market & Profit":
         try:
             rate = get_mandi_rate(mandi_city)
             st.session_state["mandi_price"] = rate["price_per_maund"]
+            st.session_state["p_price"] = float(rate["price_per_maund"])
             st.success(f"{rate['city']} — {rate['date']}: " + t(
                 "rate_line", price=rate["price_per_maund"], source=rate["source"]))
         except Exception as e:
             st.error(str(e))
-    acres = st.number_input(t("acres"), min_value=0.5, value=1.0, step=0.5, key="p_acres")
-    yld = st.number_input(t("yield_label"), value=40.0)
-    price = st.number_input(t("price_label"),
-                            value=float(st.session_state.get("mandi_price", 3900)))
-    cost = st.number_input(t("cost_label"), value=80000.0)
+    acres = st.number_input(t("acres"), min_value=0.5, max_value=10000.0,
+                            value=1.0, step=0.5, key="p_acres")
+    yld = st.number_input(t("yield_label"), min_value=0.0, value=40.0)
+    if "p_price" not in st.session_state:
+        st.session_state["p_price"] = float(
+            st.session_state.get("mandi_price", 3900))
+    price = st.number_input(t("price_label"), min_value=0.0, key="p_price")
+    cost = st.number_input(t("cost_label"), min_value=0.0, value=80000.0)
     if st.button(t("calc_profit")):
         r = profit_estimate(acres, yld, price, {"total": cost})
         c1, c2, c3 = st.columns(3)
@@ -886,9 +1038,11 @@ elif page == "💰 Market & Profit":
 
 elif page == "📅 Farming Calendar":
     st.title(t("calendar_title"))
-    sowing = st.date_input(t("sowing_date"), value=date.today() - timedelta(days=32))
+    sowing = st.date_input(t("sowing_date"),
+                           value=date.today() - timedelta(days=32),
+                           max_value=date.today())
     if st.button(t("show_schedule")):
-        cal = crop_calendar(sowing)
+        cal = crop_calendar(sowing, lang=lang_code())
         st.write(t("crop_age", d=cal["age_days"]))
         if cal["next_task"]:
             nt = cal["next_task"]
@@ -904,23 +1058,33 @@ elif page == "🔔 Harvest Alerts":
     email = st.text_input(t("your_email"))
     alert_crop = st.selectbox(t("crop_label"), list(CROP_GUIDES))
     harvest = st.date_input(t("harvest_date"),
-                            value=date.today() + timedelta(days=30))
+                            value=date.today() + timedelta(days=30),
+                            min_value=date.today())
     if st.button(t("register_alert")):
-        if "@" not in email:
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",
+                            email.strip()):
             st.error(t("valid_email"))
         else:
-            st.info(save_alert(email, city, harvest.isoformat(), alert_crop))
+            _alert_result = save_alert(email.strip(), city,
+                                       harvest.isoformat(), alert_crop)
+            if str(_alert_result).startswith("✅"):
+                st.success(t("alert_registered"))
+            else:
+                st.warning(_alert_result)
     st.divider()
     st.subheader(t("check_risk_h"))
     if st.button(t("check_risk")):
         try:
             risk = harvest_risk(city, harvest)
-            if risk["level"] == "high":
-                st.error(risk["message"])
+            if risk["days_left"] < 0:
+                st.info(t("risk_past"))
+            elif risk["level"] == "high":
+                st.error(t("risk_high", rain=risk["rain_chance"],
+                           days=risk["days_left"]))
             elif risk["level"] == "medium":
-                st.warning(risk["message"])
+                st.warning(t("risk_medium", rain=risk["rain_chance"]))
             else:
-                st.success(risk["message"])
+                st.success(t("risk_low"))
         except Exception as e:
             st.error(f"{t('could_not_check')}: {e}")
 
@@ -933,7 +1097,7 @@ div[data-testid="stPopover"] {
 }
 div[data-testid="stPopover"] button {
   width: 68px !important; height: 68px !important; border-radius: 50% !important;
-  background: #FFFFFF url("https://raw.githubusercontent.com/nomansiddique/AgriMind-AI/main/kisan_dost.png") center/cover no-repeat !important;
+  background: #16A34A url("https://raw.githubusercontent.com/nomansiddique/AgriMind-AI/main/kisan_dost.png") center/cover no-repeat !important;
   color: transparent !important;
   font-size: 30px !important; box-shadow: 0 6px 20px rgba(20,83,45,.45);
   border: 3px solid #FFFFFF !important;
@@ -959,8 +1123,8 @@ div[data-testid="stPopover"] button p { color: transparent !important; }
 </style>
 """, unsafe_allow_html=True)
 with st.popover("🌱", help=t("chat_help")):
-    if os.path.exists("kisan_dost.png"):
-        st.image("kisan_dost.png", width=110)
+    if os.path.exists(_KISAN):
+        st.image(_KISAN, width=110)
     st.markdown(t("float_greeting"))
     st.caption(t("float_caption"))
     if "float_chat" not in st.session_state:
@@ -968,15 +1132,20 @@ with st.popover("🌱", help=t("chat_help")):
     for _role, _text in st.session_state["float_chat"][-6:]:
         with st.chat_message(_role):
             st.write(_text)
-    _fq = st.text_input(t("float_placeholder"), key="float_q")
-    if st.button(t("send"), key="float_send") and _fq:
-        _lang_name = ("Punjabi (Shahmukhi script, as spoken in Pakistani Punjab)"
-                      if "Pakistan" in lang else
-                      lang.split(" ")[-1].strip("()") if "(" in lang else lang)
+    _fq_key = f"float_q_{st.session_state.get('float_q_n', 0)}"
+    _fq = st.text_input(t("float_placeholder"), key=_fq_key)
+    if st.button(t("send"), key="float_send") and _fq.strip():
+        _fq = _fq.strip()
+        _lang_name = ui_lang_name()
         with st.spinner(t("thinking")):
             _fa = gemini_answer(_fq, _lang_name) or chatbot_answer(_fq, _lang_name)
-        st.session_state["float_chat"] += [("user", _fq),
-                                           ("assistant", _fa)]
+        st.session_state["float_chat"] = (
+            st.session_state["float_chat"]
+            + [("user", _fq), ("assistant", _fa)])[-40:]
+        # Rotate the input key so the sent question does not stay in
+        # the box ready to be accidentally re-sent.
+        st.session_state["float_q_n"] = \
+            st.session_state.get("float_q_n", 0) + 1
         st.rerun()
 
 st.divider()

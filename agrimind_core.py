@@ -1,8 +1,9 @@
 """AgriMind AI core logic.
 
-Prototype note: the disease check below is a transparent colour-based
-prototype for demo/testing with real wheat photos. It is NOT a trained
-medical/agricultural diagnosis model and must not be presented as one.
+Disease check: trained MobileNetV2 models (wheat/maize, see
+model_predict) are the primary path; analyse_leaf_image below is only a
+transparent colour-based fallback when a model cannot load. Neither is
+a lab diagnosis and neither must be presented as one.
 """
 import os
 import re
@@ -40,6 +41,14 @@ def analyse_leaf_image(image: Image.Image) -> dict:
                 "green": 0, "yellow": 0, "brown": 0,
                 "advice": "Leaf ki clear, qareeb se photo dobara lo. Background simple rakho."}
     gp, yp, bp = green / total * 100, yellow / total * 100, brown / total * 100
+    if gp + yp + bp < 20:
+        # Mostly background / not a close-up leaf: never call this
+        # "Healthy" (a grey wall previously scored Healthy at 60%).
+        return {"label": "Photo clear nahi", "confidence": 0,
+                "green": round(gp, 1), "yellow": round(yp, 1),
+                "brown": round(bp, 1),
+                "advice": "Leaf ki clear, qareeb se photo dobara lo. "
+                          "Background simple rakho."}
     # Rust colours need a meaningful share before we warn.
     if bp >= 6 and bp >= yp * 0.5:
         label, conf = "Brown Rust ka shak", min(92, 55 + bp)
@@ -109,15 +118,19 @@ def get_weather(city: str) -> dict:
     rain_probs = _nums("precipitation_probability_max")
     tmaxs = _nums("temperature_2m_max")
     humidity = cur.get("relative_humidity_2m") or 0
-    warnings = []
+    warnings, warning_keys = [], []
     if rain_probs and max(rain_probs) >= 60:
         warnings.append("🌧️ High rain chance in the next 3 days. Avoid spraying/fertilizer before rain.")
+        warning_keys.append("warn_rain")
     if humidity >= 75:
         warnings.append("💧 High humidity. Wheat rust risk may increase — check the leaves.")
+        warning_keys.append("warn_humidity")
     if tmaxs and max(tmaxs) >= 38:
         warnings.append("☀️ High heat expected. Irrigate in the morning or evening.")
+        warning_keys.append("warn_heat")
     if not warnings:
         warnings.append("✅ No major weather warning for the next 3 days.")
+        warning_keys.append("warn_none")
     times = daily.get("time") or []
     days = []
     for i in range(min(3, len(times))):
@@ -131,11 +144,12 @@ def get_weather(city: str) -> dict:
     if not days:
         days = [("Today", cur["temperature_2m"], cur["temperature_2m"],
                  rain_probs[0] if rain_probs else 0)]
-    return {"place": f'{place["name"]}, {place.get("admin1", "Pakistan")}',
+    return {"place": f'{place["name"]}, {place.get("admin1") or "Pakistan"}',
             "temp": cur["temperature_2m"], "humidity": humidity,
             "rain_now": cur.get("precipitation") or 0,
             "wind": cur.get("wind_speed_10m") or 0,
-            "days": days, "warnings": warnings}
+            "days": days, "warnings": warnings,
+            "warning_keys": warning_keys}
 
 def _weather_fallback(city: str, place: dict) -> dict:
     """Backup weather source: MET Norway (free, no API key).
@@ -165,8 +179,11 @@ def _weather_fallback(city: str, place: dict) -> dict:
                  .get("details", {}).get("air_temperature"))
         if isinstance(_temp, (int, float)):
             day["temps"].append(_temp)
-        nxt = entry["data"].get("next_6_hours", {}).get("details", {})
-        day["rain"] = max(day["rain"], nxt.get("precipitation_amount", 0.0))
+        nxt = ((entry.get("data") or {}).get("next_6_hours") or {}).get(
+            "details") or {}
+        _amt = nxt.get("precipitation_amount")
+        if isinstance(_amt, (int, float)):
+            day["rain"] = max(day["rain"], _amt)
     days = []
     for date in [d for d in sorted(by_day) if by_day[d]["temps"]][:3]:
         info = by_day[date]
@@ -175,23 +192,28 @@ def _weather_fallback(city: str, place: dict) -> dict:
         days.append((date, max(info["temps"]), min(info["temps"]), chance))
     if not days:
         raise ValueError("Backup weather bhi nahi mila.")
-    warnings = []
+    warnings, warning_keys = [], []
     if max(day[3] for day in days) >= 60:
         warnings.append("🌧️ High rain chance in the next 3 days. Avoid spraying/fertilizer before rain.")
+        warning_keys.append("warn_rain")
     if (cur.get("relative_humidity") or 0) >= 75:
         warnings.append("💧 High humidity. Wheat rust risk may increase — check the leaves.")
+        warning_keys.append("warn_humidity")
     if max(day[1] for day in days) >= 38:
         warnings.append("☀️ High heat expected. Irrigate in the morning or evening.")
+        warning_keys.append("warn_heat")
     if not warnings:
         warnings.append("✅ No major weather warning for the next 3 days.")
+        warning_keys.append("warn_none")
     rain_now = series[0]["data"].get("next_1_hours", {}).get(
         "details", {}).get("precipitation_amount", 0.0)
-    return {"place": f'{place["name"]}, {place.get("admin1", "Pakistan")}',
+    return {"place": f'{place["name"]}, {place.get("admin1") or "Pakistan"}',
             "temp": cur.get("air_temperature", days[0][1]),
             "humidity": round(cur.get("relative_humidity") or 0),
             "rain_now": rain_now,
             "wind": round((cur.get("wind_speed") or 0) * 3.6, 1),
-            "days": days, "warnings": warnings}
+            "days": days, "warnings": warnings,
+            "warning_keys": warning_keys}
 
 def _spray_from_weather(w: dict) -> dict:
     """Spray window from weather only. Reasons are (key, params) pairs so
@@ -303,9 +325,17 @@ ANSWERS = [
       "پیداوار ودھ", "ودھاواں"),
      "Wheat ki paidawar barhane ke liye: 1) certified, rust-resistant beej waqt par boo; 2) soil test ke mutabiq balanced khad do — DAP sowing par, urea 2 hisso mein; 3) khaas stages (tillering, booting, flowering, grain filling) par pani do; 4) jari bootiyan waqt par khatam karo; 5) rust ke liye har hafta patte check karo aur bemaari confirm ho to expert ke mashware se spray karo; 6) fasal pakne par waqt par katai karo.",
      "گندم کی پیداوار بڑھانے کے لیے: 1) تصدیق شدہ، رسٹ کے خلاف مزاحم بیج وقت پر بوئیں؛ 2) مٹی کے ٹیسٹ کے مطابق متوازن کھاد دیں — ڈی اے پی بوائی پر اور یوریا دو حصوں میں؛ 3) خاص مراحل پر پانی دیں؛ 4) جڑی بوٹیاں وقت پر ختم کریں؛ 5) رسٹ کے لیے ہر ہفتے پتے دیکھیں اور بیماری کی تصدیق ہو تو ماہر کے مشورے سے سپرے کریں؛ 6) فصل پکنے پر وقت پر کٹائی کریں۔"),
-    (("makai", "maize", "surakh", "sundi", "مکئی", "سوراخ", "سنڈی"),
+    # Bare "maize/makai" is NOT a keyword here: it used to swallow every
+    # maize question (incl. "maize rust") into the armyworm answer.
+    (("surakh", "sundi", "armyworm", "holes in maize", "maize holes",
+      "سوراخ", "سنڈی"),
      "Makai ke patton mein surakh aksar sundi (fall armyworm) ki wajah se hote hain. Leaf ke darmiyan wali teh (whorl) khol kar dekho, wahan sundi aur us ka gand (frass) mile ga. Zyada nuqsan ho to agriculture expert se confirm karke hi spray karo, andaza se spray na karo.",
      "مکئی کے پتوں میں سوراخ اکثر سنڈی کی وجہ سے ہوتے ہیں۔ پتے کی درمیانی تہہ کھول کر دیکھیں، وہاں سنڈی ملے گی۔ زیادہ نقصان ہو تو ماہر سے تصدیق کے بعد ہی سپرے کریں۔"),
+    (("maize rust", "maize disease", "makai ki bemaari", "makai bemaari",
+      "common rust", "gray leaf", "grey leaf", "leaf blight",
+      "مکئی کی بیماری", "مکئی رسٹ"),
+     "Makai ke patton par chotay brown danay common rust, lambay surmai dhabbay gray leaf spot ya northern leaf blight ho saktay hain. Photo AgriMind ke Bemaari Check mein Maize select karke check karo, phir agriculture expert se confirm karke hi spray karo.",
+     "مکئی کے پتوں پر چھوٹے بھورے دانے کامن رسٹ، لمبے سرمئی دھبے گرے لیف سپاٹ یا ناردرن لیف بلائٹ ہو سکتے ہیں۔ تصویر بیماری چیک میں مکئی منتخب کر کے دیکھیں اور ماہر سے تصدیق کے بعد ہی سپرے کریں۔"),
     (("rust", "zang", "peela", "yellow", "brown", "dhabb", "رسٹ", "زنگ", "پیلا", "بیماری"),
      "Rust wheat ki fungal bemaari hai. Yellow rust mein peeli pattiyan aur brown rust mein brown/orange dhabbay bante hain. Photo AgriMind ke Bemaari Check tab mein check karo, phir agriculture expert se confirm karke hi fungicide use karo.",
      "رسٹ گندم کی پھپھوندی والی بیماری ہے۔ پیلے رسٹ میں پیلی پٹیاں اور بھورے رسٹ میں بھورے دھبے بنتے ہیں۔ پتے کی تصویر بیماری چیک میں دیکھیں اور ماہر سے تصدیق کے بعد ہی سپرے کریں۔"),
@@ -336,6 +366,7 @@ ANSWERS = [
 ANSWERS_PUNJABI_SHAHMUKHI = [
     "کنک دی پیداوار ودھان لئی: 1) تصدیق شدہ، رسٹ توں بچن والا بیج ویلے تے بوو؛ 2) مٹی دے ٹیسٹ دے مطابق متوازن کھاد دیو — ڈی اے پی بوائی ویلے تے یوریا دو حصیاں وچ؛ 3) خاص مرحلیاں تے پانی دیو؛ 4) جڑی بوٹیاں ویلے تے مکاو؛ 5) رسٹ لئی ہر ہفتے پتے ویکھو تے بیماری دی تصدیق ہووے تے ماہر دے مشورے نال سپرے کرو؛ 6) فصل پکن تے ویلے تے کٹائی کرو۔",
     "مکئی دے پتیاں وچ سوراخ اکثر سنڈی (فال آرمی ورم) دی وجہ توں ہوندے نیں۔ پتے دی وچلی تہہ کھول کے ویکھو، اوتھے سنڈی ملے گی۔ زیادہ نقصان ہووے تے ماہر توں تصدیق کر کے ای سپرے کرو، اندازے نال سپرے نہ کرو۔",
+    "مکئی دے پتیاں تے نکے بھورے دانے کامن رسٹ، لمبے سرمئی دھبے گرے لیف سپاٹ یا ناردرن لیف بلائٹ ہو سکدے نیں۔ تصویر بیماری چیک وچ مکئی چن کے ویکھو تے ماہر توں تصدیق کر کے ای سپرے کرو۔",
     "رسٹ کنک دی پھپھوندی والی بیماری اے۔ پیلے رسٹ وچ پیلیاں پٹیاں تے بھورے رسٹ وچ بھورے دھبے بندے نیں۔ پتے دی تصویر بیماری چیک وچ ویکھو تے ماہر توں تصدیق کر کے ای سپرے کرو۔",
     "ڈی اے پی بوائی ویلے تے یوریا دو حصیاں وچ دتی جاندی اے۔ پہلا حصہ پہلے پانی نال تے دوجا حصہ دوجے پانی دے نیڑے دیو۔ صحیح مقدار مٹی دے ٹیسٹ تے منحصر اے۔",
     "کنک نوں خاص مرحلیاں تے پانی چاہیدا اے۔ پہلا پانی عام طور تے بوائی دے ویہہ توں پچی دن بعد دیو، فیر شاخاں نکلن، بالی بنن، پھل آن تے دانہ بھرن دے مرحلے تے پانی دیو۔",
@@ -358,6 +389,10 @@ ANSWERS_ENGLISH = [
     ("Holes in maize leaves are often caused by fall armyworm. Open the "
      "leaf whorl and check for the caterpillar and its frass. If damage "
      "is heavy, confirm with an agriculture expert before spraying."),
+    ("Small brown pustules on maize leaves may be common rust; long "
+     "grey spots may be gray leaf spot or northern leaf blight. Check a "
+     "photo in Crop Disease Detection with Maize selected and confirm "
+     "with an expert before spraying."),
     ("Rust is a fungal wheat disease. Yellow rust makes yellow stripes; "
      "brown rust makes brown/orange spots. Check a leaf photo in Crop "
      "Disease Detection and confirm with an expert before spraying."),
@@ -381,10 +416,18 @@ ANSWERS_ENGLISH = [
 ]
 
 
+def _keyword_hit(keyword: str, q: str) -> bool:
+    """Latin keywords match whole words/phrases only, so e.g. "water"
+    does not fire inside "watermelon"; script keywords match as-is."""
+    if keyword.isascii():
+        return re.search(r"\b" + re.escape(keyword) + r"\b", q) is not None
+    return keyword in q
+
+
 def _topic(question: str):
     q = str(question or "").lower().strip()
     for keys, roman, urdu in ANSWERS:
-        if any(k in q for k in keys):
+        if any(_keyword_hit(k, q) for k in keys):
             return roman, urdu
     return None
 
@@ -398,21 +441,27 @@ def chatbot_answer(question: str, language: str = None) -> str:
     """
     lang = str(language or "").lower()
     q = str(question or "").lower().strip()
+    # Shahmukhi answers only for Shahmukhi Punjabi. Gurmukhi Punjabi and
+    # Hindi have no fallback texts yet, so they get the English answer
+    # (documented fallback) instead of a wrong-script Shahmukhi one.
+    shahmukhi = "shahmukhi" in lang
+    english_fallback = lang in ("english", "hindi") or (
+        "punjabi" in lang and not shahmukhi)
     for i, (keys, roman, urdu) in enumerate(ANSWERS):
-        if any(k in q for k in keys):
-            if "punjabi" in lang:
+        if any(_keyword_hit(k, q) for k in keys):
+            if shahmukhi:
                 return ANSWERS_PUNJABI_SHAHMUKHI[i]
             if lang == "urdu":
                 return urdu
-            if lang == "english":
+            if english_fallback:
                 return ANSWERS_ENGLISH[i]
             return roman
-    if lang == "english":
+    if english_fallback:
         return ("I can help with these topics: wheat yield, rust/disease, "
                 "fertilizer (urea/DAP), water, seed, weather, pests and "
                 "profit. For example, ask: 'How can I improve wheat "
                 "production?' or 'When should I apply urea?'")
-    if "punjabi" in lang:
+    if shahmukhi:
         return ("مینو ایہناں موضوعاں تے مدد کر سکدا واں: بیماری، کھاد، پانی، "
                 "بیج، موسم، کیڑے تے منافع۔ مثال دے طور تے پچھو: یوریا کدوں دیواں؟")
     if lang == "urdu":
@@ -433,6 +482,10 @@ def chatbot_answer_urdu(question: str) -> str:
 
 
 def fertilizer_estimate(acres: float, soil: str) -> dict:
+    try:
+        acres = max(0.0, float(acres or 0))
+    except (TypeError, ValueError):
+        acres = 0.0
     factor = {"Kamzor": 1.15, "Darmiyani": 1.0, "Achi": 0.85}.get(
         str(soil or "").split(" ")[0], 1.0)
     return {"dap_bags": round(acres * 1.0 * factor, 1),
@@ -443,11 +496,18 @@ def fertilizer_estimate(acres: float, soil: str) -> dict:
 
 
 def profit_estimate(acres, yield_maund_per_acre, price_per_maund, costs: dict) -> dict:
-    acres = float(acres or 0)
-    revenue = acres * float(yield_maund_per_acre or 0) * float(price_per_maund or 0)
-    total_cost = sum(float(v or 0) for v in (costs or {}).values())
+    def _nonneg(v):
+        try:
+            return max(0.0, float(v or 0))
+        except (TypeError, ValueError):
+            return 0.0
+    acres = _nonneg(acres)
+    yield_maund_per_acre = _nonneg(yield_maund_per_acre)
+    price_per_maund = _nonneg(price_per_maund)
+    revenue = acres * yield_maund_per_acre * price_per_maund
+    total_cost = sum(_nonneg(v) for v in (costs or {}).values())
     profit = revenue - total_cost
-    breakeven = total_cost / (acres * float(price_per_maund or 0)) if acres and price_per_maund else 0
+    breakeven = total_cost / (acres * price_per_maund) if acres and price_per_maund else 0
     return {"revenue": revenue, "total_cost": total_cost, "profit": profit,
             "profit_per_acre": profit / acres if acres else 0,
             "breakeven_yield": round(breakeven, 1)}
@@ -467,29 +527,108 @@ CROP_SCHEDULE = [
 ]
 
 
-def crop_calendar(sowing: date, today: date = None) -> dict:
+# Calendar text per UI language, same order as CROP_SCHEDULE.
+# "en" is the English schedule; Roman Urdu stays the default fallback.
+CROP_SCHEDULE_I18N = {
+    "en": [
+        ("Sowing", "Apply DAP at sowing. Use certified, clean seed."),
+        ("First irrigation + urea (first half)", "Irrigate 20-25 days after sowing, with the first half of urea."),
+        ("Rust / pest check", "Check leaves carefully: yellow stripes or brown spots? Test a photo in Crop Disease Detection."),
+        ("Second irrigation + urea (second half)", "Give the second irrigation and complete the second half of urea."),
+        ("Booting-stage irrigation", "Irrigate before the head emerges (booting); this stage matters for yield."),
+        ("Heading / flowering irrigation", "Keep moisture at heading and flowering; check for rust again."),
+        ("Grain-filling irrigation", "Give the last irrigation at grain filling; do not delay too long."),
+        ("Harvest preparation", "Prepare to harvest when the crop is golden and grain is hard. Check the weather first."),
+    ],
+    "ur": [
+        ("بوائی", "بوائی کے وقت ڈی اے پی ڈالیں۔ تصدیق شدہ، صاف بیج استعمال کریں۔"),
+        ("پہلا پانی + یوریا (پہلا حصہ)", "بوائی کے 20-25 دن بعد پہلا پانی دیں، ساتھ یوریا کا پہلا حصہ۔"),
+        ("زنگ / کیڑا جانچ", "پتے غور سے دیکھیں: پیلی دھاریاں یا بھورے دھبے تو نہیں؟ تصویر بیماری جانچ میں دیکھیں۔"),
+        ("دوسرا پانی + یوریا (دوسرا حصہ)", "دوسرا پانی دیں اور یوریا کا دوسرا حصہ مکمل کریں۔"),
+        ("بوٹنگ مرحلے کا پانی", "بالی نکلنے سے پہلے (بوٹنگ) پانی ضرور دیں، یہ پیداوار کے لیے اہم ہے۔"),
+        ("بالی / پھول کا پانی", "بالی اور پھول کے مرحلے پر نمی برقرار رکھیں، زنگ دوبارہ دیکھیں۔"),
+        ("دانہ بھرنے کا پانی", "دانہ بھرنے کے مرحلے پر آخری پانی دیں، زیادہ دیر نہ کریں۔"),
+        ("کٹائی کی تیاری", "فصل سنہری ہو جائے اور دانہ سخت ہو تو کٹائی کی تیاری کریں۔ موسم دیکھ کر کٹائی کریں۔"),
+    ],
+    "pa_pk": [
+        ("بجائی", "بجائی ویلے ڈی اے پی پاؤ۔ پکا (تصدیق شدہ)، صاف بیج ورتو۔"),
+        ("پہلا پانی + یوریا (پہلا حصہ)", "بجائی توں 20-25 دن بعد پہلا پانی دیو، نال یوریا دا پہلا حصہ۔"),
+        ("زنگ / کیڑا جانچ", "پتے غور نال ویکھو: پیلیاں دھاریاں یا بھورے دھبے تے نہیں؟ تصویر بیماری جانچ وچ ویکھو۔"),
+        ("دوجا پانی + یوریا (دوجا حصہ)", "دوجا پانی دیو تے یوریا دا دوجا حصہ پورا کرو۔"),
+        ("بوٹنگ مرحلے دا پانی", "بالی نکلن توں پہلاں (بوٹنگ) پانی ضرور دیو، ایہہ پیداوار لئی اہم اے۔"),
+        ("بالی / پھل دا پانی", "بالی تے پھل دے مرحلے تے نمی برقرار رکھو، زنگ فیر ویکھو۔"),
+        ("دانہ بھرن دا پانی", "دانہ بھرن دے مرحلے تے آخری پانی دیو، ودھ دیر نہ کرو۔"),
+        ("وڈھائی دی تیاری", "فصل سنہری ہو جاوے تے دانہ سخت ہووے تے وڈھائی دی تیاری کرو۔ موسم ویکھ کے وڈھائی کرو۔"),
+    ],
+    "hi": [
+        ("बुवाई", "बुवाई के समय DAP डालें। प्रमाणित, साफ बीज उपयोग करें।"),
+        ("पहला पानी + यूरिया (पहला भाग)", "बुवाई के 20-25 दिन बाद पहला पानी दें, साथ यूरिया का पहला भाग।"),
+        ("रतुआ / कीट जांच", "पत्ते ध्यान से देखें: पीली धारियां या भूरे धब्बे तो नहीं? तस्वीर रोग जांच में देखें।"),
+        ("दूसरा पानी + यूरिया (दूसरा भाग)", "दूसरा पानी दें और यूरिया का दूसरा भाग पूरा करें।"),
+        ("बूटिंग अवस्था का पानी", "बाली निकलने से पहले (बूटिंग) पानी ज़रूर दें, यह उपज के लिए महत्वपूर्ण है।"),
+        ("बाली / फूल का पानी", "बाली और फूल की अवस्था पर नमी बनाए रखें, रतुआ फिर देखें।"),
+        ("दाना भरने का पानी", "दाना भरने की अवस्था पर आखिरी पानी दें, ज़्यादा देर न करें।"),
+        ("कटाई की तैयारी", "फसल सुनहरी हो जाए और दाना सख्त हो तो कटाई की तैयारी करें। मौसम देखकर कटाई करें।"),
+    ],
+    "pa": [
+        ("ਬਿਜਾਈ", "ਬਿਜਾਈ ਵੇਲੇ DAP ਪਾਓ। ਪ੍ਰਮਾਣਿਤ, ਸਾਫ਼ ਬੀਜ ਵਰਤੋ।"),
+        ("ਪਹਿਲਾ ਪਾਣੀ + ਯੂਰੀਆ (ਪਹਿਲਾ ਹਿੱਸਾ)", "ਬਿਜਾਈ ਤੋਂ 20-25 ਦਿਨ ਬਾਅਦ ਪਹਿਲਾ ਪਾਣੀ ਦਿਓ, ਨਾਲ ਯੂਰੀਆ ਦਾ ਪਹਿਲਾ ਹਿੱਸਾ।"),
+        ("ਕੁੰਗੀ / ਕੀੜਾ ਜਾਂਚ", "ਪੱਤੇ ਧਿਆਨ ਨਾਲ ਦੇਖੋ: ਪੀਲੀਆਂ ਧਾਰੀਆਂ ਜਾਂ ਭੂਰੇ ਧੱਬੇ ਤਾਂ ਨਹੀਂ? ਤਸਵੀਰ ਬਿਮਾਰੀ ਜਾਂਚ ਵਿੱਚ ਦੇਖੋ।"),
+        ("ਦੂਜਾ ਪਾਣੀ + ਯੂਰੀਆ (ਦੂਜਾ ਹਿੱਸਾ)", "ਦੂਜਾ ਪਾਣੀ ਦਿਓ ਅਤੇ ਯੂਰੀਆ ਦਾ ਦੂਜਾ ਹਿੱਸਾ ਪੂਰਾ ਕਰੋ।"),
+        ("ਬੂਟਿੰਗ ਅਵਸਥਾ ਦਾ ਪਾਣੀ", "ਬਾਲੀ ਨਿਕਲਣ ਤੋਂ ਪਹਿਲਾਂ (ਬੂਟਿੰਗ) ਪਾਣੀ ਜ਼ਰੂਰ ਦਿਓ, ਇਹ ਉਪਜ ਲਈ ਮਹੱਤਵਪੂਰਨ ਹੈ।"),
+        ("ਬਾਲੀ / ਫੁੱਲ ਦਾ ਪਾਣੀ", "ਬਾਲੀ ਅਤੇ ਫੁੱਲ ਦੀ ਅਵਸਥਾ 'ਤੇ ਨਮੀ ਬਣਾਈ ਰੱਖੋ, ਕੁੰਗੀ ਫਿਰ ਦੇਖੋ।"),
+        ("ਦਾਣਾ ਭਰਨ ਦਾ ਪਾਣੀ", "ਦਾਣਾ ਭਰਨ ਦੀ ਅਵਸਥਾ 'ਤੇ ਆਖਰੀ ਪਾਣੀ ਦਿਓ, ਵੱਧ ਦੇਰ ਨਾ ਕਰੋ।"),
+        ("ਵਾਢੀ ਦੀ ਤਿਆਰੀ", "ਫਸਲ ਸੁਨਹਿਰੀ ਹੋ ਜਾਵੇ ਅਤੇ ਦਾਣਾ ਸਖ਼ਤ ਹੋਵੇ ਤਾਂ ਵਾਢੀ ਦੀ ਤਿਆਰੀ ਕਰੋ। ਮੌਸਮ ਦੇਖ ਕੇ ਵਾਢੀ ਕਰੋ।"),
+    ],
+}
+CROP_CALENDAR_NOTES = {
+    "en": "This is a general estimate. Dates can shift with variety, area, rain and soil moisture. Confirm the final decision with a local agriculture expert.",
+    "ur": "یہ عمومی اندازہ ہے۔ قسم، علاقے، بارش اور زمین کی نمی کے مطابق تاریخیں آگے پیچھے ہو سکتی ہیں۔ حتمی فیصلہ مقامی زرعی ماہر کی ہدایت سے کریں۔",
+    "pa_pk": "ایہہ عمومی اندازہ اے۔ قسم، علاقے، مینہ تے زمین دی نمی مطابق تاریخاں اگے پچھے ہو سکدیاں نیں۔ آخری فیصلہ مقامی کھیتی ماہر دی ہدایت نال کرو۔",
+    "hi": "यह सामान्य अनुमान है। किस्म, क्षेत्र, बारिश और मिट्टी की नमी के अनुसार तारीखें आगे-पीछे हो सकती हैं। अंतिम फैसला स्थानीय कृषि विशेषज्ञ की सलाह से करें।",
+    "pa": "ਇਹ ਆਮ ਅਨੁਮਾਨ ਹੈ। ਕਿਸਮ, ਖੇਤਰ, ਮੀਂਹ ਅਤੇ ਮਿੱਟੀ ਦੀ ਨਮੀ ਅਨੁਸਾਰ ਤਾਰੀਖ਼ਾਂ ਅੱਗੇ-ਪਿੱਛੇ ਹੋ ਸਕਦੀਆਂ ਹਨ। ਆਖਰੀ ਫੈਸਲਾ ਸਥਾਨਕ ਖੇਤੀ ਮਾਹਰ ਦੀ ਸਲਾਹ ਨਾਲ ਕਰੋ।",
+}
+
+
+def crop_calendar(sowing: date, today: date = None, lang: str = "en") -> dict:
     """Wheat schedule from sowing date: age, next task, full list."""
     today = today or date.today()
     age = (today - sowing).days
-    schedule = [{"date": sowing + timedelta(days=days), "days": days,
-                 "title": title, "detail": detail}
-                for days, title, detail in CROP_SCHEDULE]
+    texts = CROP_SCHEDULE_I18N.get(lang)
+    schedule = []
+    for i, (days, title, detail) in enumerate(CROP_SCHEDULE):
+        if texts and i < len(texts):
+            title, detail = texts[i]
+        schedule.append({"date": sowing + timedelta(days=days),
+                         "days": days, "title": title, "detail": detail})
     upcoming = [s for s in schedule if s["date"] >= today]
     return {"age_days": age, "schedule": schedule,
             "next_task": upcoming[0] if upcoming else None,
-            "note": ("Ye aam estimate hai. Variety, ilaqa, barish aur zameen ki nami "
-                     "ke hisab se dates aage peeche ho sakti hain. Final faisla "
-                     "local agriculture expert ki hidayat se karo.")}
+            "note": CROP_CALENDAR_NOTES.get(
+                lang,
+                "Ye aam estimate hai. Variety, ilaqa, barish aur zameen ki "
+                "nami ke hisab se dates aage peeche ho sakti hain. Final "
+                "faisla local agriculture expert ki hidayat se karo.")}
 
 
-def transcribe_audio(audio_path: str) -> str:
-    """Urdu speech-to-text from a recorded audio file (needs internet)."""
+def transcribe_audio(audio_path: str, language: str = None) -> str:
+    """Speech-to-text from a recorded audio file (needs internet).
+
+    The UI language is tried first: recognize_google rarely errors on
+    the wrong language, it just returns gibberish in that script, so
+    always trying Urdu first mis-heard English speakers.
+    """
     import speech_recognition as sr
     recognizer = sr.Recognizer()
     with sr.AudioFile(audio_path) as source:
         audio = recognizer.record(source)
-    # Try Urdu, English, Hindi, Punjabi - farmer may speak any.
-    for _lang in ("ur-PK", "en-US", "hi-IN", "pa-IN"):
+    _first = {"en": "en-US", "ur": "ur-PK", "pa_pk": "ur-PK",
+              "hi": "hi-IN", "pa": "pa-IN"}.get(
+                  str(language or "").lower())
+    _order = [_first] if _first else []
+    _order += [c for c in ("ur-PK", "en-US", "hi-IN", "pa-IN")
+               if c not in _order]
+    for _lang in _order:
         try:
             return recognizer.recognize_google(audio, language=_lang)
         except Exception:
@@ -625,6 +764,18 @@ def _voice_language_key(language: str = None, text: str = "") -> str:
     return "English"
 
 
+def _truncate_sentences(text: str, limit: int) -> str:
+    """Cut at the last sentence end within limit, not mid-word."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    for sep in ("۔ ", ". ", "? ", "! ", "؟ "):
+        pos = cut.rfind(sep)
+        if pos > limit // 2:
+            return cut[:pos + 1].strip()
+    return cut.rsplit(" ", 1)[0].strip()
+
+
 def elevenlabs_audio(text: str, out_path: str, language: str = None) -> bool:
     """Natural voice via ElevenLabs if key set; False -> use gTTS.
 
@@ -646,10 +797,10 @@ def elevenlabs_audio(text: str, out_path: str, language: str = None) -> bool:
     settings = {"stability": 0.5, "similarity_boost": 0.75,
                 "style": 0, "use_speaker_boost": True}
     attempts = [
-        {"text": text[:800], "model_id": "eleven_v3",
+        {"text": _truncate_sentences(text, 800), "model_id": "eleven_v3",
          "language_code": LANGUAGE_CODE_BY_LANGUAGE[lang_key],
          "voice_settings": settings},
-        {"text": text[:800], "model_id": "eleven_multilingual_v2",
+        {"text": _truncate_sentences(text, 800), "model_id": "eleven_multilingual_v2",
          "voice_settings": settings},
     ]
     for payload in attempts:
@@ -681,7 +832,7 @@ def speak_text_file(text: str, out_path: str, language: str = None) -> str:
     """
     if elevenlabs_audio(text, out_path, language=language):
         return "elevenlabs"
-    spoken = clean_tts_text(text)[:500]
+    spoken = _truncate_sentences(clean_tts_text(text), 500)
     if not spoken:
         return "none"
     try:
@@ -723,7 +874,9 @@ MANDI_CITIES = {
 def get_mandi_rate(city: str = "Lahore") -> dict:
     """Today's wheat rate (Rs per maund / 40 kg) for a mandi city."""
     import re
-    slug = MANDI_CITIES.get(city, city.strip().lower().replace(" ", "-"))
+    slug = MANDI_CITIES.get(
+        city, re.sub(r"[^a-z0-9-]", "",
+                     str(city or "").strip().lower().replace(" ", "-")))
     url = f"https://www.kisankapakistan.com.pk/prices/{slug}"
     try:
         html = requests.get(url, timeout=20,
@@ -733,12 +886,37 @@ def get_mandi_rate(city: str = "Lahore") -> dict:
                          "check karo, ya rate khud likh do.")
     text = re.sub(r"<[^>]+>", " ", html)  # strip tags/comments
     text = re.sub(r"\s+", " ", text)
-    price = re.search(r"Rs\s*([\d,]+)\s*/\s*40\s*KG", text)
-    if not price:
+    matches = list(re.finditer(r"Rs\s*([\d,]+)\s*/\s*40\s*KG", text))
+    if not matches:
+        raise ValueError("Aaj ka rate nahi mila. Thodi dair baad dobara try karo, "
+                         "ya Munafa tab mein rate khud likh do.")
+    # Prefer a price stated near "wheat/gandum" so another commodity's
+    # rate on the same page is not presented as the wheat rate; fall
+    # back to the first price (previous behaviour) if none is near.
+    # Conservative wheat check: keep the first price (previous,
+    # live-verified behaviour) unless it is explicitly labelled as a
+    # different commodity and a later price is labelled wheat.
+    def _before(i):
+        return text[(matches[i - 1].end() if i else 0):matches[i].start()]
+
+    _other = re.search(
+        r"onion|potato|tomato|rice|maize|cotton|sugarcane|پیاز|آلو|ٹماٹر|"
+        r"چاول|مکئی|کپاس", _before(0), re.IGNORECASE)
+    _wheat_first = re.search(r"wheat|gandum|گندم", _before(0),
+                             re.IGNORECASE)
+    price = matches[0]
+    if _other and not _wheat_first:
+        price = next(
+            (m for i, m in enumerate(matches)
+             if i and re.search(r"wheat|gandum|گندم", _before(i),
+                                re.IGNORECASE)),
+            matches[0])
+    _price = int(price.group(1).replace(",", ""))
+    if not 1000 <= _price <= 15000:
         raise ValueError("Aaj ka rate nahi mila. Thodi dair baad dobara try karo, "
                          "ya Munafa tab mein rate khud likh do.")
     date_match = re.search(r"Mandi\s*[•·]\s*([0-9]{1,2}\s+\w{3,9}\s+[0-9]{4})", text)
-    return {"city": city, "price_per_maund": int(price.group(1).replace(",", "")),
+    return {"city": city, "price_per_maund": _price,
             "date": date_match.group(1) if date_match else "date maloom nahi",
             "source": "Kisan Ka Pakistan (AMIS bulletins se compiled)", "url": url}
 
@@ -1232,7 +1410,10 @@ def save_alert(email: str, city: str, harvest_date: str, crop: str = "Wheat") ->
                "Prefer": "return=minimal"}
     if not key.startswith("sb_publishable_"):
         headers["Authorization"] = f"Bearer {key}"
-    record = {"email": email.strip(), "city": city.strip(),
+    email = str(email or "").strip()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        return "⚠️ Please enter a valid email address."
+    record = {"email": email, "city": str(city or "").strip(),
               "crop": crop, "harvest_date": harvest_date}
     try:
         r = requests.post(f"{url}/rest/v1/alerts", json=record,
@@ -1241,8 +1422,9 @@ def save_alert(email: str, city: str, harvest_date: str, crop: str = "Wheat") ->
             return "✅ Alert registered. We will email you if bad weather threatens your harvest."
         return (f"⚠️ Could not register (error {r.status_code}). "
                 "The alerts table may not be set up yet.")
-    except Exception as e:
-        return f"⚠️ Could not register: {e}"
+    except Exception:
+        return ("⚠️ Could not register. Check your internet and "
+                "try again.")
 
 
 def harvest_risk(city: str, harvest_date) -> dict:
@@ -1252,7 +1434,10 @@ def harvest_risk(city: str, harvest_date) -> dict:
     days_left = (harvest_date - _date.today()).days
     rain_chance = max((d[3] for d in (w.get("days") or [])[:2]), default=0)
     near = 0 <= days_left <= 15
-    if near and rain_chance >= 60:
+    if days_left < 0:
+        level, msg = "low", ("That harvest date has already passed. "
+                             "Enter the coming harvest date to check risk.")
+    elif near and rain_chance >= 60:
         level, msg = "high", (f"⚠️ Rain chance {rain_chance}% in the next 2 days and harvest is "
                               f"{days_left} days away. Consider harvesting early if the crop is ripe.")
     elif near and rain_chance >= 30:
@@ -1260,7 +1445,8 @@ def harvest_risk(city: str, harvest_date) -> dict:
                                 "forecast and be ready to harvest.")
     else:
         level, msg = "low", "No major harvest weather risk in the next 2 days."
-    return {"level": level, "message": msg, "weather": w, "days_left": days_left}
+    return {"level": level, "message": msg, "weather": w,
+            "days_left": days_left, "rain_chance": rain_chance}
 
 
 # ---------------- Gemini AI (optional, key from environment) ----------------
@@ -1292,8 +1478,13 @@ def _gemini_call(parts, system="", models=None):
                                  "temperature": 0.4}}
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
+    import time as _clock
+    _deadline = _clock.monotonic() + 75
     _errors = []
     for model in (models or GEMINI_CHAT_MODELS):
+        if _clock.monotonic() > _deadline:
+            _errors.append("time budget exceeded")
+            break
         for _try in range(2):
             try:
                 r = requests.post(
@@ -1335,8 +1526,17 @@ def gemini_answer(question, language="English"):
 
     Successful answers are cached in memory for the session so repeated
     questions do not spend free-tier quota again."""
+    if not str(question or "").strip():
+        return None
     _cache_key = (" ".join(str(question).lower().split()), language)
-    if _cache_key in _GEMINI_ANSWER_CACHE:
+    # Time-sensitive answers (weather/price/today) must never be served
+    # stale from cache; the cache is also capped so the shared process
+    # does not grow without bound across sessions.
+    _time_sensitive = bool(re.search(
+        r"\b(weather|mausam|barish|rain|price|qeemat|rate|mandi|today|"
+        r"aaj|kal|tomorrow)\b|موسم|بارش|قیمت|منڈی|آج|کل",
+        str(question).lower()))
+    if not _time_sensitive and _cache_key in _GEMINI_ANSWER_CACHE:
         return _GEMINI_ANSWER_CACHE[_cache_key]
     _script_note = (" Reply ONLY in Punjabi written in Shahmukhi script "
                     "(Urdu-like letters), not in Urdu, Roman Urdu or "
@@ -1350,26 +1550,34 @@ def gemini_answer(question, language="English"):
               "agriculture expert and the product label. Keep it under "
               "180 words unless asked for detail.")
     _answer = _gemini_call([{"text": question}], system, GEMINI_CHAT_MODELS)
-    if _answer:
+    if _answer and not _time_sensitive:
+        if len(_GEMINI_ANSWER_CACHE) >= 200:
+            _GEMINI_ANSWER_CACHE.clear()
         _GEMINI_ANSWER_CACHE[_cache_key] = _answer
     return _answer
 
 
-def gemini_leaf_advice(image_bytes, mime="image/jpeg"):
+def gemini_leaf_advice(image_bytes, mime="image/jpeg", language="English"):
     """Gemini vision look at a leaf photo; None if unavailable.
     This is an AI opinion, not a lab diagnosis."""
+    if not image_bytes:
+        return None
     prompt = ("Look at this crop leaf photo. Say: 1) what crop it looks "
               "like, 2) whether it looks healthy or diseased, and the most "
               "likely disease if any, 3) visible symptoms, 4) simple "
               "treatment steps, 5) prevention. Be honest about uncertainty "
               "and tell the farmer to confirm with an agriculture expert "
-              "before spraying. Keep it under 200 words.")
+              "before spraying. Keep it under 200 words. "
+              f"Reply ONLY in {language}.")
     parts = [{"text": prompt},
              {"inline_data": {"mime_type": mime,
                               "data": _b64.b64encode(image_bytes).decode()}}]
     return _gemini_call(parts, models=GEMINI_VISION_MODELS)
 
-# --- Trained disease models (MobileNetV2): wheat V2 5 classes, maize 4 ---
+# --- Trained disease models (MobileNetV2): wheat 5 classes, maize 4 ---
+# No accuracy figure is claimed in the UI. (Wheat 3-class validation was
+# 91.7% and maize 93.3%; a fine-tuned wheat file scoring 93.6% in
+# validation has NOT been uploaded, so that number must not be shown.)
 MODEL_LABELS = ["Brown Rust", "Healthy", "Loose Smut", "Septoria", "Yellow Rust"]
 MAIZE_LABELS = ["Common Rust", "Gray Leaf Spot", "Healthy",
                 "Northern Leaf Blight"]
@@ -1379,6 +1587,8 @@ MODELS = {
 }
 _models = {}
 _models_failed = set()
+import threading as _threading
+_model_lock = _threading.Lock()
 
 def model_predict(image, crop="Wheat"):
     """Predict with the trained model for crop. Dict or None if unavailable.
@@ -1387,30 +1597,41 @@ def model_predict(image, crop="Wheat"):
     a failed load is remembered so every photo does not retry a slow
     TensorFlow load during a demo.
     """
+    if crop not in MODELS:
+        crop = "Wheat"
     try:
         import numpy as np
-        path, labels = MODELS.get(crop, MODELS["Wheat"])
+        path, labels = MODELS[crop]
         if crop in _models_failed:
             return None
         if crop not in _models:
-            full = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                path)
-            if not os.path.exists(full):
-                _models_failed.add(crop)
-                return None
-            import tensorflow as tf
-            _models[crop] = tf.keras.models.load_model(full)
+            with _model_lock:  # sessions share this process; load once
+                if crop not in _models and crop not in _models_failed:
+                    full = os.path.join(
+                        os.path.dirname(os.path.abspath(__file__)), path)
+                    if not os.path.exists(full):
+                        _models_failed.add(crop)
+                        return None
+                    import tensorflow as tf
+                    _models[crop] = tf.keras.models.load_model(full)
+        if crop not in _models:
+            return None
         img = image.convert("RGB").resize((224, 224))
         arr = np.expand_dims(np.array(img, dtype="float32"), 0)
         probs = _models[crop].predict(arr, verbose=0)[0]
-        n = min(len(labels), len(probs))
-        if n == 0:
+        if len(probs) != len(labels):
+            # Model file and label list disagree (e.g. a 3-class file
+            # with 5 labels would call Yellow Rust "Loose Smut").
+            # Refuse to guess: caller falls back to colour analysis.
+            globals()["MODEL_LAST_ERROR"] = (
+                f"{crop}: model outputs {len(probs)}, "
+                f"labels {len(labels)}")
             return None
-        i = int(probs[:n].argmax())
+        i = int(probs.argmax())
         return {"label": labels[i],
                 "confidence": round(float(probs[i]) * 100),
                 "probs": {labels[j]: round(float(probs[j]) * 100)
-                          for j in range(n)}}
+                          for j in range(len(labels))}}
     except Exception:
         if crop not in _models:
             _models_failed.add(crop)
