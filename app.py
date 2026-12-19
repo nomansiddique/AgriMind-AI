@@ -630,26 +630,21 @@ def show_save_result(result):
         st.warning(result)
 
 
-def _sync_lang_from_sidebar():
-    st.session_state["dashboard_lang"] = st.session_state.get("lang", "English")
-
-
 def _sync_lang_from_dashboard():
     st.session_state["lang"] = st.session_state.get("dashboard_lang", "English")
 
 
-if "lang" not in st.session_state:
+if st.session_state.get("lang") not in LANG_LABELS:
     st.session_state["lang"] = "English"
-if "dashboard_lang" not in st.session_state:
+if st.session_state.get("dashboard_lang") not in LANG_LABELS:
     st.session_state["dashboard_lang"] = st.session_state["lang"]
+lang = st.session_state["lang"]
 
 with st.sidebar:
     if os.path.exists(_LOGO):
         st.image(_LOGO, width=90)
     st.markdown("## AgriMind AI")
     st.caption(t("tagline"))
-    lang = st.selectbox("🌐 Language / زبان", list(LANG_LABELS),
-                        key="lang", on_change=_sync_lang_from_sidebar)
     labels = dict(zip(PAGES, LANG_LABELS[lang]))
     page = st.radio("Menu", PAGES, label_visibility="collapsed",
                     format_func=lambda p: labels[p], key="page_radio")
