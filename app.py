@@ -33,7 +33,6 @@ for _k in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GEMINI_API_KEY",
 
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 _LOGO = os.path.join(_BASE_DIR, "logo.png")
-_KISAN = os.path.join(_BASE_DIR, "kisan_dost.png")
 st.set_page_config(page_title="AgriMind AI — Grow Smarter. Farm Better.",
                    page_icon=_LOGO if os.path.exists(_LOGO) else "🌱",
                    layout="wide")
@@ -1087,66 +1086,6 @@ elif page == "🔔 Harvest Alerts":
                 st.success(t("risk_low"))
         except Exception as e:
             st.error(f"{t('could_not_check')}: {e}")
-
-# --- Floating Kisan Dost cartoon chat (bottom-right corner) ---
-st.markdown("""
-<style>
-div[data-testid="stPopover"] {
-  position: fixed !important; right: 18px; bottom: 86px; z-index: 9999;
-  width: auto !important;
-}
-div[data-testid="stPopover"] button {
-  width: 68px !important; height: 68px !important; border-radius: 50% !important;
-  background: #16A34A url("https://raw.githubusercontent.com/nomansiddique/AgriMind-AI/main/kisan_dost.png") center/cover no-repeat !important;
-  color: transparent !important;
-  font-size: 30px !important; box-shadow: 0 6px 20px rgba(20,83,45,.45);
-  border: 3px solid #FFFFFF !important;
-  animation: kisanBounce 2.2s ease-in-out infinite;
-}
-div[data-testid="stPopover"] button:hover {
-  animation: kisanWiggle .5s ease-in-out infinite;
-}
-@keyframes kisanBounce {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-9px) scale(1.05); }
-}
-@keyframes kisanWiggle {
-  0%, 100% { transform: rotate(-6deg) scale(1.08); }
-  50% { transform: rotate(6deg) scale(1.08); }
-}
-div[data-testid="stPopover"] button svg { display: none !important; }
-div[data-testid="stPopover"] button p { color: transparent !important; }
-.kisan-thinking {
-  display: inline-block; animation: kisanWiggle .45s ease-in-out infinite;
-  font-size: 26px;
-}
-</style>
-""", unsafe_allow_html=True)
-with st.popover("🌱", help=t("chat_help")):
-    if os.path.exists(_KISAN):
-        st.image(_KISAN, width=110)
-    st.markdown(t("float_greeting"))
-    st.caption(t("float_caption"))
-    if "float_chat" not in st.session_state:
-        st.session_state["float_chat"] = []
-    for _role, _text in st.session_state["float_chat"][-6:]:
-        with st.chat_message(_role):
-            st.write(_text)
-    _fq_key = f"float_q_{st.session_state.get('float_q_n', 0)}"
-    _fq = st.text_input(t("float_placeholder"), key=_fq_key)
-    if st.button(t("send"), key="float_send") and _fq.strip():
-        _fq = _fq.strip()
-        _lang_name = ui_lang_name()
-        with st.spinner(t("thinking")):
-            _fa = gemini_answer(_fq, _lang_name) or chatbot_answer(_fq, _lang_name)
-        st.session_state["float_chat"] = (
-            st.session_state["float_chat"]
-            + [("user", _fq), ("assistant", _fa)])[-40:]
-        # Rotate the input key so the sent question does not stay in
-        # the box ready to be accidentally re-sent.
-        st.session_state["float_q_n"] = \
-            st.session_state.get("float_q_n", 0) + 1
-        st.rerun()
 
 st.divider()
 st.caption(t("footer"))
