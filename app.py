@@ -372,6 +372,13 @@ TR = {
  "possible_septoria": {"en":"Possible Septoria","ur":"ممکنہ سیپٹوریا","pa_pk":"ممکنہ سیپٹوریا","hi":"संभावित सेप्टोरिया","pa":"ਸੰਭਾਵਿਤ ਸੈਪਟੋਰੀਆ"},
  "possible_smut": {"en":"Possible Loose Smut","ur":"ممکنہ کانگیاری (لوز سمٹ)","pa_pk":"ممکنہ کانگیاری (لوز سمٹ)","hi":"संभावित लूज़ स्मट","pa":"ਸੰਭਾਵਿਤ ਲੂਜ਼ ਸਮਟ"},
  "looks_healthy": {"en":"Looks Healthy","ur":"صحت مند لگ رہا ہے","pa_pk":"صحت مند لگ رہیا اے","hi":"स्वस्थ लग रहा है","pa":"ਸਿਹਤਮੰਦ ਲੱਗ ਰਿਹਾ ਹੈ"},
+ "disease_crop": {"en":"Select crop for disease check","ur":"بیماری جانچ کے لیے فصل منتخب کریں","pa_pk":"بیماری جانچ لئی فصل چنو","hi":"रोग जांच के लिए फसल चुनें","pa":"ਬਿਮਾਰੀ ਜਾਂਚ ਲਈ ਫਸਲ ਚੁਣੋ"},
+ "crop_wheat": {"en":"🌾 Wheat","ur":"🌾 گندم","pa_pk":"🌾 کنک","hi":"🌾 गेहूं","pa":"🌾 ਕਣਕ"},
+ "crop_maize": {"en":"🌽 Maize","ur":"🌽 مکئی","pa_pk":"🌽 مکئی","hi":"🌽 मक्का","pa":"🌽 ਮੱਕੀ"},
+ "possible_common_rust": {"en":"Possible Common Rust","ur":"ممکنہ عام زنگ (کامن رسٹ)","pa_pk":"ممکنہ عام زنگ (کامن رسٹ)","hi":"संभावित कॉमन रस्ट","pa":"ਸੰਭਾਵਿਤ ਕਾਮਨ ਰਸਟ"},
+ "possible_gray_spot": {"en":"Possible Gray Leaf Spot","ur":"ممکنہ گرے لیف سپاٹ","pa_pk":"ممکنہ گرے لیف سپاٹ","hi":"संभावित ग्रे लीफ स्पॉट","pa":"ਸੰਭਾਵਿਤ ਗ੍ਰੇ ਲੀਫ ਸਪਾਟ"},
+ "possible_blight": {"en":"Possible Northern Leaf Blight","ur":"ممکنہ ناردرن لیف بلائٹ","pa_pk":"ممکنہ ناردرن لیف بلائٹ","hi":"संभावित नॉर्दर्न लीफ ब्लाइट","pa":"ਸੰਭਾਵਿਤ ਨਾਰਦਰਨ ਲੀਫ ਬਲਾਈਟ"},
+ "disease_intro_maize": {"en":"Upload a clear, close-up maize leaf photo. AgriMind uses a trained AI model that checks 4 conditions: Healthy, Common Rust, Gray Leaf Spot and Northern Leaf Blight. It is not a lab diagnosis — always confirm with an agriculture expert before spraying.","ur":"مکئی کے پتے کی صاف، قریبی تصویر اپ لوڈ کریں۔ ایگری مائنڈ تربیت یافتہ اے آئی ماڈل استعمال کرتا ہے جو 4 حالتیں جانچتا ہے: صحت مند، عام زنگ، گرے لیف سپاٹ اور ناردرن لیف بلائٹ۔ یہ لیب تشخیص نہیں — اسپرے سے پہلے زرعی ماہر سے تصدیق کریں۔","pa_pk":"مکئی دے پتے دی صاف، نیڑے دی تصویر اپ لوڈ کرو۔ ایگری مائنڈ تربیت یافتہ اے آئی ماڈل ورتدا اے جیہڑا 4 حالتاں جانچدا اے: صحت مند، عام زنگ، گرے لیف سپاٹ تے ناردرن لیف بلائٹ۔ ایہہ لیب تشخیص نہیں — سپرے توں پہلاں کھیتی ماہر توں تصدیق کرو۔","hi":"मक्का के पत्ते की साफ, नज़दीकी तस्वीर अपलोड करें। AgriMind प्रशिक्षित AI मॉडल उपयोग करता है जो 4 स्थितियां जांचता है: स्वस्थ, कॉमन रस्ट, ग्रे लीफ स्पॉट और नॉर्दर्न लीफ ब्लाइट। यह लैब निदान नहीं है — छिड़काव से पहले कृषि विशेषज्ञ से पुष्टि करें।","pa":"ਮੱਕੀ ਦੇ ਪੱਤੇ ਦੀ ਸਾਫ਼, ਨੇੜੇ ਦੀ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ। AgriMind ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ AI ਮਾਡਲ ਵਰਤਦਾ ਹੈ ਜੋ 4 ਹਾਲਤਾਂ ਜਾਂਚਦਾ ਹੈ: ਸਿਹਤਮੰਦ, ਕਾਮਨ ਰਸਟ, ਗ੍ਰੇ ਲੀਫ ਸਪਾਟ ਅਤੇ ਨਾਰਦਰਨ ਲੀਫ ਬਲਾਈਟ। ਇਹ ਲੈਬ ਨਿਦਾਨ ਨਹੀਂ ਹੈ — ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਖੇਤੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
  "confidence": {"en":"confidence","ur":"اعتماد","pa_pk":"اعتماد","hi":"विश्वास","pa":"ਭਰੋਸਾ"},
  "detected": {"en":"detected","ur":"پائی گئی","pa_pk":"لبھی","hi":"पाया गया","pa":"ਮਿਲਿਆ"},
  "sev_severe": {"en":"Severe — act soon, confirm with an expert today.","ur":"شدید — جلد اقدام کریں، آج ہی ماہر سے تصدیق کریں۔","pa_pk":"شدید — چھیتی اقدام کرو، اج ای ماہر توں تصدیق کرو۔","hi":"गंभीर — जल्द कदम उठाएं, आज ही विशेषज्ञ से पुष्टि करें।","pa":"ਗੰਭੀਰ — ਜਲਦੀ ਕਦਮ ਚੁੱਕੋ, ਅੱਜ ਹੀ ਮਾਹਰ ਤੋਂ ਪੁਸ਼ਟੀ ਕਰੋ।"},
@@ -659,7 +666,11 @@ elif page == "🤖 AI Assistant":
 
 elif page == "📷 Crop Disease Detection":
     st.title(t("disease_title"))
-    st.write(t("disease_intro"))
+    dz_crop = st.selectbox(
+        t("disease_crop"), ["Wheat", "Maize"],
+        format_func=lambda v: t("crop_wheat") if v == "Wheat" else t("crop_maize"))
+    st.write(t("disease_intro") if dz_crop == "Wheat"
+             else t("disease_intro_maize"))
     _tab1, _tab2 = st.tabs([t("upload_tab"), t("camera_tab")])
     with _tab1:
         up = st.file_uploader(t("choose_photo"), type=["jpg", "jpeg", "png"])
@@ -675,20 +686,26 @@ elif page == "📷 Crop Disease Detection":
             for _i in range(0, 101, 20):
                 _bar.progress(_i, text=f"{t('scanning')} {_i}%")
                 _time.sleep(0.15)
-            _mp = model_predict(img)
+            _mp = model_predict(img, dz_crop)
             r = analyse_leaf_image(img)
             if _mp:
                 r = {**r, "label": _mp["label"],
                      "confidence": _mp["confidence"], "probs": _mp["probs"]}
             label = r["label"]
             st.session_state["last_disease"] = label
+            st.session_state["last_disease_crop"] = dz_crop
             advice = disease_advice(
                 label if label in ("Healthy", "Yellow Rust", "Brown Rust",
-                                   "Septoria", "Loose Smut") else
+                                   "Septoria", "Loose Smut", "Common Rust",
+                                   "Gray Leaf Spot",
+                                   "Northern Leaf Blight") else
                 "Yellow Rust" if "Yellow" in label else
                 "Brown Rust" if "Brown" in label else "Healthy",
                 lang_code())
-            display = (t("possible_yellow") if "Yellow" in label else
+            display = (t("possible_common_rust") if "Common" in label else
+                       t("possible_gray_spot") if "Gray" in label else
+                       t("possible_blight") if "Blight" in label else
+                       t("possible_yellow") if "Yellow" in label else
                        t("possible_brown") if "Brown" in label else
                        t("possible_septoria") if "Septoria" in label else
                        t("possible_smut") if "Smut" in label else
@@ -731,8 +748,11 @@ elif page == "📷 Crop Disease Detection":
         if fb.startswith("Incorrect"):
             correct_label = st.selectbox(
                 t("what_actual"),
-                ["Healthy", "Yellow Rust", "Brown Rust", "Septoria",
-                 "Loose Smut", "Another disease"])
+                (["Healthy", "Common Rust", "Gray Leaf Spot",
+                  "Northern Leaf Blight", "Another disease"]
+                 if st.session_state.get("last_disease_crop") == "Maize" else
+                 ["Healthy", "Yellow Rust", "Brown Rust", "Septoria",
+                  "Loose Smut", "Another disease"]))
         if st.button(t("send_feedback"), key="dz_fb_btn"):
             st.success(save_feedback("bemaari_check", "leaf photo",
                                      st.session_state["last_disease"],

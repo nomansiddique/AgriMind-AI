@@ -752,8 +752,8 @@ DISEASE_ADVICE = {
     "Healthy": {
         "solution": "No disease signs detected. Keep monitoring weekly, especially in humid weather.",
         "prevention": "Balanced fertilizer, clean seed, and avoid excess irrigation late in the season.",
-        "questions": ["How often should I check my crop for rust?",
-                      "What fertilizer schedule keeps wheat healthy?",
+        "questions": ["How often should I check my crop for disease?",
+                      "What fertilizer schedule keeps my crop healthy?",
                       "When should I give the next irrigation?"],
     },
     "Yellow Rust": {
@@ -776,6 +776,27 @@ DISEASE_ADVICE = {
         "questions": ["How does Septoria spread in wet weather?",
                       "Which fungicide is used for Septoria?",
                       "Should I remove infected leaves?"],
+    },
+    "Common Rust": {
+        "solution": "Small reddish-brown pustules on both leaf surfaces suggest common rust of maize. Confirm with a local agriculture expert; spraying is usually worthwhile only early and when pustules are spreading on young plants, using a recommended fungicide at label dose.",
+        "prevention": "Grow resistant hybrids, sow on time, avoid excess nitrogen, and scout in cool humid weather.",
+        "questions": ["When is spraying worth it for common rust?",
+                      "Which hybrid resists common rust?",
+                      "How fast does common rust spread?"],
+    },
+    "Gray Leaf Spot": {
+        "solution": "Long grey-brown rectangular spots between leaf veins suggest gray leaf spot. Confirm with a local agriculture expert, then spray a recommended fungicide at label dose if spots are reaching upper leaves before grain filling.",
+        "prevention": "Rotate crops, bury infected residue, avoid dense sowing, and choose resistant hybrids.",
+        "questions": ["How does gray leaf spot spread?",
+                      "Which fungicide is used for gray leaf spot?",
+                      "Should I remove infected leaves?"],
+    },
+    "Northern Leaf Blight": {
+        "solution": "Long cigar-shaped grey-green lesions suggest northern leaf blight. Confirm with a local agriculture expert, then spray a recommended fungicide at label dose if lesions are spreading to upper leaves around flowering.",
+        "prevention": "Resistant hybrids, crop rotation, bury residue, and balanced fertilizer.",
+        "questions": ["How does northern leaf blight spread?",
+                      "Which fungicide is used for northern leaf blight?",
+                      "When should I spray maize for blight?"],
     },
     "Loose Smut": {
         "solution": "Black powdery heads suggest loose smut. Spraying now will not cure infected heads. Confirm with a local agriculture expert, remove and destroy smutted heads before they burst, and do not keep seed from this crop.",
@@ -966,6 +987,27 @@ DISEASE_ADVICE_I18N = {
                           "سیپٹوریا کے لیے کون سی پھپھوند کش دوا استعمال ہوتی ہے؟",
                           "کیا متاثرہ پتے اتار دوں؟"],
         },
+        "Common Rust": {
+            "solution": "پتوں کی دونوں سطحوں پر چھوٹے سرخی مائل بھورے دانے مکئی کی عام زنگ (کامن رسٹ) کی نشانی ہو سکتے ہیں۔ مقامی زرعی ماہر سے تصدیق کریں؛ اسپرے عام طور پر صرف شروع میں اور چھوٹے پودوں پر دانے پھیل رہے ہوں تو فائدہ مند ہوتا ہے، تجویز کردہ پھپھوند کش دوا لیبل کی خوراک کے مطابق استعمال کریں۔",
+            "prevention": "مزاحم ہائبرڈ لگائیں، وقت پر بوائی کریں، زیادہ نائٹروجن سے بچیں، اور ٹھنڈے مرطوب موسم میں نگرانی کریں۔",
+            "questions": ["عام زنگ کے لیے اسپرے کب فائدہ مند ہوتا ہے؟",
+                          "کون سا ہائبرڈ عام زنگ کے خلاف مزاحم ہے؟",
+                          "عام زنگ کتنی تیزی سے پھیلتی ہے؟"],
+        },
+        "Gray Leaf Spot": {
+            "solution": "پتوں کی رگوں کے درمیان لمبے سرمئی بھورے مستطیل دھبے گرے لیف سپاٹ کی نشانی ہو سکتے ہیں۔ مقامی زرعی ماہر سے تصدیق کریں، پھر اگر دھبے دانہ بھرنے سے پہلے اوپر والے پتوں تک پہنچ رہے ہوں تو تجویز کردہ پھپھوند کش دوا لیبل کی خوراک کے مطابق اسپرے کریں۔",
+            "prevention": "فصل کی تبدیلی کریں، متاثرہ باقیات دبائیں، گھنی بوائی سے بچیں، اور مزاحم ہائبرڈ منتخب کریں۔",
+            "questions": ["گرے لیف سپاٹ کیسے پھیلتا ہے؟",
+                          "گرے لیف سپاٹ کے لیے کون سی پھپھوند کش دوا استعمال ہوتی ہے؟",
+                          "کیا متاثرہ پتے اتار دوں؟"],
+        },
+        "Northern Leaf Blight": {
+            "solution": "لمبے سگار نما سرمئی سبز دھبے ناردرن لیف بلائٹ کی نشانی ہو سکتے ہیں۔ مقامی زرعی ماہر سے تصدیق کریں، پھر اگر پھول آنے کے آس پاس دھبے اوپر والے پتوں تک پھیل رہے ہوں تو تجویز کردہ پھپھوند کش دوا لیبل کی خوراک کے مطابق اسپرے کریں۔",
+            "prevention": "مزاحم ہائبرڈ، فصل کی تبدیلی، باقیات دبانا، اور متوازن کھاد استعمال کریں۔",
+            "questions": ["ناردرن لیف بلائٹ کیسے پھیلتا ہے؟",
+                          "ناردرن لیف بلائٹ کے لیے کون سی پھپھوند کش دوا استعمال ہوتی ہے؟",
+                          "مکئی پر بلائٹ کے لیے اسپرے کب کروں؟"],
+        },
         "Loose Smut": {
             "solution": "کالے سفوف والے سٹے کانگیاری (لوز سمٹ) کی نشانی ہو سکتے ہیں۔ اب اسپرے سے متاثرہ سٹے ٹھیک نہیں ہوں گے۔ مقامی زرعی ماہر سے تصدیق کریں، کالے سٹے پھٹنے سے پہلے کاٹ کر تلف کریں، اور اس فصل کا بیج نہ رکھیں۔",
             "prevention": "تصدیق شدہ بیج استعمال کریں اور بوائی سے پہلے تجویز کردہ نظامی (سسٹمک) بیج علاج والی پھپھوند کش دوا لگائیں؛ کانگیاری والی فصل کا بیج نہ لیں۔",
@@ -1002,6 +1044,27 @@ DISEASE_ADVICE_I18N = {
             "questions": ["سیپٹوریا مینہ والے موسم وچ کویں پھیلدی اے؟",
                           "سیپٹوریا لئی کیہڑی پھپھوند کش دوائی ورتی جاندی اے؟",
                           "کی متاثرہ پتے لاہ دیواں؟"],
+        },
+        "Common Rust": {
+            "solution": "پتیاں دیاں دوواں سطحاں تے نکیاں سرخی مائل بھوریاں دانے مکئی دی عام زنگ (کامن رسٹ) دی نشانی ہو سکدے نیں۔ مقامی کھیتی ماہر توں تصدیق کرو؛ سپرے عام طور تے صرف شروع وچ تے نکے بوٹیاں تے دانے پھیل رہے ہون تے فائدہ مند ہوندا اے، تجویز کیتی پھپھوند کش دوائی لیبل دی خوراک مطابق ورتو۔",
+            "prevention": "مزاحم ہائبرڈ لاؤ، ویلے سر بجائی کرو، ودھ نائٹروجن توں بچو، تے ٹھنڈے نم موسم وچ نگرانی کرو۔",
+            "questions": ["عام زنگ لئی سپرے کدوں فائدہ مند ہوندا اے؟",
+                          "کیہڑا ہائبرڈ عام زنگ دے خلاف مزاحم اے؟",
+                          "عام زنگ کنی تیزی نال پھیلدی اے؟"],
+        },
+        "Gray Leaf Spot": {
+            "solution": "پتیاں دیاں رگاں دے وچکار لمبے سرمئی بھورے مستطیل دھبے گرے لیف سپاٹ دی نشانی ہو سکدے نیں۔ مقامی کھیتی ماہر توں تصدیق کرو، فیر جے دھبے دانہ بھرن توں پہلاں اتلے پتیاں تک اپڑ رہے ہون تے تجویز کیتی پھپھوند کش دوائی لیبل دی خوراک مطابق سپرے کرو۔",
+            "prevention": "فصل دی تبدیلی کرو، متاثرہ باقیات دباؤ، سنگھنی بجائی توں بچو، تے مزاحم ہائبرڈ چنو۔",
+            "questions": ["گرے لیف سپاٹ کویں پھیلدا اے؟",
+                          "گرے لیف سپاٹ لئی کیہڑی پھپھوند کش دوائی ورتی جاندی اے؟",
+                          "کی متاثرہ پتے لاہ دیواں؟"],
+        },
+        "Northern Leaf Blight": {
+            "solution": "لمبے سگار ورگے سرمئی سبز دھبے ناردرن لیف بلائٹ دی نشانی ہو سکدے نیں۔ مقامی کھیتی ماہر توں تصدیق کرو، فیر جے پھل آن دے نیڑے دھبے اتلے پتیاں تک پھیل رہے ہون تے تجویز کیتی پھپھوند کش دوائی لیبل دی خوراک مطابق سپرے کرو۔",
+            "prevention": "مزاحم ہائبرڈ، فصل دی تبدیلی، باقیات دبانا، تے متوازن کھاد ورتو۔",
+            "questions": ["ناردرن لیف بلائٹ کویں پھیلدا اے؟",
+                          "ناردرن لیف بلائٹ لئی کیہڑی پھپھوند کش دوائی ورتی جاندی اے؟",
+                          "مکئی تے بلائٹ لئی سپرے کدوں کراں؟"],
         },
         "Loose Smut": {
             "solution": "کالے سفوف والے سٹے کانگیاری (لوز سمٹ) دی نشانی ہو سکدے نیں۔ ہن سپرے نال متاثرہ سٹے ٹھیک نہیں ہون گے۔ مقامی کھیتی ماہر توں تصدیق کرو، کالے سٹے پھٹن توں پہلاں وڈھ کے تلف کرو، تے ایس فصل دا بیج نہ رکھو۔",
@@ -1164,25 +1227,31 @@ def gemini_leaf_advice(image_bytes, mime="image/jpeg"):
                               "data": _b64.b64encode(image_bytes).decode()}}]
     return _gemini_call(parts, models=GEMINI_VISION_MODELS)
 
-# --- Trained wheat disease model V2 (MobileNetV2, 5 classes) ---
+# --- Trained disease models (MobileNetV2): wheat V2 5 classes, maize 4 ---
 MODEL_LABELS = ["Brown Rust", "Healthy", "Loose Smut", "Septoria", "Yellow Rust"]
-_model = None
+MAIZE_LABELS = ["Common Rust", "Gray Leaf Spot", "Healthy",
+                "Northern Leaf Blight"]
+MODELS = {
+    "Wheat": ("agrimind_wheat_model.keras", MODEL_LABELS),
+    "Maize": ("agrimind_maize_model.keras", MAIZE_LABELS),
+}
+_models = {}
 
-def model_predict(image):
-    """Predict with the trained model. Returns dict or None if unavailable."""
-    global _model
+def model_predict(image, crop="Wheat"):
+    """Predict with the trained model for crop. Dict or None if unavailable."""
     try:
         import numpy as np
-        if _model is None:
+        path, labels = MODELS.get(crop, MODELS["Wheat"])
+        if crop not in _models:
             import tensorflow as tf
-            _model = tf.keras.models.load_model("agrimind_wheat_model.keras")
+            _models[crop] = tf.keras.models.load_model(path)
         img = image.convert("RGB").resize((224, 224))
         arr = np.expand_dims(np.array(img, dtype="float32"), 0)
-        probs = _model.predict(arr, verbose=0)[0]
+        probs = _models[crop].predict(arr, verbose=0)[0]
         i = int(probs.argmax())
-        return {"label": MODEL_LABELS[i],
+        return {"label": labels[i],
                 "confidence": round(float(probs[i]) * 100),
-                "probs": {MODEL_LABELS[j]: round(float(probs[j]) * 100)
-                          for j in range(len(MODEL_LABELS))}}
+                "probs": {labels[j]: round(float(probs[j]) * 100)
+                          for j in range(len(labels))}}
     except Exception:
         return None
