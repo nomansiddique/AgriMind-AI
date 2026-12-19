@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import io
 import os
@@ -33,6 +34,7 @@ for _k in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "GEMINI_API_KEY",
 
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 _LOGO = os.path.join(_BASE_DIR, "logo.png")
+_KISAN = os.path.join(_BASE_DIR, "kisan_dost.png")
 st.set_page_config(page_title="AgriMind AI — Grow Smarter. Farm Better.",
                    page_icon=_LOGO if os.path.exists(_LOGO) else "🌱",
                    layout="wide")
@@ -293,6 +295,61 @@ div[data-testid="stMetricDelta"] p { font-size: 1rem !important; }
     font-size: 1.05rem; line-height: 1.6;
   }
 }
+</style>
+""", unsafe_allow_html=True)
+
+
+# --- Floating Kisan Dost cartoon assistant ---
+# Fixed bottom-right, lifted well above the chat/question input bar
+# (which sits at the very bottom) so it never covers the input.
+_kisan_uri = ""
+try:
+    if os.path.exists(_KISAN):
+        with open(_KISAN, "rb") as _f:
+            _kisan_uri = "data:image/png;base64," + base64.b64encode(
+                _f.read()).decode()
+except Exception:
+    _kisan_uri = ""
+st.markdown(f"""
+<style>
+.st-key-kisan_float {{
+  position: fixed !important;
+  right: 1.25rem !important;
+  bottom: 7.5rem !important;   /* above the question/chat input bar */
+  z-index: 1000000 !important;
+  width: 76px !important;
+}}
+.st-key-kisan_float [data-testid="stPopover"] button {{
+  width: 76px !important; height: 76px !important;
+  border-radius: 50% !important;
+  border: 3px solid #16A34A !important;
+  background-color: #FEF9C3 !important;
+  background-image: url("{_kisan_uri}") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  box-shadow: 0 6px 20px rgba(20,83,45,.35) !important;
+  animation: kisan-bounce 2.2s ease-in-out infinite;
+}}
+.st-key-kisan_float [data-testid="stPopover"] button * {{
+  color: transparent !important; font-size: 0 !important;
+}}
+.st-key-kisan_float [data-testid="stPopover"] button svg {{
+  display: none !important;
+}}
+@keyframes kisan-bounce {{
+  0%, 100% {{ transform: translateY(0); }}
+  50% {{ transform: translateY(-8px); }}
+}}
+@media (max-width: 768px) {{
+  .st-key-kisan_float {{
+    right: 1rem !important; bottom: 6.75rem !important; width: 64px !important;
+  }}
+  .st-key-kisan_float [data-testid="stPopover"] button {{
+    width: 64px !important; height: 64px !important;
+  }}
+}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -573,13 +630,26 @@ def show_save_result(result):
         st.warning(result)
 
 
+def _sync_lang_from_sidebar():
+    st.session_state["dashboard_lang"] = st.session_state.get("lang", "English")
+
+
+def _sync_lang_from_dashboard():
+    st.session_state["lang"] = st.session_state.get("dashboard_lang", "English")
+
+
+if "lang" not in st.session_state:
+    st.session_state["lang"] = "English"
+if "dashboard_lang" not in st.session_state:
+    st.session_state["dashboard_lang"] = st.session_state["lang"]
+
 with st.sidebar:
     if os.path.exists(_LOGO):
         st.image(_LOGO, width=90)
     st.markdown("## AgriMind AI")
     st.caption(t("tagline"))
     lang = st.selectbox("🌐 Language / زبان", list(LANG_LABELS),
-                        key="lang")
+                        key="lang", on_change=_sync_lang_from_sidebar)
     labels = dict(zip(PAGES, LANG_LABELS[lang]))
     page = st.radio("Menu", PAGES, label_visibility="collapsed",
                     format_func=lambda p: labels[p], key="page_radio")
@@ -612,20 +682,16 @@ try {
 """, height=0)
 
 if page == "🏠 Dashboard":
+    _lang_col, _spacer = st.columns([1, 1])
+    with _lang_col:
+        st.selectbox("🌐 Language / زبان", list(LANG_LABELS),
+                     key="dashboard_lang",
+                     on_change=_sync_lang_from_dashboard)
     _h, _s = HERO.get(lang, HERO["English"])
     st.markdown(f'<div class="hero"><h1>{_h}</h1><p>{_s}</p></div>',
                 unsafe_allow_html=True)
-    try:
-        w = get_weather(city)
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric(t("temperature"), f"{w['temp']}°C", w["place"])
-        c2.metric(t("humidity"), f"{w['humidity']}%")
-        c3.metric(t("rain_chance"),
-                  f"{w['days'][0][3]}%" if w.get("days") else "—")
-        c4.metric(t("wind"), f"{w['wind']} km/h")
-        show_warnings(w)
-    except Exception as e:
-        st.warning(f"{t('weather_fail')}: {e}")
+    # Weather cards removed from Dashboard/navbar area; full weather
+    # now lives on the Weather Insights page.
     st.subheader(t("quick_actions"))
     q1, q2, q3, q4 = st.columns(4)
     for _col, _page, _txt in [
@@ -947,20 +1013,22 @@ elif page == "🌱 Crop Guide":
 
 elif page == "🌦️ Weather Insights":
     st.title(t("weather_title"))
-    if st.button(t("get_weather")):
-        try:
-            w = get_weather(city)
-            st.subheader(w["place"])
-            c1, c2, c3 = st.columns(3)
-            c1.metric(t("temp_plain"), f"{w['temp']}°C")
-            c2.metric(t("humidity_plain"), f"{w['humidity']}%")
-            c3.metric(t("wind_plain"), f"{w['wind']} km/h")
-            show_warnings(w, style="warning")
-            st.subheader(t("next_3_days"))
-            for d, tmax, tmin, rain in w["days"]:
-                st.write(f"**{d}** — " + t("day_line", tmax=tmax, tmin=tmin, rain=rain))
-        except Exception as e:
-            st.error(f"{t('weather_fail')}: {e}")
+    st.button(t("get_weather"))  # refresh (weather also loads automatically)
+    try:
+        w = get_weather(city)
+        st.subheader(w["place"])
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric(t("temperature"), f"{w['temp']}°C", w["place"])
+        c2.metric(t("humidity"), f"{w['humidity']}%")
+        c3.metric(t("rain_chance"),
+                  f"{w['days'][0][3]}%" if w.get("days") else "—")
+        c4.metric(t("wind"), f"{w['wind']} km/h")
+        show_warnings(w, style="warning")
+        st.subheader(t("next_3_days"))
+        for d, tmax, tmin, rain in w.get("days") or []:
+            st.write(f"**{d}** — " + t("day_line", tmax=tmax, tmin=tmin, rain=rain))
+    except Exception as e:
+        st.error(f"{t('weather_fail')}: {e}")
 
 elif page == "💧 Spray & Irrigation":
     st.title(t("spray_irr_title"))
@@ -1098,6 +1166,33 @@ elif page == "🔔 Harvest Alerts":
                 st.success(t("risk_low"))
         except Exception as e:
             st.error(f"{t('could_not_check')}: {e}")
+
+# Floating Kisan Dost assistant (all pages, above the question bar)
+with st.container(key="kisan_float"):
+    with st.popover(t("chat_help"), help=t("chat_help"),
+                    use_container_width=True):
+        st.write(t("float_greeting"))
+        st.caption(t("float_caption"))
+        if "float_chat" not in st.session_state:
+            st.session_state["float_chat"] = []
+        for _role, _text in st.session_state["float_chat"][-6:]:
+            with st.chat_message(_role):
+                st.write(_text)
+        with st.form("kisan_float_form", clear_on_submit=True):
+            _fq = st.text_input(t("float_placeholder"),
+                                label_visibility="collapsed",
+                                placeholder=t("float_placeholder"))
+            _send = st.form_submit_button(t("send"))
+        if _send and _fq and _fq.strip():
+            _fq = _fq.strip()
+            _flang = detect_language(_fq)
+            with st.spinner(t("thinking")):
+                _fa = (gemini_answer(_fq, _flang)
+                       or chatbot_answer(_fq, _flang))
+            st.session_state["float_chat"] = (
+                st.session_state["float_chat"]
+                + [("user", _fq), ("assistant", _fa)])[-40:]
+            st.rerun()
 
 st.divider()
 st.caption(t("footer"))
