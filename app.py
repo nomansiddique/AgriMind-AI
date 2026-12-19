@@ -47,6 +47,18 @@ st.markdown("""
 :root { color-scheme: light !important; }
 html, body, .stApp { background: #F8FAF7 !important; color-scheme: light; }
 header[data-testid="stHeader"] { background: #F8FAF7 !important; }
+/* Hide Streamlit Cloud's hosted-by / manage-app viewer badge when it is
+   rendered inside the app document. */
+[data-testid="stViewerBadge"],
+[class*="viewerBadge_container"],
+[class*="viewerBadge_link"],
+[class*="viewerBadge"],
+.viewerBadge_container__1QSob {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 section[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {
   display: none !important;
 }
