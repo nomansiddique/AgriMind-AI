@@ -135,6 +135,146 @@ div[data-testid="stMetric"] {
 }
 .hero h1 { color: #FFFFFF; margin: 0; }
 .hero p { color: #D9F99D; margin: 6px 0 0; font-size: 1.05rem; }
+
+/* Readable type scale: comfortable on laptop/desktop, compact on mobile */
+html { font-size: 18px; }
+body, .stApp { font-size: 1rem; line-height: 1.6; }
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li {
+  font-size: 1.125rem; line-height: 1.65;
+}
+[data-testid="stCaptionContainer"] p { font-size: 0.95rem; line-height: 1.5; }
+.stApp h1, [data-testid="stMarkdownContainer"] h1 {
+  font-size: 2.6rem; line-height: 1.2;
+}
+.stApp h2, [data-testid="stMarkdownContainer"] h2 {
+  font-size: 2rem; line-height: 1.3;
+}
+.stApp h3, [data-testid="stMarkdownContainer"] h3 {
+  font-size: 1.55rem; line-height: 1.35;
+}
+.hero h1 { font-size: 3rem; line-height: 1.15; }
+.hero p { font-size: 1.25rem; line-height: 1.55; }
+
+/* Sidebar navigation and supporting text */
+section[data-testid="stSidebar"] div[role="radiogroup"] label {
+  padding: 11px 14px;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] label p,
+section[data-testid="stSidebar"] div[role="radiogroup"] label span {
+  font-size: 1.15rem !important; line-height: 1.45;
+}
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+  font-size: 1.05rem; line-height: 1.55;
+}
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+  font-size: 0.95rem; line-height: 1.5;
+}
+
+/* Controls: larger labels, fields and tap targets */
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label {
+  font-size: 1.1rem !important; line-height: 1.45; font-weight: 600;
+}
+.stButton > button,
+[data-testid="stDownloadButton"] > button,
+[data-testid="stFormSubmitButton"] > button {
+  font-size: 1.1rem; line-height: 1.4; min-height: 3rem;
+  padding: 0.7rem 1.25rem;
+}
+.stButton > button p,
+[data-testid="stDownloadButton"] > button p,
+[data-testid="stFormSubmitButton"] > button p {
+  font-size: 1.1rem !important; line-height: 1.4;
+}
+.stApp input, .stApp textarea,
+.stApp [data-baseweb="select"] *,
+.stApp [data-baseweb="input"] * {
+  font-size: 1.1rem !important; line-height: 1.5;
+}
+.stApp input, .stApp textarea { min-height: 3rem; }
+div[data-baseweb="popover"] [role="option"] {
+  font-size: 1.05rem; line-height: 1.5; padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+[data-testid="stTabs"] button p { font-size: 1.1rem !important; }
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p {
+  font-size: 1.1rem !important; line-height: 1.5;
+}
+div[data-testid="stAlert"] p { font-size: 1.05rem; line-height: 1.55; }
+
+/* Weather and other metric cards */
+div[data-testid="stMetricLabel"] p {
+  font-size: 1.05rem !important; line-height: 1.4;
+}
+div[data-testid="stMetricValue"] {
+  font-size: 2.25rem !important; line-height: 1.2;
+}
+div[data-testid="stMetricDelta"] p { font-size: 1rem !important; }
+
+/* Chat conversation and composer */
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] li {
+  font-size: 1.15rem; line-height: 1.65;
+}
+[data-testid="stChatInput"] textarea {
+  font-size: 1.1rem !important; line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  html { font-size: 16px; }
+  [data-testid="stMarkdownContainer"] p,
+  [data-testid="stMarkdownContainer"] li {
+    font-size: 1rem; line-height: 1.6;
+  }
+  [data-testid="stCaptionContainer"] p { font-size: 0.875rem; }
+  .stApp h1, [data-testid="stMarkdownContainer"] h1 { font-size: 2rem; }
+  .stApp h2, [data-testid="stMarkdownContainer"] h2 { font-size: 1.6rem; }
+  .stApp h3, [data-testid="stMarkdownContainer"] h3 { font-size: 1.35rem; }
+  .hero { padding: 22px 20px; }
+  .hero h1 { font-size: 2.1rem; }
+  .hero p { font-size: 1.05rem; }
+  section[data-testid="stSidebar"] div[role="radiogroup"] label {
+    padding: 9px 12px;
+  }
+  section[data-testid="stSidebar"] div[role="radiogroup"] label p,
+  section[data-testid="stSidebar"] div[role="radiogroup"] label span {
+    font-size: 1.05rem !important;
+  }
+  section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    font-size: 1rem;
+  }
+  [data-testid="stWidgetLabel"] p,
+  [data-testid="stWidgetLabel"] label { font-size: 1rem !important; }
+  .stButton > button,
+  [data-testid="stDownloadButton"] > button,
+  [data-testid="stFormSubmitButton"] > button {
+    font-size: 1rem; min-height: 2.75rem; padding: 0.6rem 1rem;
+  }
+  .stButton > button p,
+  [data-testid="stDownloadButton"] > button p,
+  [data-testid="stFormSubmitButton"] > button p {
+    font-size: 1rem !important;
+  }
+  .stApp input, .stApp textarea,
+  .stApp [data-baseweb="select"] *,
+  .stApp [data-baseweb="input"] *,
+  [data-testid="stChatInput"] textarea {
+    font-size: 1rem !important;
+  }
+  .stApp input, .stApp textarea { min-height: 2.75rem; }
+  [data-testid="stTabs"] button p,
+  [data-testid="stExpander"] summary,
+  [data-testid="stExpander"] summary p,
+  div[data-testid="stAlert"] p { font-size: 1rem !important; }
+  div[data-testid="stMetricLabel"] p { font-size: 0.95rem !important; }
+  div[data-testid="stMetricValue"] { font-size: 1.75rem !important; }
+  [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] p,
+  [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] li {
+    font-size: 1.05rem; line-height: 1.6;
+  }
+}
 </style>
 """, unsafe_allow_html=True)
 
